@@ -22,6 +22,8 @@ extern const CGSize RSTextLayoutContraints;
 // (an installed family, or a run whose font has since been changed).
 extern NSString * const OSRequestedFontAttributeName;
 extern NSString *RSMissingFontFamily(NSDictionary *textAttributes);
+// The font such a run asks for (its family, weight and traits), under the same conditions, else nil.
+extern OAFontDescriptor *RSRequestedFontDescriptor(NSDictionary *textAttributes);
 
 @interface RSText : OFObject
 {

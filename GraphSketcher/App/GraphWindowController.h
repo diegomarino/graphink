@@ -7,7 +7,7 @@
 
 #import <OmniAppKit/OAToolbarWindowController.h>
 
-@class RSMode, RSGraph, RSGraphView, OIInspectorRegistry, RSLabelFinder;
+@class RSMode, RSGraph, RSGraphView, OIInspectorRegistry, RSLabelFinder, RSMissingFontsBar;
 
 // Initial frame for a window with no saved or restored frame: the canvas at 100% plus the
 // window's own chrome (sidebar, toolbar, title and status bars), capped to the visible
@@ -60,6 +60,10 @@ RSInitialWindowLayout RSInitialWindowLayoutForCanvas(NSSize canvasSize, NSRect c
     NSString *_suspendedAutosaveName;  // autosave name held back during the first setup
     BOOL _userChangedFrame;        // the user moved or resized the shown window
     BOOL _frameLogDone;            // TEMPORARY window-frame diagnostics finished
+    RSMissingFontsBar *_missingFontsBar;
+    BOOL _missingFontsDismissed;
+    NSDictionary *_missingFontFamilies;  // as of the last update, to tell when undo changes them
+    NSUndoManager *_observedUndoManager;
 }
 
 
@@ -81,6 +85,16 @@ RSInitialWindowLayout RSInitialWindowLayoutForCanvas(NSSize canvasSize, NSRect c
 @property(nonatomic, readonly) RSLabelFinder *labelFinder;
 - (IBAction)performGraphFindAction:(id)sender;
 - (IBAction)jumpToSelection:(id)sender;
+// Fonts that aren't installed (RSMissingFonts.h): the bar at the top of the canvas is shown while the
+// document's text uses a missing family and the bar has not been dismissed in this window. It follows
+// every edit, undo and redo, so it goes away when no missing family is left.
+@property(nonatomic, readonly) RSMissingFontsBar *missingFontsBar;
+@property(nonatomic, readonly) BOOL missingFontsBarVisible;
+- (void)updateMissingFontsBar;
+- (IBAction)replaceMissingFonts:(id)sender;  // the Replace Fonts sheet, then -applyFontReplacements:
+// What Replace in that sheet does: one "Replace Fonts" undo step, then the bar and inspectors follow.
+- (BOOL)applyFontReplacements:(NSDictionary *)replacements;
+- (IBAction)dismissMissingFontsBar:(id)sender;
 
 
 // EXPERIMENTAL

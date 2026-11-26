@@ -71,6 +71,11 @@ NSString *RSMissingFontFamily(NSDictionary *textAttributes)
     return [OSRequestedFontDescriptorForTextAttributes(textAttributes) family];
 }
 
+OAFontDescriptor *RSRequestedFontDescriptor(NSDictionary *textAttributes)
+{
+    return OSRequestedFontDescriptorForTextAttributes(textAttributes);
+}
+
 @implementation RSText
 
 - initWithString:(NSString *)string;

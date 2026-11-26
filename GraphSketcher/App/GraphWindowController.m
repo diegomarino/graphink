@@ -13,6 +13,8 @@
 #import "RSMode.h"
 #import "RSInspectorSidebar.h"
 #import "RSLabelFinder.h"
+#import "RSMissingFonts.h"
+#import "RSSelector.h"
 
 #import <GraphSketcherModel/RSGraph.h>
 #import <GraphSketcherModel/RSGraphEditor.h>
@@ -73,6 +75,11 @@
     [_canvasContainer addSubview:_graphScrollView];
     _graphScrollView.documentView = _graphView;
     _graphView.autoresizingMask = NSViewNotSizable;
+    // Fonts that aren't installed: a bar above the canvas, hidden until the document needs it.
+    _missingFontsBar = [[RSMissingFontsBar alloc] initWithFrame:NSMakeRect(0, NSHeight(_canvasContainer.bounds), NSWidth(_canvasContainer.bounds), 0)];
+    _missingFontsBar.autoresizingMask = NSViewWidthSizable | NSViewMinYMargin;
+    _missingFontsBar.hidden = YES;
+    [_canvasContainer addSubview:_missingFontsBar];
     // The system find bar sits at the top of the canvas scroll view.
     _labelFinder = [[RSLabelFinder alloc] initWithGraphView:_graphView findBarContainer:_graphScrollView];
     _graphView.labelFinder = _labelFinder;
@@ -126,6 +133,7 @@
     NSRect bounds = _inspectorSplitView.bounds;
     CGFloat chrome = [self sidebarChromeWidth];
     _canvasContainer.frame = NSMakeRect(0, 0, MAX(0, NSWidth(bounds) - chrome), NSHeight(bounds));
+    [self layoutMissingFontsBar];
     NSView *sidebar = _inspectorRegistry.controllers.firstObject.containerView;
     sidebar.hidden = !_sidebarVisible;
     sidebar.frame = NSMakeRect(NSMaxX(_canvasContainer.frame) + (_sidebarVisible ? _inspectorSplitView.dividerThickness : 0), 0, _sidebarWidth, NSHeight(bounds));
@@ -133,6 +141,87 @@
     [self inspectorSidebar].view.frame = sidebar.bounds;
     _layingOutSidebar = NO;
     [self updateViewportZoom];
+}
+
+#pragma mark - Fonts that aren't installed
+
+- (RSMissingFontsBar *)missingFontsBar { return _missingFontsBar; }
+- (BOOL)missingFontsBarVisible { return _missingFontsBar && !_missingFontsBar.hidden; }
+
+- (CGFloat)missingFontsBarHeight {
+    return [self missingFontsBarVisible] ? [_missingFontsBar heightForWidth:NSWidth(_canvasContainer.bounds)] : 0;
+}
+
+- (void)layoutMissingFontsBar {
+    if (!_canvasContainer || !_graphScrollView) return;
+    NSRect bounds = _canvasContainer.bounds;
+    CGFloat height = [self missingFontsBarHeight];
+    _graphScrollView.frame = NSMakeRect(0, WINDOW_BOTTOM_BAR_HEIGHT, NSWidth(bounds), MAX(0, NSHeight(bounds) - WINDOW_BOTTOM_BAR_HEIGHT - height));
+    _missingFontsBar.frame = NSMakeRect(0, NSHeight(bounds) - height, NSWidth(bounds), height);
+}
+
+- (void)updateMissingFontsBar {
+    if (!_missingFontsBar) return;
+    NSDictionary *missing = _graph ? [_graph missingFontFamilies] : @{};
+    [_missingFontFamilies release];
+    _missingFontFamilies = [missing copy];
+    BOOL show = missing.count > 0 && !_missingFontsDismissed;
+    BOOL wasVisible = [self missingFontsBarVisible];
+    if (show) _missingFontsBar.missingFamilies = missing;
+    if (show == wasVisible && (!show || NSHeight(_missingFontsBar.frame) == [self missingFontsBarHeight])) return;
+    NSWindow *window = self.window;
+    NSResponder *responder = window.firstResponder;
+    if (!show && [responder isKindOfClass:NSView.class] && [(NSView *)responder isDescendantOf:_missingFontsBar])
+        [window makeFirstResponder:_graphView];
+    _missingFontsBar.hidden = !show;
+    [self layoutMissingFontsBar];
+    [self updateViewportZoom];
+    if (show && !wasVisible)
+        NSAccessibilityPostNotificationWithUserInfo(window ?: (id)[NSApplication sharedApplication], NSAccessibilityAnnouncementRequestedNotification,
+            @{NSAccessibilityAnnouncementKey: _missingFontsBar.messageField.stringValue, NSAccessibilityPriorityKey: @(NSAccessibilityPriorityMedium)});
+}
+
+- (void)undoManagerDidChange:(NSNotification *)note {
+    NSDictionary *before = [[_missingFontFamilies retain] autorelease];
+    [self updateMissingFontsBar];
+    // Undoing or redoing Replace Fonts changes the selected text's font: the inspector must follow.
+    if (![note.name isEqualToString:NSUndoManagerDidCloseUndoGroupNotification] && ![_missingFontFamilies isEqual:before ?: @{}])
+        [[[self document] selectorObject] sendChange:self];
+}
+
+- (void)observeUndoManager:(NSUndoManager *)undoManager {
+    if (undoManager == _observedUndoManager) return;
+    NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+    NSArray *names = @[NSUndoManagerDidCloseUndoGroupNotification, NSUndoManagerDidUndoChangeNotification, NSUndoManagerDidRedoChangeNotification];
+    for (NSString *name in names) {
+        if (_observedUndoManager) [center removeObserver:self name:name object:_observedUndoManager];
+        if (undoManager) [center addObserver:self selector:@selector(undoManagerDidChange:) name:name object:undoManager];
+    }
+    _observedUndoManager = undoManager;  // not retained: the document owns it and outlives the observation
+}
+
+- (IBAction)replaceMissingFonts:(id)sender {
+    NSDictionary *missing = [_graph missingFontFamilies];
+    if (!missing.count || self.window.attachedSheet) return;
+    if (![[self inspectorSidebar] commitEditing]) return;
+    RSReplaceFontsSheet *sheet = [[[RSReplaceFontsSheet alloc] initWithMissingFamilies:missing] autorelease];
+    GraphDocument *document = [self document];
+    [sheet beginSheetModalForWindow:self.window completionHandler:^(NSDictionary *replacements) {
+        if (replacements && [self document] == document) [self applyFontReplacements:replacements];
+    }];
+}
+
+- (BOOL)applyFontReplacements:(NSDictionary *)replacements {
+    GraphDocument *document = [self document];
+    if (![document.editor replaceMissingFontFamilies:replacements]) return NO;
+    [self updateMissingFontsBar];
+    [[document selectorObject] sendChange:self];
+    return YES;
+}
+
+- (IBAction)dismissMissingFontsBar:(id)sender {
+    _missingFontsDismissed = YES;
+    [self updateMissingFontsBar];
 }
 
 const CGFloat RSInitialWindowScreenMargin = 20;
@@ -226,7 +315,7 @@ static NSString * const RSGraphWindowAutosaveName = @"RSGraphDocumentWindow";
     // The window's own chrome: title bar and toolbar (frame minus content view), plus the sidebar
     // and the status bar inside the content view. Measured from geometry that is final here.
     NSSize content = window.contentView.frame.size;
-    NSSize viewport = NSMakeSize(content.width - [self sidebarChromeWidth], content.height - WINDOW_BOTTOM_BAR_HEIGHT);
+    NSSize viewport = NSMakeSize(content.width - [self sidebarChromeWidth], content.height - WINDOW_BOTTOM_BAR_HEIGHT - [self missingFontsBarHeight]);
     RSInitialWindowLayout layout = RSInitialWindowLayoutForCanvas(graph.canvasSize, window.frame, viewport, minimum, visibleFrame);
     [self logFrame:[NSString stringWithFormat:@"initial frame: choosing %@ in visible %@ (fits at 100%%: %d)", NSStringFromRect(layout.frame), NSStringFromRect(visibleFrame), layout.fitsAtActualSize]];
     [self suspendFrameAutosave];
@@ -540,6 +629,8 @@ static NSString * const RSGraphWindowAutosaveName = @"RSGraphDocumentWindow";
             _graphView.editor = document.editor; // this also updates the display etc.
             [_graphView mouseEntered:nil];
             [self refreshInspectors];
+            [self observeUndoManager:undoManager];
+            [self updateMissingFontsBar];
         
         } @finally {
             [undoManager enableUndoRegistration];
@@ -583,6 +674,9 @@ static NSString * const RSGraphWindowAutosaveName = @"RSGraphDocumentWindow";
     OBASSERT(!_graph);
     
     [[NSNotificationCenter defaultCenter] removeObserver:self];
+    _observedUndoManager = nil;
+    [_missingFontsBar release];
+    [_missingFontFamilies release];
     _inspectorSplitView.delegate = nil;
     [_inspectorRegistry invalidate];
     [_inspectorRegistry release];
