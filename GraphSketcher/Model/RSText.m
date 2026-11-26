@@ -66,6 +66,11 @@ NSDictionary *RSTextAttributesMake(OAFontDescriptor *fontDescriptor, NSColor *co
     return attributes;
 }
 
+NSString *RSMissingFontFamily(NSDictionary *textAttributes)
+{
+    return [OSRequestedFontDescriptorForTextAttributes(textAttributes) family];
+}
+
 @implementation RSText
 
 - initWithString:(NSString *)string;
@@ -317,6 +322,8 @@ NSDictionary *RSTextAttributesMake(OAFontDescriptor *fontDescriptor, NSColor *co
         }
         [source addAttribute:NSFontAttributeName value:fontForRange range:effectiveAttributeRange];
         [source addAttribute:OAFontDescriptorAttributeName value:newFontDescriptor range:effectiveAttributeRange];
+        // An explicit font choice replaces a family that isn't installed, even with its substitute.
+        [source removeAttribute:OSRequestedFontAttributeName range:effectiveAttributeRange];
         [smallerFontDescriptor release]; // wait to release this to avoid losing the CTFontRef
         
         return nil; // caller shouldn't replace anything; we did all the work.

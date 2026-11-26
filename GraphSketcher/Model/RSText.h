@@ -16,6 +16,13 @@
 extern NSDictionary *RSTextAttributesMake(OAFontDescriptor *fontDescriptor, NSColor *color);
 extern const CGSize RSTextLayoutContraints;
 
+// Text read with a font family that isn't installed is shown in another font, and keeps a record of the
+// requested font under OSRequestedFontAttributeName (OmniStyle) so that saving writes that family back.
+// Returns the family that a run with these attributes asks for while it is shown in another font, else nil
+// (an installed family, or a run whose font has since been changed).
+extern NSString * const OSRequestedFontAttributeName;
+extern NSString *RSMissingFontFamily(NSDictionary *textAttributes);
+
 @interface RSText : OFObject
 {
 @private

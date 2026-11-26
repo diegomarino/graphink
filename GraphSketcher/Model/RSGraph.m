@@ -6,6 +6,8 @@
 // <http://www.omnigroup.com/developer/sourcecode/sourcelicense/>.
 
 #import <AppKit/NSColorSpace.h>
+#import <AppKit/NSFont.h>
+#import <AppKit/NSAttributedString.h>
 #import <GraphSketcherModel/RSGraph.h>
 
 #import <GraphSketcherModel/RSUndoer.h>
@@ -15,6 +17,8 @@
 #import <GraphSketcherModel/RSVertex.h>
 #import <GraphSketcherModel/RSLine.h>
 #import <GraphSketcherModel/RSTextLabel.h>
+#import <GraphSketcherModel/RSText.h>
+#import <GraphSketcherModel/RSAxis.h>
 #import <GraphSketcherModel/RSFill.h>
 #import <GraphSketcherModel/RSConnectLine.h>
 #import <GraphSketcherModel/RSFitLine.h>
@@ -2675,6 +2679,29 @@ BOOL RSCreationDefaultsEqual(NSDictionary *a, NSDictionary *b)
     [A addObjectsFromArray:[[_xAxis userLabelsDictionary] allValues]];
     [A addObjectsFromArray:[[_yAxis userLabelsDictionary] allValues]];
     return A;
+}
+- (NSArray *)allTextLabels;
+{
+    NSMutableArray *labels = [NSMutableArray arrayWithArray:[self allLabels]];
+    for (RSAxis *axis in @[_xAxis, _yAxis])
+        for (RSTextLabel *label in @[[axis title] ?: (id)NSNull.null, [axis minLabel] ?: (id)NSNull.null, [axis maxLabel] ?: (id)NSNull.null])
+            if (label != (id)NSNull.null && [labels indexOfObjectIdenticalTo:label] == NSNotFound)
+                [labels addObject:label];
+    return labels;
+}
+- (NSDictionary *)missingFontFamilies;
+{
+    NSMutableDictionary *families = [NSMutableDictionary dictionary];
+    for (RSTextLabel *label in [self allTextLabels]) {
+        NSAttributedString *text = [label attributedString];
+        [text enumerateAttributesInRange:NSMakeRange(0, [text length]) options:0 usingBlock:^(NSDictionary *attributes, NSRange range, BOOL *stop) {
+            NSString *family = RSMissingFontFamily(attributes);
+            NSString *shown = [(NSFont *)attributes[NSFontAttributeName] familyName];
+            if (family && shown && !families[family])
+                families[family] = shown;
+        }];
+    }
+    return families;
 }
 // Returns a new array that holds the strings in each label
 // This is used by the Graph Sketcher Metadata Importer

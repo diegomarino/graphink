@@ -255,6 +255,12 @@ NSString *messageForCanvasSize(CGSize size);
 - (NSArray *)Labels;
 - (NSArray *)userLabels;  // "non-axis labels"
 - (NSArray *)allLabels;
+// Every label that stores text: -allLabels plus each axis's title and min/max tick label prototypes.
+- (NSArray *)allTextLabels;
+// The font families the document's text asks for that aren't installed (see RSMissingFontFamily), each
+// mapped to the family of the font its text is shown in. Empty when every family is available, including
+// the fonts the app registers for its own process (Kalam).
+- (NSDictionary *)missingFontFamilies;
 - (NSMutableArray *)labelsAsStrings;
 - (NSArray *)Fills;
 - (NSArray *)groups;
