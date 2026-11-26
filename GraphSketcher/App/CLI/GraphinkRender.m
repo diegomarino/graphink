@@ -12,6 +12,9 @@ void GICRenderUsage(FILE *out)
           "The OUTPUT extension picks the format: .pdf or .svg (vector, page = canvas),\n"
           "or .png, .jpg/.jpeg, .tif/.tiff (raster). SVG keeps editable text and names fonts;\n"
           "install Kalam for Sketch/Chalkboard. Document shadows are not yet supported in SVG.\n"
+          "Text in a font family that isn't installed is drawn in a substitute, and the families\n"
+          "are listed on stderr: \"graphink render: warning: fonts not installed, drawn with a\n"
+          "substitute: FAMILY, ...\" (the exit status is unchanged).\n"
           "\n"
           "  -o, --output PATH  file to write; an existing file is refused unless --force\n"
           "  --dpi N            raster resolution, 1-1200 (default 72: one pixel per point);\n"
@@ -67,6 +70,9 @@ int GICRenderMain(int argc, const char *argv[])
         @try {
             GICStart();
             document = [GICDocument documentWithContentsOfFile:input];
+            NSArray *missing = [document.graph.missingFontFamilies.allKeys sortedArrayUsingSelector:@selector(localizedStandardCompare:)];
+            if (missing.count)
+                fprintf(stderr, "graphink render: warning: fonts not installed, drawn with a substitute: %s\n", [missing componentsJoinedByString:@", "].UTF8String);
             CGSize points = document.graph.canvasSize, pixels = RSRasterPixelSize(points, dpi);
             if (info) {
                 printf("%s: canvas %.0f × %.0f pt; raster %.0f × %.0f px at %g DPI\n", input.UTF8String, points.width, points.height, pixels.width, pixels.height, dpi);
