@@ -200,9 +200,14 @@
     _observedUndoManager = undoManager;  // not retained: the document owns it and outlives the observation
 }
 
+- (BOOL)canReplaceMissingFonts {
+    // Asking for the window would load it; a controller without one has no sheet either.
+    return _graph && [_graph missingFontFamilies].count > 0 && !(self.isWindowLoaded && self.window.attachedSheet);
+}
+
 - (IBAction)replaceMissingFonts:(id)sender {
+    if (![self canReplaceMissingFonts]) return;
     NSDictionary *missing = [_graph missingFontFamilies];
-    if (!missing.count || self.window.attachedSheet) return;
     if (![[self inspectorSidebar] commitEditing]) return;
     RSReplaceFontsSheet *sheet = [[[RSReplaceFontsSheet alloc] initWithMissingFamilies:missing] autorelease];
     GraphDocument *document = [self document];
@@ -440,6 +445,10 @@ static NSString * const RSGraphWindowAutosaveName = @"RSGraphDocumentWindow";
         return [_labelFinder validateAction:item.tag];
     if (item.action == @selector(jumpToSelection:))
         return [_labelFinder canJumpToSelection];
+    // Edit ▸ Font ▸ Replace Fonts…: whenever the document uses a family that isn't installed, also after
+    // the bar was dismissed (the item never shows the bar again).
+    if (item.action == @selector(replaceMissingFonts:))
+        return [self canReplaceMissingFonts];
     return [super validateMenuItem:item];
 }
 

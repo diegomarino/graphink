@@ -58,7 +58,7 @@ second point of its `points`, `x` and `y` the axes, `page` the page, `spec` the 
 | `the resolution must be 1-1200 DPI` (exit 2) | Lower `--dpi` or `--scale`. |
 | `N × M px is too large; lower --dpi or --scale` | The image would exceed 400 million pixels. |
 | `OUTPUT must end in .graphink` (exit 2) | `create` writes `.graphink` only; render it for other formats. |
-| `warning: fonts not installed, drawn with a substitute: ...` (exit 0) | The document's text uses those families and this Mac doesn't have them: the output uses a substitute. Install the fonts, or replace them in the app (the bar's Replace Fonts…). Documents made by `create` only use Helvetica Neue and the bundled Kalam. |
+| `warning: fonts not installed, drawn with a substitute: ...` (exit 0) | The document's text uses those families and this Mac doesn't have them: the output uses a substitute. Install the fonts, or replace them in the app (Edit ▸ Font ▸ Replace Fonts…, or the bar's button). Documents made by `create` only use Helvetica Neue and the bundled Kalam. |
 | `Cannot register the style fonts of ...` | The tool was copied out of its bundle. Run it from `Graphink.app/Contents/Helpers`, the unpacked `graphink-cli` folder, or a link to either. |
 
 ## When the PNG looks wrong

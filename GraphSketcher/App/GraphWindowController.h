@@ -91,6 +91,7 @@ RSInitialWindowLayout RSInitialWindowLayoutForCanvas(NSSize canvasSize, NSRect c
 @property(nonatomic, readonly) RSMissingFontsBar *missingFontsBar;
 @property(nonatomic, readonly) BOOL missingFontsBarVisible;
 - (void)updateMissingFontsBar;
+- (BOOL)canReplaceMissingFonts;  // validates Edit ▸ Font ▸ Replace Fonts… and the bar's button action
 - (IBAction)replaceMissingFonts:(id)sender;  // the Replace Fonts sheet, then -applyFontReplacements:
 // What Replace in that sheet does: one "Replace Fonts" undo step, then the bar and inspectors follow.
 - (BOOL)applyFontReplacements:(NSDictionary *)replacements;
