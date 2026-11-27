@@ -4,10 +4,12 @@
 //   families that cannot exist and a category label in the bundled Kalam), then reopen + save keeps
 //   the names, a size change keeps them and an explicit font choice replaces them; the bar's text and
 //   substitute; Replace Fonts changes every use in one undo step that undo restores; documents without
-//   missing fonts (every example, a Sketch preset document in Kalam saved and reopened) report none.
+//   missing fonts (every example, a Sketch preset document in Kalam saved and reopened) report none;
+//   Edit ▸ Font ▸ Replace Fonts… is validated by the window controller without loading its window.
 // - windows: the same fixture in a nib-loaded document window that is never shown: the bar above
 //   the canvas, its key view loop, accessibility and appearances; the inspector's missing state;
-//   Replace, undo, redo and Dismiss; a document without missing fonts has no bar.
+//   Replace, undo, redo and Dismiss; Edit ▸ Font ▸ Replace Fonts… after Dismiss begins the sheet; a document
+//   without missing fonts has no bar.
 // No application delegate, launch loop or visible window.
 #import "GraphDocument.h"
 #import "GraphWindowController.h"
@@ -26,6 +28,7 @@
 #import <OmniInspector/OIInspectorTabController.h>
 #import <OmniFoundation/OFController.h>
 #import <OmniFoundation/OFPreference.h>
+#import <objc/runtime.h>
 
 static NSString * const MissingSans = @"Graphink Missing Sans", * const MissingSerif = @"Graphink Missing Serif";
 
@@ -126,6 +129,8 @@ static NSArray *Texts(RSGraph *graph) {
 }
 
 static NSString *Substitute;  // the family the missing fonts are shown in on this Mac
+static RSReplaceFontsSheet *BegunSheet;  // the sheet Replace Fonts… began, and on which window
+static NSWindow *BegunParent;
 
 static void CheckWindowless(void) {
     NSURL *fixture = MakeFixture();
@@ -185,6 +190,29 @@ static void CheckWindowless(void) {
     Check([bar.dismissButton.title isEqualToString:@"Dismiss"] && bar.dismissButton.action == @selector(dismissMissingFontsBar:) && bar.dismissButton.target == nil, @"Dismiss goes up the responder chain");
     Check([bar heightForWidth:700] >= 34 && [bar heightForWidth:320] > [bar heightForWidth:700], @"The bar grows when its message wraps");
     printf("PASS bar text: \"%s\"\n", expected.UTF8String);
+
+    // Edit ▸ Font ▸ Replace Fonts…, validated by the production window controller with no window loaded:
+    // enabled while the document has a missing family, also after the bar was dismissed; disabled
+    // once nothing is missing and for a document whose fonts are installed.
+    GraphDocument *menuDocument = Open(fixture);
+    GraphWindowController *menuOwner = [[[GraphWindowController alloc] init] autorelease];
+    NSMenuItem *menuItem = [[[NSMenuItem alloc] initWithTitle:@"Replace Fonts…" action:@selector(replaceMissingFonts:) keyEquivalent:@""] autorelease];
+    Check(![menuOwner validateMenuItem:menuItem], @"Replace Fonts… is disabled without a document graph");
+    [menuOwner setValue:menuDocument.editor.graph forKey:@"_graph"];
+    Check([menuOwner validateMenuItem:menuItem], @"Replace Fonts… is enabled for a document with missing families");
+    [menuOwner dismissMissingFontsBar:nil];
+    Check([[menuOwner valueForKey:@"_missingFontsDismissed"] boolValue] && [menuOwner validateMenuItem:menuItem], @"Replace Fonts… stays enabled after Dismiss");
+    ClearHistory(menuDocument);
+    Check([menuDocument.editor replaceMissingFontFamilies:@{MissingSans: @"Helvetica Neue", MissingSerif: @"Helvetica Neue"}], @"Replace applies"); Drain();
+    Check(![menuOwner validateMenuItem:menuItem], @"Replace Fonts… is disabled once no missing family is left");
+    [menuDocument.undoManager undo]; Drain();
+    Check([menuOwner validateMenuItem:menuItem], @"Undo enables Replace Fonts… again");
+    GraphDocument *plainDocument = Open([NSURL fileURLWithPath:[Root stringByAppendingPathComponent:@"Examples/Templates/bar-chart.graphink"]]);
+    [menuOwner setValue:plainDocument.editor.graph forKey:@"_graph"];
+    Check(![menuOwner validateMenuItem:menuItem], @"Replace Fonts… is disabled for a document without missing fonts");
+    [menuOwner setValue:nil forKey:@"_graph"];
+    Check(!menuOwner.isWindowLoaded, @"Validating the menu item loads no window");
+    puts("PASS menu validation: Edit > Font > Replace Fonts... is enabled with missing families, also after Dismiss, and disabled without them");
 
     // Replace Fonts…: the sheet offers installed families with the substitute selected, and Replace
     // changes every use in one undo step.
@@ -369,6 +397,31 @@ static void CheckWindows(void) {
     [Label(graph, @"Category 2") setFontSize:16]; Drain();
     Check(!owner.missingFontsBarVisible, @"A dismissed bar stays hidden after edits");
     puts("PASS dismiss: the bar is hidden for this window and the missing families are kept");
+
+    // Edit ▸ Font ▸ Replace Fonts… after Dismiss: the window passes the action to its controller, which
+    // begins the same sheet on this window; Replace in it replaces every missing family and the item
+    // is then disabled; undo enables it again and the dismissed bar never comes back. AppKit attaches
+    // no sheet to a window that is never shown, so the sheet's -beginSheetModalForWindow: is recorded
+    // instead of attaching it.
+    NSMenuItem *menuItem = [[[NSMenuItem alloc] initWithTitle:@"Replace Fonts…" action:@selector(replaceMissingFonts:) keyEquivalent:@""] autorelease];
+    Check([owner validateMenuItem:menuItem], @"Replace Fonts… is enabled after Dismiss");
+    Method begin = class_getInstanceMethod(RSReplaceFontsSheet.class, @selector(beginSheetModalForWindow:completionHandler:));
+    IMP original = method_setImplementation(begin, imp_implementationWithBlock(^(RSReplaceFontsSheet *sheet, NSWindow *parent, void (^handler)(NSDictionary *)) {
+        Check(BegunSheet == nil, @"Replace Fonts… begins one sheet");
+        BegunSheet = [sheet retain]; BegunParent = parent;
+        [sheet setValue:[[handler copy] autorelease] forKey:@"_handler"];  // what the real method keeps for -replace:
+    }));
+    Check([window tryToPerform:@selector(replaceMissingFonts:) with:menuItem], @"The document window passes Replace Fonts… to its controller");
+    method_setImplementation(begin, original);
+    Check(BegunSheet != nil && BegunParent == window, [NSString stringWithFormat:@"The menu item begins the Replace Fonts sheet on the document's window: %@ on %@", BegunSheet, BegunParent]);
+    Check([[NSSet setWithArray:BegunSheet.popUpButtons.allKeys] isEqual:[NSSet setWithObjects:MissingSans, MissingSerif, nil]] && [[BegunSheet.popUpButtons[MissingSans] titleOfSelectedItem] isEqualToString:Substitute], @"The sheet lists both missing families with the substitute selected");
+    [BegunSheet replace:nil]; Drain();
+    [BegunSheet release]; BegunSheet = nil;
+    Check(graph.missingFontFamilies.count == 0 && [undo.undoActionName isEqualToString:@"Replace Fonts"], [NSString stringWithFormat:@"Replace in the sheet opened from the menu replaces every missing family: %@", graph.missingFontFamilies]);
+    Check(![owner validateMenuItem:menuItem] && !owner.missingFontsBarVisible, @"Nothing left to replace: the item is disabled");
+    [undo undo]; Drain();
+    Check(graph.missingFontFamilies.count == 2 && [owner validateMenuItem:menuItem] && !owner.missingFontsBarVisible, @"Undo enables the item again; the dismissed bar stays hidden");
+    puts("PASS replace fonts from the menu: Edit > Font > Replace Fonts... after Dismiss begins the sheet on the document's window, Replace applies, and the item is disabled once nothing is missing");
     [document close]; Drain();
 
     // A document without missing fonts has no bar and the whole canvas.

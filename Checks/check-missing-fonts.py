@@ -10,10 +10,12 @@ named Replace Fonts that undo restores; every example document and a Sketch pres
 report no missing font. Then `graphink render` prints one stable warning line on stderr naming the
 missing families (never Kalam), exits 0, and draws the fixture exactly like the same document with
 the substitute named instead (nothing is drawn for a missing font); documents without missing fonts
-print no warning. With --windows (needs an Aqua session; GUI_CHECKS=1 in checks-products.sh), the
+print no warning. Edit > Font > Replace Fonts… ends the Font submenu (MainMenu.xib and the built nib) and
+the window controller enables it only while a family is missing, also after Dismiss (windowless). With --windows (needs an Aqua session; GUI_CHECKS=1 in checks-products.sh), the
 same fixture in a nib-loaded document window that is never shown: the bar above the canvas, its key
 view loop, accessibility, light and dark appearance; the Style inspector's "(missing)" state; Replace,
-undo, redo and Dismiss; no bar without missing fonts. The real application preference domains must
+undo, redo and Dismiss; Edit > Font > Replace Fonts… after Dismiss begins the sheet on the document window; no bar without missing
+fonts. The real application preference domains must
 be unchanged afterwards.
 """
 import argparse
@@ -21,6 +23,7 @@ import hashlib
 import json
 from pathlib import Path
 import plistlib
+import re
 import shutil
 import subprocess
 import uuid
@@ -104,10 +107,24 @@ def render(document, out):
     return run.returncode, warnings
 
 
+# Edit ▸ Font ▸ Replace Fonts…: last in the Font submenu (the app has no Format menu; Line, Font and
+# Spelling are Edit submenus), after a separator, sent up the responder chain (the front document's
+# window controller validates and runs it), no shortcut; and in the MainMenu.nib this build compiled.
+xib = (root / "GraphSketcher/App/English.lproj/MainMenu.xib").read_text()
+font_menu = xib[xib.index('<menu key="submenu" title="Font" systemMenu="font" id="300">'):]
+font_menu = font_menu[:font_menu.index('</menu>\n                            </menuItem>')]
+item = re.search(r'<menuItem isSeparatorItem="YES" id="[^"]+"/>\s*<menuItem title="Replace Fonts…" id="[^"]+">\s*<connections>\s*<action selector="replaceMissingFonts:" target="-1" id="[^"]+"/>\s*</connections>\s*</menuItem>\s*</items>\s*$', font_menu)
+if not item or xib.count('replaceMissingFonts:') != 1:
+    raise SystemExit("FAIL MainMenu.xib: Edit > Font > Replace Fonts… must end the Font submenu and send replaceMissingFonts: to the first responder")
+nibs = [path for path in (products / "Graphink.app/Contents/Resources").rglob("*") if path.is_file() and "MainMenu.nib" in path.parts[-2:] + (path.name,)]
+if not nibs or not any(b"replaceMissingFonts:" in path.read_bytes() and "Replace Fonts…".encode() in path.read_bytes() for path in nibs):
+    raise SystemExit("FAIL the built MainMenu.nib has no Replace Fonts… item sending replaceMissingFonts:")
+print("PASS menu: Edit > Font > Replace Fonts... ends the Font submenu in MainMenu.xib and the built MainMenu.nib, sent to the first responder")
+
 output.mkdir(parents=True)
 before = snapshot()
 executable, receipt = build(output)
-required = [b"PASS fixture:", b"PASS open:", b"PASS reopen and save:", b"PASS edits:", b"PASS bar text:", b"PASS replace fonts:", b"PASS no missing fonts:"]
+required = [b"PASS fixture:", b"PASS open:", b"PASS reopen and save:", b"PASS edits:", b"PASS bar text:", b"PASS menu validation:", b"PASS replace fonts:", b"PASS no missing fonts:"]
 log = run_fixture(executable, "windowless", output / "windowless")
 if not all(marker in log for marker in required):
     raise SystemExit("FAIL missing fonts checks: a windowless step did not report")
@@ -139,7 +156,7 @@ print(f"PASS graphink render: no warning for {len(documents)} documents without 
 
 if args.windows:
     log = run_fixture(executable, "windows", output / "windows")
-    required = [b"PASS bar:", b"PASS inspector:", b"PASS replace fonts in the window:", b"PASS dismiss:", b"PASS no bar for a document without missing fonts"]
+    required = [b"PASS bar:", b"PASS inspector:", b"PASS replace fonts in the window:", b"PASS dismiss:", b"PASS replace fonts from the menu:", b"PASS no bar for a document without missing fonts"]
     if not all(marker in log for marker in required):
         raise SystemExit("FAIL missing fonts checks: a window step did not report")
 
