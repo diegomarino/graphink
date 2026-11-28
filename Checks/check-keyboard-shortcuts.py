@@ -14,6 +14,7 @@ dark. The real application preference domains must be unchanged afterwards.
 """
 import argparse
 import base64
+import html
 import hashlib
 import json
 from pathlib import Path
@@ -23,6 +24,7 @@ import shutil
 import subprocess
 import uuid
 import xml.etree.ElementTree as ET
+import zipfile
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
                                  epilog="Example: python3 Checks/check-keyboard-shortcuts.py --products /tmp/own/Debug/Products/Debug --objects /tmp/own/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/Graphink.LinkFileList --output /tmp/keyboard-shortcuts-new")
@@ -193,9 +195,36 @@ print(f"PASS canvas rows: {len(rows['canvas'])} rows name existing handlers; dou
 ANY = re.compile(r"\bany tool\b|double-click(?:ing)? (?:anywhere|anything)", re.I)
 claims = [path.name for path in [*book_pages(), root / "site/index.html"] if ANY.search(path.read_text())]
 claims += [row["name"] for row in rows["canvas"] if ANY.search(row["name"] + " " + row["keys"])]
+
+
+def document_text(path):
+    """The graph XML of a .graphink (OPC zip) document, with the label text as written."""
+    with zipfile.ZipFile(path) as package:
+        return "\n".join(html.unescape(package.read(name).decode("utf-8", "replace")) for name in package.namelist() if name.endswith(".xml"))
+
+
+# The welcome document (its source, the example and the copy the app opens) and the toolbar tooltips.
+welcome = [root / "Examples/InitialFTUX/welcome-to-graphink.graphink", root / "GraphSketcher/App/Resources/NewFrom/Initial/welcome-to-graphink.graphink",
+           products / "Graphink.app/Contents/Resources/NewFrom/Initial/welcome-to-graphink.graphink"]
+if not all(path.is_file() for path in welcome):
+    fail(f"welcome document missing: {[str(path) for path in welcome if not path.is_file()]}")
+claims += [str(path.relative_to(root)) for path in welcome[:2] if ANY.search(document_text(path))]
+claims += ["the built app's welcome document"] if ANY.search(document_text(welcome[2])) else []
+claims += [f"layout.json: {found}" for found in ANY.findall((root / "Examples/InitialFTUX/layout.json").read_text().replace("\\n", " "))]
+tooltips = dict(re.findall(r'^"([^"]+\.toolTip)" = "((?:[^"\\]|\\.)*)";', (root / "GraphSketcher/App/English.lproj/GraphToolbar.strings").read_text(), re.M))
+if not tooltips:
+    fail("no tooltips found in GraphToolbar.strings")
+claims += [key for key, text in tooltips.items() if ANY.search(text)]
 if claims:
     fail(f"'any tool' / 'double-click anywhere' claims in {claims}: say which tool")
-print("PASS no 'any tool' or 'double-click anywhere' claim in the window, the help book or the landing page")
+# A tool's tooltip may mention double-click only if that tool handles double-clicks.
+for key, text in tooltips.items():
+    tool = TOOLS.get(key.removesuffix("Tool.toolTip"))
+    if tool and re.search(r"double-click", text, re.I):
+        handled = [method for method in ("-mouseDown:", "-mouseUp:") if re.search(r"^- \(void\)\s*" + method[1:-1] + r"\b", (app / f"{tool}.m").read_text(), re.M) and "clickCount" in method_body(f"{tool} {method}")]
+        if not handled:
+            fail(f"{key} mentions double-click, but {tool} never reads clickCount")
+print(f"PASS no 'any tool' or 'double-click anywhere' claim in the window, the help book, the landing page, the welcome document (source, example, app) or the {len(tooltips)} toolbar tooltips; tool tooltips mention double-click only for tools that handle it")
 
 # Every shortcut the help book names must be one the window lists.
 listed = {row["keys"] for row in rows["menu"]}
