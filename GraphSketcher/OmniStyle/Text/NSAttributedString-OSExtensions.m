@@ -44,6 +44,34 @@ RCS_ID("$Header$");
 // This is used in text attribute dictionaries to hold an array of named styles (not their names; the actual styles).
 NSString * const OSInheritedStylesAttributeName = @"OSInheritedStyles";
 
+NSString * const OSRequestedFontAttributeName = @"OSRequestedFont";
+NSString * const OSRequestedFontDescriptorKey = @"descriptor";
+NSString * const OSRequestedFontShownNameKey = @"shown";
+
+OAFontDescriptor *OSRequestedFontDescriptorForTextAttributes(NSDictionary *textAttributes)
+{
+    NSDictionary *record = textAttributes[OSRequestedFontAttributeName];
+    OAFontDescriptorPlatformFont font = textAttributes[NSFontAttributeName];
+    if (![record isKindOfClass:[NSDictionary class]] || !font || ![[font fontName] isEqualToString:record[OSRequestedFontShownNameKey]])
+        return nil;
+    return record[OSRequestedFontDescriptorKey];
+}
+
+// Records, before the style attributes are removed, which runs ask for a family that is not installed.
+static void _OSRecordRequestedFonts(NSMutableAttributedString *str)
+{
+    NSRange range = NSMakeRange(0, [str length]);
+    [str enumerateAttribute:OAFontDescriptorAttributeName inRange:range options:0 usingBlock:^(OAFontDescriptor *descriptor, NSRange runRange, BOOL *stop) {
+        if (!descriptor)
+            return;
+        NSString *family = [descriptor family];
+        OAFontDescriptorPlatformFont font = [str attribute:NSFontAttributeName atIndex:runRange.location effectiveRange:NULL];
+        if (![family length] || !font || [[font familyName] isEqualToString:family])
+            return;
+        [str addAttribute:OSRequestedFontAttributeName value:@{OSRequestedFontDescriptorKey:descriptor, OSRequestedFontShownNameKey:[font fontName]} range:runRange];
+    }];
+}
+
 #define OS_DEFINE_ORIGINAL_COLOR_KEY(key) \
 NSString * const OSOriginal ## key = @"OSOriginal" @#key
 
@@ -398,8 +426,14 @@ void _OSMutableAttributedStringRemoveStyleTextAttributes(NSMutableAttributedStri
     }
     
     // Get or build a font descriptor.  Can't just use ATTR(OAFontDescriptorAttributeName) here since that wouldn't consider a locally set OAFontAttributeName -- it would just fall back to the default attribute dictionary!
-    OAFontDescriptor *fontDescriptor = textAttributes[OAFontDescriptorAttributeName];
+    OAFontDescriptor *fontDescriptor = OSRequestedFontDescriptorForTextAttributes(textAttributes);
     if (fontDescriptor) {
+        // A family that is not installed, still shown in its substitute: keep the requested font, at the current size.
+        OAFontDescriptorPlatformFont shownFont = textAttributes[NSFontAttributeName];
+        OAFontDescriptor *sized = [fontDescriptor newFontDescriptorWithSize:[shownFont pointSize]];
+        [style setFontDescriptor:sized];
+        [sized release];
+    } else if ((fontDescriptor = textAttributes[OAFontDescriptorAttributeName])) {
         [style setFontDescriptor:fontDescriptor];
     } else {
         OAFontDescriptorPlatformFont font = (OAFontDescriptorPlatformFont)ATTR(NSFontAttributeName); // In this case we can look locally and then in the default dictionary
@@ -820,6 +854,7 @@ static void _appendXMLEndParagraphApplier(OFXMLDocument *doc, NSString *string, 
         [currentAttributes release];
     };
 
+    _OSRecordRequestedFonts(self);
     _OSMutableAttributedStringRemoveStyleTextAttributes(self);
 
     OBPOSTCONDITION(hasCalledInit);

@@ -1,4 +1,5 @@
 #import "RSStylePresets.h"
+#import "RSMissingFonts.h"
 // Copyright 2003-2013 Omni Development, Inc.  All rights reserved.
 //
 // This software may only be used and reproduced according to the
@@ -489,17 +490,41 @@
     [_labelField setStringValue:text];
 }
 
+// The Font button names the selected text's font. Text in a family that isn't installed shows
+// "Family (missing)..." with a warning symbol, its substitute in the tooltip and VoiceOver help.
+static void SetFontButtonTitle(NSButton *button, NSString *title, NSString *missingFamily, NSString *shownFamily)
+{
+    if (missingFamily) {
+        NSImage *symbol = [NSImage imageWithSystemSymbolName:@"exclamationmark.triangle.fill" accessibilityDescription:nil];
+        NSImageSymbolConfiguration *configuration = [[NSImageSymbolConfiguration configurationWithPointSize:NSFont.smallSystemFontSize weight:NSFontWeightRegular] configurationByApplyingConfiguration:[NSImageSymbolConfiguration configurationWithPaletteColors:@[NSColor.systemYellowColor]]];
+        button.image = [symbol imageWithSymbolConfiguration:configuration] ?: symbol;
+        button.imagePosition = NSImageLeading;
+        button.lineBreakMode = NSLineBreakByTruncatingMiddle;  // keep "(missing)" visible
+        button.title = [NSString stringWithFormat:NSLocalizedString(@"%@ (missing)...", @"Style inspector font button, family not installed"), missingFamily];
+        NSString *help = [NSString stringWithFormat:NSLocalizedString(@"%@ isn’t installed on this Mac. The text is shown in %@. Click to choose another font.", @"Style inspector font button tooltip, family not installed"), missingFamily, shownFamily ?: @""];
+        button.toolTip = help;
+        button.accessibilityHelp = help;
+    } else {
+        button.image = nil;
+        button.imagePosition = NSNoImage;
+        button.lineBreakMode = NSLineBreakByTruncatingTail;
+        button.title = title;
+        button.toolTip = NSLocalizedString(@"Click to change the font style.", @"Style inspector font button tooltip");
+        button.accessibilityHelp = nil;
+    }
+}
+
 - (void)updateLabelFontControls:(RSGraphElement *)obj;
 {
     [_fontButton setEnabled:[[_s selection] hasLabel] || (![_s selected] && self.graph.creationDefaults!=nil)];
     if (![_s selected] && self.graph.creationDefaults) {
         NSFont *font=[NSFont fontWithName:self.graph.creationDefaults[@"font-name"]?:@"" size:13]?:[[[OFPreferenceWrapper sharedPreferenceWrapper] fontDescriptorForKey:@"DefaultLabelFont"] font];
-        [_fontButton setTitle:[font.displayName stringByAppendingString:@"..."]];
+        SetFontButtonTitle(_fontButton, [font.displayName stringByAppendingString:@"..."], nil, nil);
         [_fontSizeField setStringValue:@""]; return;
     }
     if (![[_s selection] hasLabel]) {
 	// control is not enabled
-	[_fontButton setTitle:@""];
+	SetFontButtonTitle(_fontButton, @"", nil, nil);
 	[_fontSizeField setStringValue:@""];
 	return;
     }
@@ -511,7 +536,7 @@
     NSFont *font = [[fontAttributes fontDescriptor] font];
     NSString *fontDisplayName = [font displayName];
     fontDisplayName = [fontDisplayName stringByAppendingString:@"..."];
-    [_fontButton setTitle:fontDisplayName];
+    SetFontButtonTitle(_fontButton, fontDisplayName, RSMissingFontFamilyOfElement(fontAttributes), font.familyName);
     
     CGFloat fontSize = [fontAttributes fontSize];
     [_fontSizeSlider setDoubleValue:fontSize];

@@ -33,7 +33,7 @@ command = ['xcrun', 'clang', '-fno-objc-arc', '-fblocks', '-DOMNI_BUILDING_FOR_M
            str(ROOT / 'GraphSketcher/App/RSStylePresets.m'),
            '-include', str(ROOT/'GraphSketcher/App/GraphSketcher_Prefix.h'),
            str(ROOT/'GraphSketcher/App/Inspectors/DataInspector.m'),
-           *[str(ROOT/'GraphSketcher/App'/f) for f in ['RSTool.m','RSTextTool.m','RSDrawTool.m','RSFillTool.m','RSSelector.m','Inspectors/StyleInspector.m','NSSegmentedControl-RSExtensions.m']],
+           *[str(ROOT/'GraphSketcher/App'/f) for f in ['RSTool.m','RSTextTool.m','RSDrawTool.m','RSFillTool.m','RSSelector.m','Inspectors/StyleInspector.m','RSMissingFonts.m','NSSegmentedControl-RSExtensions.m']],
            '-o', str(output / 'checks')]
 (output / 'compile-command.json').write_text(json.dumps(command, indent=2)+'\n')
 compiled = subprocess.run(command, capture_output=True)

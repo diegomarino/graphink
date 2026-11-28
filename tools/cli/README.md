@@ -10,7 +10,11 @@ graphink --version | help [render|create]
 ```
 
 - **`render`** draws a `.graphink` (OPC, and the older XML and ZIP containers) or a GraphSketcher
-  `.ograph` the way File ▸ Export does. It never writes to its input.
+  `.ograph` the way File ▸ Export does. It never writes to its input. Text in a font family that
+  isn't installed is drawn in a substitute, as in the app, and the families are listed in one line
+  on stderr, `graphink render: warning: fonts not installed, drawn with a substitute: Family A,
+  Family B` (sorted, the same wording every time); the exit status is unchanged. Kalam, bundled with
+  the tool, never counts as missing.
 - **`create`** builds a document from a JSON spec (the agent skill's
   [spec](../../skills/graphink/references/spec.md)), saves it with the production OPC writer (with
   its PDF preview) and reopens it with the production reader before it reports success. A `fit`
