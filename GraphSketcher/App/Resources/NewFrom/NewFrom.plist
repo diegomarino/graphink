@@ -11,7 +11,7 @@
 		<key>Title</key>
 		<string>Welcome to Graphink</string>
 		<key>SHA256</key>
-		<string>20854f08b4da992d10d8c8249737d92278c5a8f04190789462ea3e548998e7fb</string>
+		<string>99adc844edbff28f42b68c9912b97aba4b0107b1bdb82bbcfb9a69525f8d0834</string>
 	</dict>
 	<key>Groups</key>
 	<array>
@@ -28,7 +28,7 @@
 					<key>Title</key>
 					<string>Market Equilibrium</string>
 					<key>SHA256</key>
-					<string>e7333922e79a08ab5f03a3e1c580577d9546d917b14cc513e0437ec2fc4415a5</string>
+					<string>45dde84f6da955db1fc3f131de530d1c6c7870e38b75e65f80abd19d73237386</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -36,7 +36,7 @@
 					<key>Title</key>
 					<string>Demand and Supply Shifts</string>
 					<key>SHA256</key>
-					<string>1b9e593eb519d459d7fac6cefdaeec116da49756ba0638cc07ebe21bca2b1163</string>
+					<string>2b450edb2b91d9df835e3e79b7c6834ca20da402cec437e90447a27fd464ec32</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -44,7 +44,7 @@
 					<key>Title</key>
 					<string>Tax Incidence and Welfare</string>
 					<key>SHA256</key>
-					<string>fc967eced1a86e899fe18880edcad448086f0084377e2c4f3e004455c7ce290c</string>
+					<string>570fba21371f79129c9893ac217f3daefbcbf9d638317b7fe6820711844659bd</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -52,7 +52,7 @@
 					<key>Title</key>
 					<string>Binding Price Ceiling</string>
 					<key>SHA256</key>
-					<string>7118160bb467d6dad633c917f8c11eb5515f16a55ede3fe25b7ddab5ca5b5cf5</string>
+					<string>10db60ba935a11eb2b3ad146d81b9aa18d679af690a3be2effe0e73538b11e4c</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -60,7 +60,7 @@
 					<key>Title</key>
 					<string>Binding Price Floor</string>
 					<key>SHA256</key>
-					<string>408d3183a23c262a7f4904d0d96a0a9880c079245f0681cab062e0342c1e0f7a</string>
+					<string>a514b67f12dfff949a44266fd7a8f198d1e3d84d92f97657c60dc385692645f7</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -68,7 +68,7 @@
 					<key>Title</key>
 					<string>Monopoly Output and Price</string>
 					<key>SHA256</key>
-					<string>ae94836ee064f19e9ed57572bdfa93f1dc9559d553414a170e687ab8daf712dc</string>
+					<string>0acf60a40e01e18694a7c1f241ce9cab891eb22e612807959dda7a53cf4c2a05</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -76,7 +76,7 @@
 					<key>Title</key>
 					<string>Marginal and Average Cost</string>
 					<key>SHA256</key>
-					<string>41d12d1c19f1215de81781176afb4288101ea8b31b0a025ec30bcd1bd96620f1</string>
+					<string>86158139378809d6b4d13e05abe15e4ac39c7b66a7c27e1acb815f4df99ca842</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -84,7 +84,7 @@
 					<key>Title</key>
 					<string>Budget Line and Indifference Curves</string>
 					<key>SHA256</key>
-					<string>b5d1270a7c834f8b57bdac8d1dbd096a3361801bb218019b843e0001a7123569</string>
+					<string>5a1e2135b0aa54db6b3f4d296c3301fd01d962f5032dc5f0770c758d9cb7385c</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -92,7 +92,7 @@
 					<key>Title</key>
 					<string>Elasticity Along a Linear Demand</string>
 					<key>SHA256</key>
-					<string>ba00b56fe7cb5f27148f00a23ea8477720cc4f40244e6e8c28f603eefc451682</string>
+					<string>8ab326ae3857285c56d1d7c38fd5dee6510002c399dae5e722e550f0442b0cd2</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -100,7 +100,7 @@
 					<key>Title</key>
 					<string>Income and Substitution Effects</string>
 					<key>SHA256</key>
-					<string>3bfe509efbbc63820aa211a6858d15908933143538d7b930007fa749120dc66c</string>
+					<string>37abebd3139c705610189948fe5055cf72aef25ed74d97bcaadf73e9b72770f2</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -108,7 +108,7 @@
 					<key>Title</key>
 					<string>Isoquants and Isocost Lines</string>
 					<key>SHA256</key>
-					<string>e95e48bcc9b3c8a4ba28d9c412f543b52656ea21715ee245fdba2801021d7a3b</string>
+					<string>f8d280d960e89d0390b0d878cd4449716b45627c92492d4160a16812d8f574ad</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -116,7 +116,7 @@
 					<key>Title</key>
 					<string>A Competitive Firm in the Short Run</string>
 					<key>SHA256</key>
-					<string>a25fd83ee798700ff7c1a0175f6211614caa29066b24e8915bb3ae2d68f48770</string>
+					<string>71f4dd653c6b7e6a72d93de483ce473e1fc3490993522a126190e52eb31f25f9</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -124,7 +124,7 @@
 					<key>Title</key>
 					<string>An Import Tariff</string>
 					<key>SHA256</key>
-					<string>4192d74949d07a01313dc62470e5e5d2e2e573ce8c7ed532240d3e7abd3353e0</string>
+					<string>6064c672f18f7bf3cd0e99e1139caf3796ed6dc9cff13f2a3a834c4045121ad5</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -132,7 +132,7 @@
 					<key>Title</key>
 					<string>The Monopsonist Buyer</string>
 					<key>SHA256</key>
-					<string>e76e01de01c3f8cb8e7fbdd129c8ffca32dd15191ccbed2679d19072c5c4d41e</string>
+					<string>d7a7f387eb5ab8f481531106401a221228bbe499636c08f88e2197ff799f960d</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -140,7 +140,7 @@
 					<key>Title</key>
 					<string>Third-Degree Price Discrimination</string>
 					<key>SHA256</key>
-					<string>cc49507407590016bdc584545098d405164e12f16e629431dbab251e7b1887b7</string>
+					<string>83442885e990d14227c4fa565b9bde4896c9d01d0c1a6ac5854deb8ed155cd33</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -148,7 +148,7 @@
 					<key>Title</key>
 					<string>Cournot Duopoly</string>
 					<key>SHA256</key>
-					<string>ab0ade3558f35fdd8f9c296aa234add91f1f7a78610abf9b0e4e56faaf5424ea</string>
+					<string>21ccbf80abd219b0ee20178f639dc50e4de656514b5005fa080d63f49a1f0e73</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -156,7 +156,7 @@
 					<key>Title</key>
 					<string>The Gains from Trade</string>
 					<key>SHA256</key>
-					<string>a7a04684fe035b650bce7f5e5fd6b680e842255fedcc63695db94fd5ba89406b</string>
+					<string>dd534e4c867f6c41087fdb81dec629ec6f08a2e1ee9a6cf171ad34d77b554354</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -164,7 +164,7 @@
 					<key>Title</key>
 					<string>A Negative Externality</string>
 					<key>SHA256</key>
-					<string>d931b3bc7d21b1d256675e719289a064246d0d06620c809065f89c655a17314b</string>
+					<string>bdf1e84fc6af6115284deed364b59de7db4940a5b21397c691104de02007d907</string>
 				</dict>
 			</array>
 		</dict>
@@ -181,7 +181,7 @@
 					<key>Title</key>
 					<string>Income Tax Concentration in Spain, 2024</string>
 					<key>SHA256</key>
-					<string>014942f25f3ffd1efd06cd077ac9e78a83bb74d552b51759e78da993feb42adc</string>
+					<string>7eceacf5b4f09bdfd86e4e962e5059f71e7a9ad9575d99951e9bcde3cec4f531</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -189,7 +189,7 @@
 					<key>Title</key>
 					<string>Tax Revenue as a Share of GDP, Spain</string>
 					<key>SHA256</key>
-					<string>37dbff16060f47bf41ea120c8c767fbb1d51e676294780fb829d6050e26b4639</string>
+					<string>9a459f60034bb7c6ed014cf7abe18ea6c45167259932a3389030f94be5ab8937</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -197,7 +197,7 @@
 					<key>Title</key>
 					<string>House Prices and Wages in Real Terms, Spain</string>
 					<key>SHA256</key>
-					<string>fd776c8f1fc2c343761beb1909ca8b5ff42729ab3ff8821e469e7ff6c1bb3bb8</string>
+					<string>0867f50dee62301a7fce4f9e48d2607e1742d3d24df5031d926cbfa46ac73c01</string>
 				</dict>
 			</array>
 		</dict>
@@ -214,7 +214,7 @@
 					<key>Title</key>
 					<string>Function Plot</string>
 					<key>SHA256</key>
-					<string>2275a65b5eff182172726738cf2d6302ad77b2ddb4fc675e915240899885be96</string>
+					<string>9a411279f3104b732d2b64314c88425a713c5db3c45856c0d899c7e493540720</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -222,7 +222,7 @@
 					<key>Title</key>
 					<string>Time Series</string>
 					<key>SHA256</key>
-					<string>491cd05fb3b22a3cd672d0cceb773198e873eb5103a6736a7f9314ab1c26e3be</string>
+					<string>3e85135dbaecedc3da6a681933e78321e7f7f31c9bd33256f73a644c9159ebc2</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -230,7 +230,7 @@
 					<key>Title</key>
 					<string>Scatter Plot</string>
 					<key>SHA256</key>
-					<string>aa16014bc49b55581cde71c95d81daa64e326c23baf657d7746ec98f2de601f9</string>
+					<string>53779085c5d44ea27545baf47653f13c0794b8096784736f9942acb2715494d6</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -238,7 +238,7 @@
 					<key>Title</key>
 					<string>Bar Chart</string>
 					<key>SHA256</key>
-					<string>2c52f529b3aefa90f340fc5e7f00b44cfaca8bc3404e73a33eff35e9d50f6d55</string>
+					<string>8ff932f98831a59c9bfdefb37e100f3aea8d8ca584b2f0a13c38ef75af67188b</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -246,7 +246,7 @@
 					<key>Title</key>
 					<string>Logarithmic Scale</string>
 					<key>SHA256</key>
-					<string>12d54ebbbc9b77c380d0137525f3ecd40dc180e8f77fffd6f3d5e8c4c4a87b1e</string>
+					<string>671ee06a98b367a700f83c4301f00617a596c3b58a9aaa88bb59eb9311b6a976</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -254,7 +254,7 @@
 					<key>Title</key>
 					<string>Number Line</string>
 					<key>SHA256</key>
-					<string>e2ab0c7a05151bf903e5acab183db7f9a13faa8e0720bbef68471f53e3190970</string>
+					<string>34f385aa090edb6f5cea35231cc11c6527809313ffaf3c8c65d023fc52ec6293</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -262,7 +262,7 @@
 					<key>Title</key>
 					<string>Supply and Demand</string>
 					<key>SHA256</key>
-					<string>042d5b00129b471b2e71d8c31df926677e76d30c4f131e771192b0672ca476a9</string>
+					<string>97487199b67f3543b7977a7dda9e71f8494b5b6117fae08cbd9158f1603d0cd2</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -270,7 +270,7 @@
 					<key>Title</key>
 					<string>Lorenz Curve</string>
 					<key>SHA256</key>
-					<string>efa24e1c555619ee8232dbfc4dcd8e5eb3e895b1562839d5190349b13213191e</string>
+					<string>2c1bedd44b7ad41d16a47ff40f66600fce3006be1d3ab12098a1249cdcc25280</string>
 				</dict>
 				<dict>
 					<key>File</key>
@@ -278,7 +278,7 @@
 					<key>Title</key>
 					<string>Production Possibilities Frontier</string>
 					<key>SHA256</key>
-					<string>7f56d1db476ac7f6792ebf845df3fbbcd4dc79254b8cf1c701cbed46dc5fb400</string>
+					<string>07599d0e84c86521a8571636879c1e51dbbf1da015bb633581473b7c392d09cb</string>
 				</dict>
 			</array>
 		</dict>
