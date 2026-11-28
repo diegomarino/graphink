@@ -174,6 +174,15 @@ static void CheckWindowless(void) {
     Check(reopened.editor.graph.missingFontFamilies[MissingSans] != nil, @"A size change keeps the missing family");
     Save(reopened, FileURL(@"resized.graphink"));
     Check([Families(FileURL(@"resized.graphink")) countForObject:MissingSans] == 1, @"A resized label keeps its family when saved");
+    // Replace Fonts on a resized run: the replacement, not the substitute, is saved.
+    GraphDocument *resized = Open(FileURL(@"resized.graphink"));
+    Label(resized.editor.graph, @"Category").fontSize = 22;
+    ClearHistory(resized);
+    Check([resized.editor replaceMissingFontFamilies:@{MissingSans: @"Helvetica Neue"}], @"Replace applies to a resized label"); Drain();
+    Save(resized, FileURL(@"resized-replaced.graphink"));
+    NSCountedSet *replacedFamilies = Families(FileURL(@"resized-replaced.graphink"));
+    Check([replacedFamilies countForObject:MissingSans] == 0 && [replacedFamilies countForObject:Substitute] == 0, [NSString stringWithFormat:@"A resized label saves the family chosen in Replace Fonts: %@", replacedFamilies]);
+    [resized close]; Drain();
     title.fontDescriptor = [[[OAFontDescriptor alloc] initWithFont:FontOf(title)] autorelease];
     Check(!reopened.editor.graph.missingFontFamilies[MissingSans] && reopened.editor.graph.missingFontFamilies[MissingSerif], @"Choosing a font for one label replaces only its family");
     Save(reopened, FileURL(@"chosen.graphink"));

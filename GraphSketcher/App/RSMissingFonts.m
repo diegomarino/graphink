@@ -344,6 +344,13 @@ static const CGFloat BarMargin = 12, BarGap = 8, IconSize = 16;
                 font = [NSFontManager.sharedFontManager convertFont:shown toFamily:target];
             if (![font.familyName isEqualToString:target]) return;  // not an installed family
             [text addAttribute:NSFontAttributeName value:font range:range];
+            // A size change on a missing family stores a descriptor of the substitute; the writer prefers
+            // it to NSFontAttributeName, so it must describe the replacement too.
+            if (attributes[OAFontDescriptorAttributeName]) {
+                OAFontDescriptor *descriptor = [[OAFontDescriptor alloc] initWithFont:font];
+                [text addAttribute:OAFontDescriptorAttributeName value:descriptor range:range];
+                [descriptor release];
+            }
             [text removeAttribute:OSRequestedFontAttributeName range:range];
             changed = YES;
         }];
