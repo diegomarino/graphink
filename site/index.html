@@ -51,6 +51,7 @@
     <nav aria-label="Primary">
       <ul class="nav-list">
         <li><a href="#examples">Examples</a></li>
+        <li><a href="manual/">Manual</a></li>
         <li><a href="#download">Download</a></li>
         <li><a href="https://github.com/diegomarino/graphink">GitHub</a></li>
       </ul>
@@ -116,6 +117,32 @@
           <h3>Ready for slides and handouts</h3><p>PDF, or images at up to 300 DPI.</p>
         </li>
       </ul>
+    </div>
+  </section>
+
+  <section id="who" class="section" aria-labelledby="who-title">
+    <div class="wrap audience">
+      <div>
+        <h2 id="who-title">Who it’s for</h2>
+        <p class="section-intro">Anyone who needs a clear graph quickly, and wants to change it later without starting over.</p>
+        <ul class="audience-list" aria-label="People who use Graphink">
+          <li>Teachers</li>
+          <li>Students</li>
+          <li>Economists</li>
+          <li>Researchers</li>
+          <li>Anyone with a table to plot</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="subhead uses-title">What it’s good at</h3>
+        <ul class="uses">
+          <li><strong>Sketch a model</strong><p>Draw supply and demand, cost curves or a budget line straight onto the axes, without making up numbers first.</p></li>
+          <li><strong>Plot a pasted table</strong><p>Copy columns from a spreadsheet or a table on a web page and paste them: you get points you can restyle and annotate.</p></li>
+          <li><strong>Shade what matters</strong><p>Highlight a surplus, a deadweight loss or a range with the Fill tool. Fills stick to the lines around them.</p></li>
+          <li><strong>Add a fit line</strong><p>Select points and get the least-squares line, labelled with its equation and R².</p></li>
+          <li><strong>Export for slides and papers</strong><p>PDF for print, PNG or JPEG at up to 300 DPI, or Copy as Image straight into Keynote, Pages or Word.</p></li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -273,6 +300,53 @@
     </div>
   </section>
 
+  <section id="start" class="section" aria-labelledby="start-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="start-title">Getting started</h2>
+        <p class="section-intro">Six steps from the first launch to a finished graph. Each one links to its page in the <a href="manual/">manual</a>.</p>
+      </div>
+      <ol class="walkthrough">
+        <li>
+          <figure class="paper"><img src="assets/img/start/window-720.png" width="720" height="479" loading="lazy" decoding="async" alt="The Graphink window with the welcome document: the toolbar with the Modify, Draw, Fill and Text tools, a practice graph with numbered steps, and the inspector sidebar."></figure>
+          <h3>Open the welcome document</h3>
+          <p>The first time you open Graphink it shows a short welcome graph. Try each tool on it; Help › Getting Started brings it back.</p>
+          <a class="more" href="manual/GettingStarted.html">Starting a graph</a>
+        </li>
+        <li>
+          <figure class="paper"><img src="assets/img/start/paste-720.png" width="720" height="581" loading="lazy" decoding="async" alt="Points plotted from a pasted table of hours studied and test scores, with the column headers as axis titles."></figure>
+          <h3>Paste your data</h3>
+          <p>Copy columns from a spreadsheet and paste them into the graph. Headers become axis titles, and each column becomes a data set.</p>
+          <a class="more" href="manual/ImportingData.html">Importing data</a>
+        </li>
+        <li>
+          <figure class="paper"><img src="assets/img/start/draw-720.png" width="720" height="533" loading="lazy" decoding="async" alt="A demand line and a supply line crossing at the equilibrium."></figure>
+          <h3>Draw lines and points</h3>
+          <p>Hold D and click each point, double-clicking the last, or drag to draw freehand. Points snap to the lines they touch.</p>
+          <a class="more" href="manual/DrawTool.html">The Draw tool</a>
+        </li>
+        <li>
+          <figure class="paper"><img src="assets/img/start/fill-720.png" width="720" height="533" loading="lazy" decoding="async" alt="A tax incidence diagram with shaded consumer surplus, producer surplus, tax revenue and deadweight loss."></figure>
+          <h3>Shade an area</h3>
+          <p>Hold F and click the corners of the area. A corner on a line stays on it, and the edge follows the line.</p>
+          <a class="more" href="manual/FillTool.html">The Fill tool</a>
+        </li>
+        <li>
+          <figure class="paper"><img src="assets/img/start/text-720.png" width="720" height="533" loading="lazy" decoding="async" alt="A supply and demand graph with the label D selected next to the demand line."></figure>
+          <h3>Add labels</h3>
+          <p>Double-click anywhere to type a label. Put it on a line and it moves with the line.</p>
+          <a class="more" href="manual/TextTool.html">The Text tool</a>
+        </li>
+        <li>
+          <figure class="paper"><img src="assets/img/start/export-720.png" width="720" height="120" loading="lazy" decoding="async" alt="The Resolution menu of the export panel set to 300 DPI, with the size of the image below it: 2479 × 3508 px at 300 DPI."></figure>
+          <h3>Export it</h3>
+          <p>File › Export writes PDF, PNG, JPEG or EPS, at up to 300 DPI for images. Copy As Image puts it on the clipboard.</p>
+          <a class="more" href="manual/Exporting.html">Exporting graphs</a>
+        </li>
+      </ol>
+    </div>
+  </section>
+
   <section id="download" class="section download" aria-labelledby="download-title">
     <div class="wrap">
       <div class="status-box">
@@ -300,6 +374,7 @@
     <p>Graphink continues <a href="https://github.com/graphsketcher/GraphSketcher">GraphSketcher</a>, created by Robin Stewart and developed by The Omni Group. Not affiliated with or endorsed by The Omni Group.</p>
     <ul class="footer-links">
       <li><a href="https://github.com/diegomarino/graphink">GitHub</a></li>
+      <li><a href="manual/">Manual</a></li>
       <li><a href="https://github.com/diegomarino/graphink/blob/main/LICENSE">MIT License</a></li>
       <li><a href="OmniSourceLicense.html">Omni Source License</a></li>
       <li><a href="legal/ThirdPartyNotices.html">Third-party notices</a></li>
