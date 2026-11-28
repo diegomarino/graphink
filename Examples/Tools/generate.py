@@ -17,7 +17,8 @@ import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-CHECKER_SHA256 = '940c6583b6456247b2984861990128de02a07afe86b9126f6ff227649deddd16'
+# docs/format/check-opc.py as of fff5921 (#35, equation-lines-v1); was 940c6583… (fd4b9c2) until then.
+CHECKER_SHA256 = '52167c97c4ff1b77d1bcf1aa8e423c286c77b37f6780d48cb512d6e0ed33f79d'
 # Delivered lessons from Examples/Microeconomics stay byte-identical; templates are new documents, not edits.
 DELIVERED = ['Examples/Microeconomics/' + s + '.graphink' for s in
              ('01-market-equilibrium', '02-demand-and-supply-shifts', '03-tax-incidence-and-welfare')]
