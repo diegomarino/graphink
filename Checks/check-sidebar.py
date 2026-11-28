@@ -56,7 +56,7 @@ command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=26.0", "-fn
 source = root / "GraphSketcher/App/RSInspectorSidebar.m"
 if source.exists():
     command += [str(source)]
-command += [str(root / "GraphSketcher/App/GraphWindowController.m"), str(root / "GraphSketcher/App/RSLabelFinder.m"), str(root / "GraphSketcher/App/ButtonRibbonCell.m"), str(root / "GraphSketcher/App/RSBoxSeparator.m")]
+command += [str(root / "GraphSketcher/App/GraphWindowController.m"), str(root / "GraphSketcher/App/RSLabelFinder.m"), str(root / "GraphSketcher/App/ButtonRibbonCell.m"), str(root / "GraphSketcher/App/RSBoxSeparator.m"), str(root / "GraphSketcher/App/RSMissingFonts.m"), str(root / "GraphSketcher/App/RSStylePresets.m")]
 command += [str(root / "Checks/SidebarChecks.m"), "-o", str(contents / "MacOS/checks")]
 (output / "compile-command.json").write_text(json.dumps(command, indent=2) + "\n")
 sources = [path for directory in (root / "GraphSketcher/App", root / "Checks") for path in directory.rglob("*") if path.suffix in (".m", ".h", ".xib", ".plist", ".py")]
@@ -73,7 +73,7 @@ print(log.decode(errors="replace"))
 assert result.returncode == 0 and b"PASS sidebar:" in log and not any(marker in log for marker in (b"ASSERT failed", b"Assertion Failed:", b"Exception raised:", b"Unable to simultaneously satisfy constraints")), "Sidebar checks failed; see checks.log"
 color_command = command[:command.index(str(source))] + [f"-I{root / 'GraphSketcher/App'}"]
 color_command += ["-framework", "CoreText"]
-color_command += [str(root / name) for name in ("GraphSketcher/App/RSStylePresets.m", "GraphSketcher/App/RSPageGeometry.m", "GraphSketcher/App/Inspectors/DocumentInspector.m", "GraphSketcher/App/Inspectors/AxisInspector.m", "GraphSketcher/App/Inspectors/StyleInspector.m", "GraphSketcher/App/OIInspector-RSExtensions.m", "Checks/InspectorActionChecks.m")]
+color_command += [str(root / name) for name in ("GraphSketcher/App/RSStylePresets.m", "GraphSketcher/App/RSPageGeometry.m", "GraphSketcher/App/Inspectors/DocumentInspector.m", "GraphSketcher/App/Inspectors/AxisInspector.m", "GraphSketcher/App/Inspectors/StyleInspector.m", "GraphSketcher/App/RSMissingFonts.m", "GraphSketcher/App/OIInspector-RSExtensions.m", "Checks/InspectorActionChecks.m")]
 color_command += ["-o", str(contents / "MacOS/action-checks")]
 (output / "action-compile-command.json").write_text(json.dumps(color_command, indent=2) + "\n")
 compiled = subprocess.run(color_command, capture_output=True)

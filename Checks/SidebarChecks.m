@@ -46,6 +46,7 @@ static BOOL SquareGridResize;
 - (NSSize)minCanvasSize { return NSMakeSize(100, 100); }
 - (BOOL)displayBothGrids { return SquareGridResize; }
 - (BOOL)bothGridsAreEvenlySpaced { return YES; }
+- (NSDictionary *)missingFontFamilies { return @{}; }  // no missing fonts bar in these checks
 - (void)setCanvasSize:(NSSize)size {
     if (NSEqualSizes(size, _canvasSize)) return;
     [[_undoManager prepareWithInvocationTarget:self] setCanvasSize:_canvasSize];

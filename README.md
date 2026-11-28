@@ -32,6 +32,10 @@ Draw a graph without any data, or paste a table and plot it. Export sharp PDF an
 - **Paper sizes and zoom.** A4, A5 or US Letter in either orientation, zoom from 25% to 400%,
   and the graph never moves when you resize the window.
 - **Find.** Search every label with the standard find bar (⌘F, ⌘G).
+- **Fonts you don't have.** A document whose text uses fonts that aren't installed keeps them
+  when you save it. A quiet bar names those fonts and the one shown instead, the inspector marks
+  them "(missing)", and **Replace Fonts…** (in the bar, and in Edit ▸ Font) swaps each for an
+  installed font in one undoable step.
 - **Export.** PDF, or PNG, JPEG and TIFF at 72 to 300 DPI, with the exact pixel size shown first.
 - **Command line and agents.** The `graphink` tool exports documents and builds them from a
   short JSON spec, and an agent skill teaches coding agents to use it.

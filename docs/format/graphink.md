@@ -288,7 +288,12 @@ style attributes include face/family/size, weight/italic/condensed traits,
 foreground/stroke, underline, paragraph formatting and other native attributes;
 let `NSAttributedString` plus the existing serializer generate them. Values can
 be omitted when redundant against a base style. Native font availability and
-fallback apply; the container does not bundle font files. Explicit decoded runs
+fallback apply; the container does not bundle font files. A run whose
+`font-family` isn't installed is shown in a substitute but keeps its requested
+font: while its font is unchanged it is written back with that family (and
+face, weight and traits) at its current size, so opening and saving never
+replaces a missing family (`OSRequestedFontAttributeName`,
+[OmniStyle](../../GraphSketcher/OmniStyle/Text/NSAttributedString-OSExtensions.h)). Explicit decoded runs
 must not be restyled by choosing creation defaults. Unknown style keys are
 logged/ignored, not preserved as an opaque style dictionary.
 

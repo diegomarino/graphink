@@ -38,6 +38,10 @@ run_check experimental-menu "$logs" python3 Checks/check-experimental-menu.py --
 run_check experimental-actions "$logs" python3 Checks/check-experimental-actions.py --products "$products" \
   --objects "$build_root/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/$APP_NAME.LinkFileList" \
   --output "$evidence/experimental-actions"
+# Windowless: fonts that aren't installed keep their names, are reported by graphink render and replaced in one undo step.
+run_check missing-fonts "$logs" python3 Checks/check-missing-fonts.py --products "$products" \
+  --objects "$build_root/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/$APP_NAME.LinkFileList" \
+  --output "$evidence/missing-fonts"
 run_check app-bundle "$logs" python3 Checks/check-app-bundle.py --products "$products" --output "$evidence/app-bundle"
 # A Release build in the same root (build.sh Release BUILD_ROOT) must carry no trace of that menu.
 release_products="$build_root/Release/Products/Release"
@@ -80,8 +84,11 @@ if [[ "${GUI_CHECKS:-0}" == 1 ]]; then
     --output "$evidence/export-paths"
   run_check svg-export "$logs" python3 Checks/check-svg-export.py --products "$products" \
     --output "$evidence/svg-export"
+  run_check missing-fonts-windows "$logs" python3 Checks/check-missing-fonts.py --windows --products "$products" \
+    --objects "$build_root/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/$APP_NAME.LinkFileList" \
+    --output "$evidence/missing-fonts-windows"
 else
-  echo "Window-creating checks (sidebar, viewport, page-size, zoom-accessibility, assertion-policy, key-loop, snap-distance, native-qualification, find, cli-app, export-paths, svg-export) skipped; set GUI_CHECKS=1 in a GUI session"
+  echo "Window-creating checks (sidebar, viewport, page-size, zoom-accessibility, assertion-policy, key-loop, snap-distance, native-qualification, find, cli-app, export-paths, svg-export, missing-fonts-windows) skipped; set GUI_CHECKS=1 in a GUI session"
 fi
 # Last: every fixture the checks above wrote must not claim Graphink documents, and nothing but
 # Graphink.app may sit in the products directory that is zipped and delivered.

@@ -16,6 +16,18 @@
 
 extern NSString * const OSInheritedStylesAttributeName;
 
+// Graphink: set on runs whose font family is not installed when they are read, so that they are shown in
+// another font. The value is a dictionary holding the requested OAFontDescriptor
+// (OSRequestedFontDescriptorKey) and the PostScript name of the font shown instead
+// (OSRequestedFontShownNameKey). While a run still shows that font it is written with the requested
+// font at its current size, so opening and saving never replaces a missing family with its
+// substitute; once the run's font changes the record no longer applies.
+extern NSString * const OSRequestedFontAttributeName;
+extern NSString * const OSRequestedFontDescriptorKey;
+extern NSString * const OSRequestedFontShownNameKey;
+// The requested font of these attributes while their record applies (see above), else nil.
+OAFontDescriptor *OSRequestedFontDescriptorForTextAttributes(NSDictionary *textAttributes);
+
 @interface NSAttributedString (OSExtensions)
 + (OSStyle *)newStyleOfClass:(Class)styleClass fromTextAttributes:(NSDictionary *)textAttributes cascadeStyle:(OSStyle *)cascadeStyle context:(OSStyleContext *)context;
 + (NSDictionary *)copyTextAttributesFromStyle:(OSStyle *)style;

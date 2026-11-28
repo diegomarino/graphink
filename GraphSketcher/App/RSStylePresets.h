@@ -39,6 +39,9 @@ BOOL RSRegisterStyleFonts(NSBundle *bundle, NSError **error);
 NSFont *RSStyleFont(NSUInteger index, RSGraph *graph, RSTextLabel *label, NSFont *font);
 
 @interface RSGraphEditor (RSStylePresets)
+// Sets each edit's [object, key, value] with undo registration off and registers one inverse call,
+// so a caller's undo group restores every value at once (NSNull stands for nil).
+- (void)restoreStyleProperties:(NSArray *)edits;
 // Changes only the documented visual subset; returns NO without registering undo for a no-op.
 - (BOOL)applyStylePreset:(NSUInteger)index;
 @end

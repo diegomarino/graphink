@@ -516,6 +516,12 @@ CA
                                                 <action selector="pasteFont:" target="-1" id="329"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="mf-mn-sep"/>
+                                        <menuItem title="Replace Fonts…" id="mf-mn-rep">
+                                            <connections>
+                                                <action selector="replaceMissingFonts:" target="-1" id="mf-mn-act"/>
+                                            </connections>
+                                        </menuItem>
                                     </items>
                                 </menu>
                             </menuItem>
