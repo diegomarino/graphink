@@ -43,6 +43,7 @@ run_check missing-fonts "$logs" python3 Checks/check-missing-fonts.py --products
   --objects "$build_root/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/$APP_NAME.LinkFileList" \
   --output "$evidence/missing-fonts"
 run_check app-bundle "$logs" python3 Checks/check-app-bundle.py --products "$products" --output "$evidence/app-bundle"
+run_check data-import "$logs" python3 Checks/check-data-import.py --products "$products" --output "$evidence/data-import"
 # A Release build in the same root (build.sh Release BUILD_ROOT) must carry no trace of that menu.
 release_products="$build_root/Release/Products/Release"
 if [[ -d "$release_products/$APP_NAME.app" ]]; then
