@@ -2,7 +2,8 @@
 
 Static site for GitHub Pages, served from this folder. It is not published yet:
 the Pages workflow (`.github/workflows/pages.yml`) is added when the site is
-published. Plain HTML/CSS, no build step, no JavaScript,
+published. `privacy.html` is the privacy policy App Store Connect asks for (#41);
+About Graphink links to its published URL, so keep it in step with what the app does. Plain HTML/CSS, no build step, no JavaScript,
 no external fonts, CDNs or trackers. All URLs inside the site are relative, so it
 works under the `/graphink/` project path.
 
