@@ -11,6 +11,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nonatomic, readonly, copy) NSString *name;
 @property(nonatomic, readonly, copy) NSString *keys;
 @property(nonatomic, readonly, copy) NSString *spokenKeys;
+@property(nonatomic, readonly, copy, nullable) NSArray<NSString *> *handlers;  // canvas rows: the code that implements them, "Class -method:"
 @end
 
 // A group of rows under a heading: a top-level menu ("File") or a group of canvas keys.

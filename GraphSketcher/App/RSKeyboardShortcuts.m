@@ -5,17 +5,17 @@
 #pragma mark - Rows
 
 @interface RSShortcut ()
-- (id)initWithName:(NSString *)name keys:(NSString *)keys spokenKeys:(NSString *)spokenKeys;
+- (id)initWithName:(NSString *)name keys:(NSString *)keys spokenKeys:(NSString *)spokenKeys handlers:(NSArray *)handlers;
 @end
 @implementation RSShortcut
-@synthesize name = _name, keys = _keys, spokenKeys = _spokenKeys;
-- (id)initWithName:(NSString *)name keys:(NSString *)keys spokenKeys:(NSString *)spokenKeys {
+@synthesize name = _name, keys = _keys, spokenKeys = _spokenKeys, handlers = _handlers;
+- (id)initWithName:(NSString *)name keys:(NSString *)keys spokenKeys:(NSString *)spokenKeys handlers:(NSArray *)handlers {
     if ((self = [super init])) {
-        _name = [name copy]; _keys = [keys copy]; _spokenKeys = [spokenKeys copy];
+        _name = [name copy]; _keys = [keys copy]; _spokenKeys = [spokenKeys copy]; _handlers = [handlers copy];
     }
     return self;
 }
-- (void)dealloc { [_name release]; [_keys release]; [_spokenKeys release]; [super dealloc]; }
+- (void)dealloc { [_name release]; [_keys release]; [_spokenKeys release]; [_handlers release]; [super dealloc]; }
 - (NSString *)description { return [NSString stringWithFormat:@"%@ = %@", _name, _keys]; }
 @end
 
@@ -94,7 +94,7 @@ static void CollectMenu(NSMenu *menu, NSString *prefix, NSMutableArray *shortcut
         NSString *spoken = nil;
         NSString *keys = Glyphs(item.keyEquivalent, item.keyEquivalentModifierMask, &spoken);
         if (keys)
-            [shortcuts addObject:[[[RSShortcut alloc] initWithName:name keys:keys spokenKeys:spoken] autorelease]];
+            [shortcuts addObject:[[[RSShortcut alloc] initWithName:name keys:keys spokenKeys:spoken handlers:nil] autorelease]];
         if (item.hasSubmenu)
             CollectMenu(item.submenu, name, shortcuts);
     }
@@ -113,52 +113,61 @@ NSArray<RSShortcutSection *> *RSMenuShortcutSections(NSMenu *mainMenu) {
     return sections;
 }
 
-// The canvas keys, as RSMode, RSGraphView and the tools implement them (see the comments there).
+// The canvas keys. Each row names the handlers that implement it ("Class -method:");
+// Checks/check-keyboard-shortcuts.py checks that they exist, that a double-click row's handlers read
+// -clickCount, and that the tools a row (or else its section) names are exactly the tools among them.
+#define ROW(name, keys, spoken, ...) @[name, keys, spoken, @[__VA_ARGS__]]
 NSArray<RSShortcutSection *> *RSCanvasShortcutSections(void) {
+    NSString *doubleClick = NSLocalizedString(@"Double-click", @"Keyboard Shortcuts keys");
     NSArray *groups = @[
         @[NSLocalizedString(@"Canvas: Tools", @"Keyboard Shortcuts section"), @[
-            // RSMode -handleKeyDown: / -handleKeyUp: (RS_HOTKEY_DRAW, RS_HOTKEY_FILL)
-            @[NSLocalizedString(@"Draw tool, while the key is held", @"Keyboard Shortcuts row"), @"D", @"D"],
-            @[NSLocalizedString(@"Fill tool, while the key is held", @"Keyboard Shortcuts row"), @"F", @"F"],
-            @[NSLocalizedString(@"Add a label (any tool)", @"Keyboard Shortcuts row"), NSLocalizedString(@"Double-click", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Double-click", @"Keyboard Shortcuts keys")],
+            ROW(NSLocalizedString(@"Draw tool, while the key is held", @"Keyboard Shortcuts row"), @"D", @"D", @"RSMode -handleKeyDown:", @"RSMode -handleKeyUp:"),
+            ROW(NSLocalizedString(@"Fill tool, while the key is held", @"Keyboard Shortcuts row"), @"F", @"F", @"RSMode -handleKeyDown:", @"RSMode -handleKeyUp:"),
         ]],
-        @[NSLocalizedString(@"Canvas: Drawing Lines and Fills", @"Keyboard Shortcuts section"), @[
-            // RSDrawTool / RSFillTool -mouseMoved: (+[RSTool shouldStraighten:]), -insertNewline:, -cancelOperation:, -delete:
-            @[NSLocalizedString(@"Keep the next segment horizontal, vertical or at 45°", @"Keyboard Shortcuts row"), NSLocalizedString(@"⇧ or ⌘", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Shift or Command", @"Keyboard Shortcuts keys")],
-            @[NSLocalizedString(@"Finish the line or fill", @"Keyboard Shortcuts row"), @"↩", @"Return"],
-            @[NSLocalizedString(@"Cancel the line or fill", @"Keyboard Shortcuts row"), @"⎋", @"Escape"],
-            @[NSLocalizedString(@"Remove the last point placed", @"Keyboard Shortcuts row"), @"⌫", @"Delete"],
-            @[NSLocalizedString(@"Fill: add all the points of a group (such as a pasted data set)", @"Keyboard Shortcuts row"), NSLocalizedString(@"⌘-click a point", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Command click a point", @"Keyboard Shortcuts keys")],
+        @[NSLocalizedString(@"Canvas: Modify Tool", @"Keyboard Shortcuts section"), @[
+            ROW(NSLocalizedString(@"Add to the selection, with the points in between", @"Keyboard Shortcuts row"), NSLocalizedString(@"⇧-click", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Shift click", @"Keyboard Shortcuts keys"), @"RSModifyTool -mouseDown:"),
+            ROW(NSLocalizedString(@"Add or remove one object", @"Keyboard Shortcuts row"), NSLocalizedString(@"⌘-click", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Command click", @"Keyboard Shortcuts keys"), @"RSModifyTool -mouseDown:"),
+            ROW(NSLocalizedString(@"Select only what the rectangle encloses", @"Keyboard Shortcuts row"), NSLocalizedString(@"⌥-drag", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Option drag", @"Keyboard Shortcuts keys"), @"RSModifyTool -performRectangularSelect"),
+            ROW(NSLocalizedString(@"Duplicate the selection and move the copy", @"Keyboard Shortcuts row"), NSLocalizedString(@"⌥-drag", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Option drag", @"Keyboard Shortcuts keys"), @"RSModifyTool -mouseDragged:"),
+            ROW(NSLocalizedString(@"Keep a dragged point level, vertical or at 45°", @"Keyboard Shortcuts row"), NSLocalizedString(@"⇧ or ⌘ while dragging", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Shift or Command while dragging", @"Keyboard Shortcuts keys"), @"RSModifyTool -mouseDragged:"),
+            ROW(NSLocalizedString(@"Add a label on an empty spot, or to a point, fill or best-fit line", @"Keyboard Shortcuts row"), doubleClick, doubleClick, @"RSModifyTool -mouseDown:"),
+            ROW(NSLocalizedString(@"Edit a label", @"Keyboard Shortcuts row"), NSLocalizedString(@"Double-click the label", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Double-click the label", @"Keyboard Shortcuts keys"), @"RSModifyTool -mouseDown:"),
+            ROW(NSLocalizedString(@"Add a point to a line", @"Keyboard Shortcuts row"), NSLocalizedString(@"Double-click the line", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Double-click the line", @"Keyboard Shortcuts keys"), @"RSModifyTool -mouseDown:"),
+            ROW(NSLocalizedString(@"Edit the selected label", @"Keyboard Shortcuts row"), @"↩", @"Return", @"RSModifyTool -insertNewline:"),
         ]],
-        @[NSLocalizedString(@"Canvas: Selecting and Moving", @"Keyboard Shortcuts section"), @[
-            // RSModifyTool -mouseDown: / -mouseDragged: / -performRectangularSelect, RSGraphView -move…:, -delete:, -insertTab:
-            @[NSLocalizedString(@"Add to the selection, with the points in between", @"Keyboard Shortcuts row"), NSLocalizedString(@"⇧-click", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Shift click", @"Keyboard Shortcuts keys")],
-            @[NSLocalizedString(@"Add or remove one object", @"Keyboard Shortcuts row"), NSLocalizedString(@"⌘-click", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Command click", @"Keyboard Shortcuts keys")],
-            @[NSLocalizedString(@"Select only what the rectangle encloses", @"Keyboard Shortcuts row"), NSLocalizedString(@"⌥-drag", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Option drag", @"Keyboard Shortcuts keys")],
-            @[NSLocalizedString(@"Duplicate the selection and move the copy", @"Keyboard Shortcuts row"), NSLocalizedString(@"⌥-drag", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Option drag", @"Keyboard Shortcuts keys")],
-            @[NSLocalizedString(@"Keep a dragged point level, vertical or at 45°", @"Keyboard Shortcuts row"), NSLocalizedString(@"⇧ or ⌘ while dragging", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Shift or Command while dragging", @"Keyboard Shortcuts keys")],
-            @[NSLocalizedString(@"Nudge the selection by 1 point", @"Keyboard Shortcuts row"), @"← → ↑ ↓", NSLocalizedString(@"Arrow keys", @"Keyboard Shortcuts keys")],
-            @[NSLocalizedString(@"Move the selection by one tick", @"Keyboard Shortcuts row"), @"⇧← ⇧→ ⇧↑ ⇧↓", NSLocalizedString(@"Shift arrow keys", @"Keyboard Shortcuts keys")],
-            @[NSLocalizedString(@"Delete the selection", @"Keyboard Shortcuts row"), @"⌫", @"Delete"],
-            @[NSLocalizedString(@"Edit the selected label", @"Keyboard Shortcuts row"), @"↩", @"Return"],
-            @[NSLocalizedString(@"Select the next or previous label", @"Keyboard Shortcuts row"), @"⇥ ⇧⇥", NSLocalizedString(@"Tab, Shift Tab", @"Keyboard Shortcuts keys")],
+        @[NSLocalizedString(@"Canvas: Text Tool", @"Keyboard Shortcuts section"), @[
+            ROW(NSLocalizedString(@"Add a label, attached to the line, point or fill you click", @"Keyboard Shortcuts row"), NSLocalizedString(@"Click", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Click", @"Keyboard Shortcuts keys"), @"RSTextTool -mouseUp:"),
+        ]],
+        @[NSLocalizedString(@"Canvas: Draw and Fill Tools", @"Keyboard Shortcuts section"), @[
+            ROW(NSLocalizedString(@"Keep the next segment horizontal, vertical or at 45°", @"Keyboard Shortcuts row"), NSLocalizedString(@"⇧ or ⌘", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Shift or Command", @"Keyboard Shortcuts keys"), @"RSDrawTool -mouseMoved:", @"RSFillTool -mouseMoved:"),
+            ROW(NSLocalizedString(@"Place the last point and finish the line or fill", @"Keyboard Shortcuts row"), doubleClick, doubleClick, @"RSDrawTool -mouseDown:", @"RSFillTool -mouseDown:"),
+            ROW(NSLocalizedString(@"Finish the line or fill", @"Keyboard Shortcuts row"), @"↩", @"Return", @"RSDrawTool -insertNewline:", @"RSFillTool -insertNewline:"),
+            ROW(NSLocalizedString(@"Cancel the line or fill", @"Keyboard Shortcuts row"), @"⎋", @"Escape", @"RSDrawTool -cancelOperation:", @"RSFillTool -cancelOperation:"),
+            ROW(NSLocalizedString(@"Remove the last point placed", @"Keyboard Shortcuts row"), @"⌫", @"Delete", @"RSDrawTool -delete:", @"RSFillTool -delete:"),
+            ROW(NSLocalizedString(@"Fill tool: add all the points of a group (such as a pasted data set)", @"Keyboard Shortcuts row"), NSLocalizedString(@"⌘-click a point", @"Keyboard Shortcuts keys"), NSLocalizedString(@"Command click a point", @"Keyboard Shortcuts keys"), @"RSFillTool -mouseMoved:"),
+        ]],
+        @[NSLocalizedString(@"Canvas: The Selection", @"Keyboard Shortcuts section"), @[
+            ROW(NSLocalizedString(@"Nudge the selection by 1 point", @"Keyboard Shortcuts row"), @"← → ↑ ↓", NSLocalizedString(@"Arrow keys", @"Keyboard Shortcuts keys"), @"RSGraphView -moveUp:"),
+            ROW(NSLocalizedString(@"Move the selection by one tick", @"Keyboard Shortcuts row"), @"⇧← ⇧→ ⇧↑ ⇧↓", NSLocalizedString(@"Shift arrow keys", @"Keyboard Shortcuts keys"), @"RSGraphView -moveUpAndModifySelection:"),
+            ROW(NSLocalizedString(@"Delete the selection", @"Keyboard Shortcuts row"), @"⌫", @"Delete", @"RSGraphView -deleteBackward:", @"RSGraphView -delete:"),
+            ROW(NSLocalizedString(@"Select the next or previous label", @"Keyboard Shortcuts row"), @"⇥ ⇧⇥", NSLocalizedString(@"Tab, Shift Tab", @"Keyboard Shortcuts keys"), @"RSGraphView -insertTab:", @"RSGraphView -insertBacktab:"),
         ]],
         @[NSLocalizedString(@"Canvas: Editing a Label", @"Keyboard Shortcuts section"), @[
-            // RSGraphView -textDidEndEditing: (NSTextMovement) and the field editor
-            @[NSLocalizedString(@"Finish editing", @"Keyboard Shortcuts row"), @"↩", @"Return"],
-            @[NSLocalizedString(@"Start a new line in the label", @"Keyboard Shortcuts row"), @"⌥↩", @"Option Return"],
-            @[NSLocalizedString(@"Finish and edit the next or previous label", @"Keyboard Shortcuts row"), @"⇥ ⇧⇥", NSLocalizedString(@"Tab, Shift Tab", @"Keyboard Shortcuts keys")],
+            ROW(NSLocalizedString(@"Finish editing", @"Keyboard Shortcuts row"), @"↩", @"Return", @"RSGraphView -textDidEndEditing:"),
+            ROW(NSLocalizedString(@"Start a new line in the label", @"Keyboard Shortcuts row"), @"⌥↩", @"Option Return", @"RSGraphView -_setupFieldEditorForLabel:"),
+            ROW(NSLocalizedString(@"Finish and edit the next or previous label", @"Keyboard Shortcuts row"), @"⇥ ⇧⇥", NSLocalizedString(@"Tab, Shift Tab", @"Keyboard Shortcuts keys"), @"RSGraphView -textDidEndEditing:"),
         ]],
     ];
     NSMutableArray *sections = [NSMutableArray array];
     for (NSArray *group in groups) {
         NSMutableArray *shortcuts = [NSMutableArray array];
         for (NSArray *row in group[1])
-            [shortcuts addObject:[[[RSShortcut alloc] initWithName:row[0] keys:row[1] spokenKeys:row[2]] autorelease]];
+            [shortcuts addObject:[[[RSShortcut alloc] initWithName:row[0] keys:row[1] spokenKeys:row[2] handlers:row[3]] autorelease]];
         [sections addObject:[[[RSShortcutSection alloc] initWithTitle:group[0] shortcuts:shortcuts fromMenu:NO] autorelease]];
     }
     return sections;
 }
+#undef ROW
 
 NSArray<RSShortcutSection *> *RSFilterShortcutSections(NSArray<RSShortcutSection *> *sections, NSString *query) {
     NSArray *words = [[query stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet] componentsSeparatedByCharactersInSet:NSCharacterSet.whitespaceCharacterSet];

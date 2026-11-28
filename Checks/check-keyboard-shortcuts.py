@@ -57,6 +57,10 @@ def snapshot():
     return result
 
 
+def book_pages():
+    return sorted((root / "GraphSketcher/App/English.lproj/Graphink Help").glob("*.html"))
+
+
 def xib_rows(path):
     """(section, name path, glyphs) for every menu item with a key equivalent in MainMenu.xib."""
     rows = []
@@ -150,6 +154,49 @@ if len(set(written)) != len(written) or window != set(written):
     fail(f"window rows vs MainMenu.xib: missing {sorted(set(written) - window)}, extra {sorted(window - set(written))}")
 print(f"PASS MainMenu.xib: the window's {len(window)} menu rows are exactly the key equivalents written in MainMenu.xib")
 
+# Each canvas row names the code it comes from: every handler exists; a double-click row's handlers
+# read -clickCount; the tools a row names (or, if it names none, its section) are exactly the tools
+# among its handlers, so a row can't claim a tool whose code doesn't do it.
+app = root / "GraphSketcher/App"
+TOOLS = {"Modify": "RSModifyTool", "Draw": "RSDrawTool", "Fill": "RSFillTool", "Text": "RSTextTool"}
+
+
+def method_body(handler):
+    cls, method = handler.split(" -")
+    text = (app / f"{cls}.m").read_text()
+    found = re.search(r"^- \([^)]*\)\s*" + re.escape(method.split(":")[0]) + r"\b[^\n]*\n(.*?)^}", text, re.S | re.M)
+    if not found:
+        fail(f"canvas row handler {handler} does not exist")
+    return found.group(1)
+
+
+def named_tools(text):
+    return {cls for tool, cls in TOOLS.items() if re.search(rf"\b{tool}\b(?: and \w+)? [Tt]ools?\b|\b\w+ and {tool} [Tt]ools\b", text)}
+
+
+for row in rows["canvas"]:
+    handlers = row["handlers"]
+    bodies = {handler: method_body(handler) for handler in handlers}
+    if "double-click" in row["keys"].lower():
+        lacking = [handler for handler, body in bodies.items() if "clickCount" not in body]
+        if lacking:
+            fail(f"canvas row {row['name']!r} is a double-click but {lacking} never reads clickCount")
+    tools = {handler.split(" -")[0] for handler in handlers} & set(TOOLS.values())
+    if tools:
+        named = named_tools(row["name"]) or named_tools(row["section"])
+        if named != tools:
+            fail(f"canvas row {row['section']} / {row['name']!r} names tools {sorted(named)} but its handlers are in {sorted(tools)}")
+print(f"PASS canvas rows: {len(rows['canvas'])} rows name existing handlers; double-click rows read clickCount; named tools match the handlers")
+
+# Double-click does different things in each tool, so "any tool" or "double-click anywhere/anything"
+# is always wrong somewhere.
+ANY = re.compile(r"\bany tool\b|double-click(?:ing)? (?:anywhere|anything)", re.I)
+claims = [path.name for path in [*book_pages(), root / "site/index.html"] if ANY.search(path.read_text())]
+claims += [row["name"] for row in rows["canvas"] if ANY.search(row["name"] + " " + row["keys"])]
+if claims:
+    fail(f"'any tool' / 'double-click anywhere' claims in {claims}: say which tool")
+print("PASS no 'any tool' or 'double-click anywhere' claim in the window, the help book or the landing page")
+
 # Every shortcut the help book names must be one the window lists.
 listed = {row["keys"] for row in rows["menu"]}
 for row in rows["canvas"]:
@@ -157,7 +204,7 @@ for row in rows["canvas"]:
 token = re.compile(r"[⌃⌥⇧⌘]+(?:[A-Z0-9]|[=\-+';:?,./\\]|↩|⎋|⌫|⌦|⇥|←|→|↑|↓)")
 book = root / "GraphSketcher/App/English.lproj/Graphink Help"
 named = {}
-for page in sorted(book.glob("*.html")):
+for page in book_pages():
     for found in token.findall(page.read_text()):
         named.setdefault(found, page.name)
 unknown = {key: page for key, page in named.items() if key not in listed}

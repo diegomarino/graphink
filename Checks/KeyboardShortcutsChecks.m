@@ -107,10 +107,10 @@ static void CheckWindowless(void) {
     NSArray *canvasRows = Rows(canvas);
     NSMutableSet *canvasKeys = [NSMutableSet set];
     for (NSArray *row in canvasRows) [canvasKeys addObject:row.lastObject];
-    NSArray *required = @[@"D", @"F", @"⇧ or ⌘", @"↩", @"⎋", @"⌫", @"⌥↩", @"⇧-click", @"⌘-click", @"⌥-drag", @"← → ↑ ↓", @"⇧← ⇧→ ⇧↑ ⇧↓", @"⇥ ⇧⇥"];
+    NSArray *required = @[@"D", @"F", @"⇧ or ⌘", @"↩", @"⎋", @"⌫", @"⌥↩", @"⇧-click", @"⌘-click", @"⌥-drag", @"← → ↑ ↓", @"⇧← ⇧→ ⇧↑ ⇧↓", @"⇥ ⇧⇥", @"Double-click", @"Double-click the line", @"Click"];
     for (NSString *key in required) Check([canvasKeys containsObject:key], [@"Canvas keys include " stringByAppendingString:key]);
     for (RSShortcutSection *section in canvas) Check(!section.fromMenu && [section.title hasPrefix:@"Canvas: "], @"Canvas sections are marked");
-    for (RSShortcut *shortcut in [canvas valueForKeyPath:@"@unionOfArrays.shortcuts"]) Check(shortcut.spokenKeys.length && shortcut.name.length, @"Canvas rows have names and spoken keys");
+    for (RSShortcut *shortcut in [canvas valueForKeyPath:@"@unionOfArrays.shortcuts"]) Check(shortcut.spokenKeys.length && shortcut.name.length && shortcut.handlers.count, @"Canvas rows have names, spoken keys and the handlers they come from");
     printf("PASS canvas keys: %lu rows in %lu groups, with the tool keys, drawing, selecting, nudging and label editing keys\n", (unsigned long)canvasRows.count, (unsigned long)canvas.count);
 
     NSArray *all = [sections arrayByAddingObjectsFromArray:canvas];
@@ -126,7 +126,8 @@ static void CheckWindowless(void) {
 
     NSMutableArray *menuJSON = [NSMutableArray array], *canvasJSON = [NSMutableArray array];
     for (NSArray *row in rows) [menuJSON addObject:@{@"section": row[0], @"name": row[1], @"keys": row[2]}];
-    for (NSArray *row in canvasRows) [canvasJSON addObject:@{@"section": row[0], @"name": row[1], @"keys": row[2]}];
+    for (RSShortcutSection *section in canvas)
+        for (RSShortcut *shortcut in section.shortcuts) [canvasJSON addObject:@{@"section": section.title, @"name": shortcut.name, @"keys": shortcut.keys, @"handlers": shortcut.handlers}];
     NSData *json = [NSJSONSerialization dataWithJSONObject:@{@"menu": menuJSON, @"canvas": canvasJSON} options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys error:NULL];
     Check([json writeToFile:[Directory stringByAppendingPathComponent:@"rows.json"] atomically:YES], @"rows.json written");
 
