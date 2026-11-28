@@ -19,9 +19,12 @@
 				<attribute name="os-version">
 					<data type="string"/>
 				</attribute>
-				<attribute name="machine-model">
-					<data type="string"/>
-				</attribute>
+				<!-- Written before #42 only; new files leave it out. -->
+				<optional>
+					<attribute name="machine-model">
+						<data type="string"/>
+					</attribute>
+				</optional>
 			</optional>
 			<zeroOrMore>
 				<ref name="def.window"/>

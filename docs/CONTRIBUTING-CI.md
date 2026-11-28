@@ -125,7 +125,7 @@ changes. `git commit --no-verify` skips the hook once; CI still runs everything.
 | `Checks/Analyzer/app/checks.py`, `menu-checks.py` (the Experimental menu is built only under `#ifdef DEBUG`: the production text preprocessed with and without `DEBUG`) | clang (menus build offscreen, no window) | toolchain |
 | `Checks/check-graphink-extensions.py` | clang | toolchain |
 | `Checks/check-documents.sh --products` | Debug products | products |
-| `docs/format/check-format.py` | Debug products | products |
+| `docs/format/check-format.py` (the format probes; a save records the app and macOS versions but no `machine-model`, and a file that has one still reads) | Debug products | products |
 | `Checks/Analyzer/model/check-production.py` | Debug products | products |
 | `Checks/check-width-defaults.py`, `check-about-links.py` | Debug products | products |
 | `UI/check-style-defaults.py`, `UI/StylePresets/check-presets.py`, `check-creation-defaults.py`, `check-package-documents.py` | Debug products | products |
