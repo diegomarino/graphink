@@ -562,6 +562,9 @@ static void RSHandleSystemFrameworkAssertion(NSString *location, NSString *descr
 - (IBAction)exportEPS:(id)sender {
     [[self frontDocument] performMenuItem:@selector(exportEPS:) withName:[sender title]];
 }
+- (IBAction)exportSVG:(id)sender {
+    [[self frontDocument] performMenuItem:@selector(exportSVG:) withName:[sender title]];
+}
 
 
 - (IBAction)scaleToFitData:(id)sender {

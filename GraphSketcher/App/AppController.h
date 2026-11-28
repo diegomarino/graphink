@@ -57,6 +57,7 @@
 - (IBAction)exportPDF:(id)sender;
 - (IBAction)exportTIFF:(id)sender;
 - (IBAction)exportEPS:(id)sender;
+- (IBAction)exportSVG:(id)sender;
 - (IBAction)scaleToFitData:(id)sender;
 
 - (IBAction)toggleContinuousSpellCheckingRS:(id)sender;

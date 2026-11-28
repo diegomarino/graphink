@@ -91,6 +91,7 @@ requirements; the bundled font's OFL permits redistribution under its terms. Bro
 support is straightforward, but an SVG editor's support for embedded fonts must be tested.
 Naming the font remains the most interoperable editing option when it is installed.
 
-Adding the app Export menu item would require registering the SVG export type, teaching
-the export panel and save path to call `RSGraphSVGData`, localizing its label, and adding
-offscreen menu/export checks. It does not require document-format changes or new layout.
+File ▸ Export ▸ SVG now calls `RSGraphSVGData` through the same export path as the other formats
+(`-[RSGraphView exportDataOfType:resolution:error:]`), so its file equals `graphink render`'s byte
+for byte (`Checks/check-cli-app.py`). A graph with shadows gets a sheet that says why, before the
+save panel. It needed no document-format changes or new layout.

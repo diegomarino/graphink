@@ -30,8 +30,8 @@ arguments. An existing output is refused unless `--force`.
 
 `graphink render in.graphink -o out.svg` records the shared renderer's paths and editable
 text. SVG uses the canvas size in points; `--dpi` and `--scale` only affect raster output.
-The app's Export menu does not offer SVG yet. SVG currently refuses documents with nonzero
-shadows. Text uses the saved font family, size, bold/italic traits and TextKit line positions.
+File ▸ Export ▸ SVG in the app writes the same file. SVG currently refuses documents with nonzero
+shadows (the app says so in a sheet, before its save panel). Text uses the saved font family, size, bold/italic traits and TextKit line positions.
 Fonts are named, not embedded: install Kalam (in the app's `Contents/Resources/StyleFonts`,
 licensed under the included OFL) to view Sketch/Chalkboard exports faithfully. An editor's
 font substitution or text shaping can change the result. See [the experiment](../../docs/svg-export.md).
@@ -103,7 +103,9 @@ Built against Debug products, the tool prints OmniBase's two-line assertions ban
   The zip's copy must render byte-identical PNGs and create identical documents.
 - `Checks/check-cli-app.py` (`GUI_CHECKS=1`) opens every example in production app objects, draws
   it in an offscreen window and takes File ▸ Export's data: `graphink render` must produce the
-  same PNG bytes at 72 and 144 DPI and the same PDF pixels. It also checks the Install Command-Line
+  same PNG and TIFF bytes at 72 and 144 DPI, the same SVG bytes and the same PDF pixels; with
+  shadows, SVG export must be refused with its reason. File ▸ Export in `MainMenu.xib` must offer
+  PDF, PNG, JPEG, TIFF, EPS and SVG. It also checks the Install Command-Line
   Tool… menu item and window: the command names the running bundle's helper, survives a path with
   shell-special characters (read back by sh, and by interactive zsh and bash, so `!` is covered),
   and Copy puts exactly it on the pasteboard.

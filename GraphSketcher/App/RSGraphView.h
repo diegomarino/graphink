@@ -167,8 +167,10 @@
 - (NSData *)dataWithTIFFInsideRect:(NSRect)r;
 - (NSBitmapImageRep *)bitmapImageRepWithResolution:(CGFloat)dpi;
 - (NSData *)rasterDataOfType:(NSBitmapImageFileType)type resolution:(CGFloat)dpi;
-// png, jpg, tiff (at dpi), pdf or eps: the data File > Export writes; nil for any other type.
+// png, jpg, tiff (at dpi), pdf, eps or svg: the data File > Export writes; nil for any other type.
 - (NSData *)exportDataOfType:(NSString *)fileType resolution:(CGFloat)dpi;
+- (NSData *)exportDataOfType:(NSString *)fileType resolution:(CGFloat)dpi error:(NSError **)outError;
+- (NSError *)svgExportRefusal;  // why SVG can't export this graph (shadows), or nil
 
 
 // Programmatic refreshes may omit a mouse event; tools then query the window.

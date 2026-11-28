@@ -152,10 +152,22 @@
                                                 <action selector="exportJPG:" target="205" id="371"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem title="TIFF" id="Tf1-Ex-p0t">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="exportTIFF:" target="205" id="Tf1-Ex-a0t"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem title="EPS" id="739">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
                                                 <action selector="exportEPS:" target="205" id="740"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="SVG" id="Sv9-Ex-p0t">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="exportSVG:" target="205" id="Sv9-Ex-a0t"/>
                                             </connections>
                                         </menuItem>
                                     </items>

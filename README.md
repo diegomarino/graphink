@@ -36,7 +36,8 @@ Draw a graph without any data, or paste a table and plot it. Export sharp PDF an
   when you save it. A quiet bar names those fonts and the one shown instead, the inspector marks
   them "(missing)", and **Replace Fonts…** (in the bar, and in Edit ▸ Font) swaps each for an
   installed font in one undoable step.
-- **Export.** PDF, or PNG, JPEG and TIFF at 72 to 300 DPI, with the exact pixel size shown first.
+- **Export.** PDF, EPS or SVG (with editable text; not yet for graphs with shadows), or PNG, JPEG
+  and TIFF at 72 to 300 DPI, with the exact pixel size shown first.
 - **Command line and agents.** The `graphink` tool exports documents and builds them from a
   short JSON spec, and an agent skill teaches coding agents to use it.
 - **An open format.** `.graphink` documents are a small, documented
