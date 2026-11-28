@@ -39,6 +39,7 @@
 		A10000000000000000000001 /* RSAboutPanelController.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* RSAboutPanelController.m */; };
 		590000000000000000000001 /* ThirdPartyNotices.html in Resources */ = {isa = PBXBuildFile; fileRef = 590000000000000000000002 /* ThirdPartyNotices.html */; };
 		590000000000000000000004 /* OmniSourceLicense.html in Resources */ = {isa = PBXBuildFile; fileRef = 590000000000000000000005 /* OmniSourceLicense.html */; };
+		5A0000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5A0000000000000000000002 /* PrivacyInfo.xcprivacy */; };
 		0007DF8F0F990C770074EDCD /* copyAsImageIcon.tiff in Resources */ = {isa = PBXBuildFile; fileRef = 0007DF8E0F990C770074EDCD /* copyAsImageIcon.tiff */; };
 		0007DFA00F990D3D0074EDCD /* groupIcon.tiff in Resources */ = {isa = PBXBuildFile; fileRef = 0007DF9F0F990D3D0074EDCD /* groupIcon.tiff */; };
 		0007DFA20F990D440074EDCD /* ungroupIcon.tiff in Resources */ = {isa = PBXBuildFile; fileRef = 0007DFA10F990D440074EDCD /* ungroupIcon.tiff */; };
@@ -298,6 +299,7 @@
 		A10000000000000000000002 /* RSAboutPanelController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RSAboutPanelController.m; sourceTree = "<group>"; };
 		590000000000000000000003 /* English */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.html; name = English; path = English.lproj/ThirdPartyNotices.html; sourceTree = "<group>"; };
 		590000000000000000000005 /* OmniSourceLicense.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = OmniSourceLicense.html; path = ../../OmniSourceLicense.html; sourceTree = "<group>"; };
+		5A0000000000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		0007DF8E0F990C770074EDCD /* copyAsImageIcon.tiff */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = copyAsImageIcon.tiff; sourceTree = "<group>"; };
 		0007DF9F0F990D3D0074EDCD /* groupIcon.tiff */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = groupIcon.tiff; sourceTree = "<group>"; };
 		0007DFA10F990D440074EDCD /* ungroupIcon.tiff */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = ungroupIcon.tiff; sourceTree = "<group>"; };
@@ -960,6 +962,7 @@
 				000F12600F6AD171001BBCEB /* Credits.html */,
 				590000000000000000000002 /* ThirdPartyNotices.html */,
 				590000000000000000000005 /* OmniSourceLicense.html */,
+				5A0000000000000000000002 /* PrivacyInfo.xcprivacy */,
 				00AEE1C60F703E0C00393926 /* Getting Started.ograph */,
 				00CCE735106804BD008F6101 /* GraphSketcher Keyboard Shortcuts.pdf */,
 				0085276210C703F400CD8FCD /* Localizable.strings */,
@@ -1174,6 +1177,7 @@
 				E50000000000000000000004 /* NewFrom in Resources */,
                 C40000000000000000000004 /* ModernCursors in Resources */,
 				590000000000000000000004 /* OmniSourceLicense.html in Resources */,
+				5A0000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 				000F14130F6B2481001BBCEB /* inspectorIcon.tiff in Resources */,
 				0057399C0F7013F2005011F9 /* DrawCursor.tiff in Resources */,
 				0057399D0F7013F2005011F9 /* FillCursor.tiff in Resources */,

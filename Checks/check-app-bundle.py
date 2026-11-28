@@ -8,6 +8,11 @@
 - Identity strings (#40): the copyright in Info.plist (shown by About Graphink and Get Info) and in
   the graphink helper's embedded Info.plist, CFBundleDevelopmentRegion `en`, and
   LSMinimumSystemVersion equal to the executables' deployment target (LC_BUILD_VERSION minos).
+- Privacy (#41): Contents/Resources/PrivacyInfo.xcprivacy passes `plutil -lint`, declares no
+  tracking and no collected data, and exactly the required-reason API categories below; and
+  ITSAppUsesNonExemptEncryption is false. A binary that newly imports a boot-time API
+  (mach_absolute_time) or names systemUptime or activeInputModes fails, since the manifest does
+  not declare those categories.
 
 Works on Debug and Release products. Reads files and runs nm only; never launches Graphink.
 """
@@ -19,6 +24,15 @@ import subprocess
 
 MACHO_MAGICS = {b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca"}
 PRIVATE_CLASSES = ("NSAttributeDictionary",)
+# Category -> reasons, from Apple's "NSPrivacyAccessedAPIType" documentation. UserDefaults: the app's
+# own defaults. FileTimestamp: NSFileModificationDate, NSURL*DateKey and stat/lstat/fstat on files in
+# the container (C617.1) and on documents the person opened (3B52.1). DiskSpace: statfs, linked by
+# OmniFoundation's -[NSFileManager filesystemStats:forPath:] (E174.1, as decided in #41).
+PRIVACY_APIS = {"NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1"],
+                "NSPrivacyAccessedAPICategoryFileTimestamp": ["C617.1", "3B52.1"],
+                "NSPrivacyAccessedAPICategoryDiskSpace": ["E174.1"]}
+UNDECLARED = {"_mach_absolute_time": "SystemBootTime"}
+UNDECLARED_SELECTORS = {b"\0systemUptime\0": "SystemBootTime", b"\0activeInputModes\0": "ActiveKeyboards"}
 COPYRIGHT = "© 2026 Diego Mariño. Portions © 2003–2014 The Omni Group."
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -84,7 +98,26 @@ assert helper["NSHumanReadableCopyright"] == COPYRIGHT, identity
 assert info["LSMinimumSystemVersion"] == helper["LSMinimumSystemVersion"] == target == minos(app / "Contents/Helpers/graphink"), identity
 assert "Omni Group" not in json.dumps({k: v for k, v in info.items() if k not in ("NSHumanReadableCopyright", "CFBundleGetInfoString")}, default=str, ensure_ascii=False), "Other Info.plist strings name The Omni Group"
 
+manifest = app / "Contents/Resources/PrivacyInfo.xcprivacy"
+assert manifest.is_file(), "No privacy manifest in Contents/Resources"
+subprocess.run(["plutil", "-lint", str(manifest)], check=True, capture_output=True)
+privacy = plistlib.loads(manifest.read_bytes())
+assert privacy["NSPrivacyTracking"] is False and privacy["NSPrivacyTrackingDomains"] == [] and privacy["NSPrivacyCollectedDataTypes"] == [], privacy
+declared = {entry["NSPrivacyAccessedAPIType"]: entry["NSPrivacyAccessedAPITypeReasons"] for entry in privacy["NSPrivacyAccessedAPITypes"]}
+assert len(declared) == len(privacy["NSPrivacyAccessedAPITypes"]) and declared == PRIVACY_APIS, declared
+assert set(privacy) == {"NSPrivacyTracking", "NSPrivacyTrackingDomains", "NSPrivacyCollectedDataTypes", "NSPrivacyAccessedAPITypes"}, sorted(privacy)
+assert info["ITSAppUsesNonExemptEncryption"] is False, "ITSAppUsesNonExemptEncryption must be false"
+undeclared = {}
+for path in binaries:
+    imports = subprocess.run(["nm", "-u", str(path)], capture_output=True, text=True, check=True).stdout.split()
+    found = [UNDECLARED[s] + ":" + s for s in imports if s in UNDECLARED]
+    data = path.read_bytes()
+    found += [category + ":" + needle.strip(b"\0").decode() for needle, category in UNDECLARED_SELECTORS.items() if needle in data]
+    if found:
+        undeclared[str(path.relative_to(app))] = found
+assert not undeclared, f"Required-reason APIs the manifest does not declare: {undeclared}"
+
 report = {"app": str(app), "binaries": [str(p.relative_to(app)) for p in binaries], "private_classes": list(PRIVATE_CLASSES),
-          "linkback": "no framework, no Info.plist key, no file naming it", "identity": identity}
+          "linkback": "no framework, no Info.plist key, no file naming it", "identity": identity, "privacy": declared}
 (output / "app-bundle.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
-print(f"PASS: {len(binaries)} Mach-O files bind none of {', '.join(PRIVATE_CLASSES)}; no LinkBack anywhere in the bundle; identity strings current (minimum macOS {target})")
+print(f"PASS: {len(binaries)} Mach-O files bind none of {', '.join(PRIVATE_CLASSES)}; no LinkBack anywhere in the bundle; identity strings current (minimum macOS {target}); privacy manifest and export-compliance key present")
