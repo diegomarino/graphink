@@ -31,6 +31,7 @@
         B20000000000000000000006 /* RSInspectorSidebar.m in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* RSInspectorSidebar.m */; };
         F20000000000000000000001 /* RSLabelFinder.m in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* RSLabelFinder.m */; };
         F30000000000000000000001 /* RSMissingFonts.m in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000002 /* RSMissingFonts.m */; };
+        F30000000000000000000004 /* RSKeyboardShortcuts.m in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000005 /* RSKeyboardShortcuts.m */; };
         B20000000000000000000001 /* RSModernImages.m in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* RSModernImages.m */; };
         C30000000000000000000001 /* RSDocumentController.m in Sources */ = {isa = PBXBuildFile; fileRef = C30000000000000000000002 /* RSDocumentController.m */; };
         E50000000000000000000001 /* RSNewFromCatalog.m in Sources */ = {isa = PBXBuildFile; fileRef = E50000000000000000000002 /* RSNewFromCatalog.m */; };
@@ -289,6 +290,8 @@
         F20000000000000000000003 /* RSLabelFinder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RSLabelFinder.h; sourceTree = "<group>"; };
         F30000000000000000000002 /* RSMissingFonts.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RSMissingFonts.m; sourceTree = "<group>"; };
         F30000000000000000000003 /* RSMissingFonts.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RSMissingFonts.h; sourceTree = "<group>"; };
+        F30000000000000000000005 /* RSKeyboardShortcuts.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RSKeyboardShortcuts.m; sourceTree = "<group>"; };
+        F30000000000000000000006 /* RSKeyboardShortcuts.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RSKeyboardShortcuts.h; sourceTree = "<group>"; };
         B20000000000000000000002 /* RSModernImages.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RSModernImages.m; sourceTree = "<group>"; };
         C30000000000000000000002 /* RSDocumentController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RSDocumentController.m; sourceTree = "<group>"; };
         B20000000000000000000003 /* RSModernImages.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RSModernImages.h; sourceTree = "<group>"; };
@@ -927,6 +930,8 @@
 				F20000000000000000000003 /* RSLabelFinder.h */,
 				F30000000000000000000002 /* RSMissingFonts.m */,
 				F30000000000000000000003 /* RSMissingFonts.h */,
+				F30000000000000000000005 /* RSKeyboardShortcuts.m */,
+				F30000000000000000000006 /* RSKeyboardShortcuts.h */,
 				B20000000000000000000003 /* RSModernImages.h */,
 				C30000000000000000000003 /* RSDocumentController.h */,
 				E50000000000000000000002 /* RSNewFromCatalog.m */,
@@ -1333,6 +1338,7 @@
 				B20000000000000000000006 /* RSInspectorSidebar.m in Sources */,
 				F20000000000000000000001 /* RSLabelFinder.m in Sources */,
 				F30000000000000000000001 /* RSMissingFonts.m in Sources */,
+				F30000000000000000000004 /* RSKeyboardShortcuts.m in Sources */,
 				00AD9B4A0A599E8D00C1434A /* AppController.m in Sources */,
 				A10000000000000000000001 /* RSAboutPanelController.m in Sources */,
 				00AD9B4B0A599E8D00C1434A /* GraphDocument.m in Sources */,
