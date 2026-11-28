@@ -25,7 +25,8 @@ bash <<'BOOTSTRAP'
   patch2=Patches/OmniGroup/0002-modern-mac-compiler-compatibility.patch
   patch3=Patches/OmniGroup/0003-defer-mail-validation.patch
   patch4=Patches/OmniGroup/0004-analyzer-contracts-and-lifetimes.patch
-  patches=("$patch1" "$patch2" "$patch3" "$patch4")
+  patch5=Patches/OmniGroup/0005-flatten-compiled-nibs.patch
+  patches=("$patch1" "$patch2" "$patch3" "$patch4" "$patch5")
   # The patch files touch disjoint paths; compare in Git's path order.
   patch_diff() {
     python3 -c 'import pathlib, sys
@@ -39,7 +40,7 @@ print("".join(sorted(blocks)), end="")' "$@"
   actual="$(git -C OmniGroup diff --no-ext-diff --no-color --binary --no-renames --abbrev=8)"
   actual="$(printf '%s\n' "$actual" | strip_hunk_context)"
   reviewed=0
-  for count in 0 1 2 3 4; do
+  for count in 0 1 2 3 4 5; do
     expected="$(patch_diff "${patches[@]:0:count}")"
     expected="$(printf '%s\n' "$expected" | strip_hunk_context)"
     if test "$actual" = "$expected"; then reviewed=1; break; fi
@@ -88,15 +89,20 @@ and AppleScript initialization. It also corrects nullable lookup, URL rewrite,
 and configuration-migration contracts without changing their nil behavior.
 It includes the nullable inspector-tab lookup contract used by the app sidebar.
 
-The block accepts a clean dependency or an exact prefix of the four-patch series.
+The fifth patch sets `IBC_FLATTEN_NIBS = YES` in `Configurations/Target-Mac-Common.xcconfig`,
+which the app and the Omni frameworks inherit, so compiled nibs are single files without the
+editable `designable.nib` (Interface Builder source) inside. `IBC_STRIP_NIBS` stays `NO`. The
+nibs load the same way; `Checks/check-app-bundle.py` checks the bundle has none.
+
+The block accepts a clean dependency or an exact prefix of the five-patch series.
 It rejects staged/untracked files and every other tracked change, including extra
 edits inside patched files. Repeating the block preserves an already applied
-series. Existing three-patch checkouts upgrade by applying only patch 0004.
+series. Existing three- and four-patch checkouts upgrade by applying only the missing patches.
 It does not reset, stash, or overwrite incompatible work. Parent tracked source,
 staged and untracked patch changes are also rejected.
-`Checks/check-documents.sh` requires the exact complete four-patch series;
+`Checks/check-documents.sh` requires the exact complete five-patch series;
 its `sources_match_head` guard rejects incomplete prefixes and unrelated edits.
-The three original patches and the public pin are unchanged.
+The earlier patches and the public pin are unchanged.
 
 The bootstrap block uses Bash arrays (run it in Bash). Focused recipe/guard
 fixtures: `python3 Checks/Analyzer/dependencies/check-packaging.py`.

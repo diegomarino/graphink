@@ -13,6 +13,8 @@
   ITSAppUsesNonExemptEncryption is false. A binary that newly imports a boot-time API
   (mach_absolute_time) or names systemUptime or activeInputModes fails, since the manifest does
   not declare those categories.
+- No Interface Builder source (#45): no designable.nib anywhere, and every compiled nib, the app's and
+  the Omni frameworks', is one flattened file (patch 0005, IBC_FLATTEN_NIBS = YES).
 
 Works on Debug and Release products. Reads files and runs nm only; never launches Graphink.
 """
@@ -117,7 +119,15 @@ for path in binaries:
         undeclared[str(path.relative_to(app))] = found
 assert not undeclared, f"Required-reason APIs the manifest does not declare: {undeclared}"
 
+designable = [str(p.relative_to(app)) for p in app.rglob("designable.nib")]
+assert not designable, f"Bundle ships Interface Builder source: {designable}"
+nibs = sorted(p for p in app.rglob("*.nib") if not p.is_symlink())
+wrapped = [str(p.relative_to(app)) for p in nibs if p.is_dir()]
+assert not wrapped, f"Compiled nibs are not flattened: {wrapped}"
+names = {p.name for p in nibs}
+assert {"MainMenu.nib", "GraphDocument.nib", "StyleInspector.nib", "OAAboutPanel.nib", "OIScrollingTabbedInspector.nib"} <= names, sorted(names)
+
 report = {"app": str(app), "binaries": [str(p.relative_to(app)) for p in binaries], "private_classes": list(PRIVATE_CLASSES),
-          "linkback": "no framework, no Info.plist key, no file naming it", "identity": identity, "privacy": declared}
+          "linkback": "no framework, no Info.plist key, no file naming it", "identity": identity, "privacy": declared, "nibs": [str(p.relative_to(app)) for p in nibs]}
 (output / "app-bundle.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
-print(f"PASS: {len(binaries)} Mach-O files bind none of {', '.join(PRIVATE_CLASSES)}; no LinkBack anywhere in the bundle; identity strings current (minimum macOS {target}); privacy manifest and export-compliance key present")
+print(f"PASS: {len(binaries)} Mach-O files bind none of {', '.join(PRIVATE_CLASSES)}; no LinkBack anywhere in the bundle; identity strings current (minimum macOS {target}); privacy manifest and export-compliance key present; {len(nibs)} flattened nibs, no designable.nib")

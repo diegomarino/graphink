@@ -8,8 +8,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
 PIN = '2be207ce6f7b4f77498bb48dd5e27403fb689eb7'
-PATCHES = sorted((ROOT / 'Patches/OmniGroup').glob('000[1234]-*.patch'))
-assert len(PATCHES) == 4
+PATCHES = sorted((ROOT / 'Patches/OmniGroup').glob('000[12345]-*.patch'))
+assert len(PATCHES) == 5
 BOOTSTRAP = (ROOT / 'Patches/OmniGroup/README.md').read_text().split("bash <<'BOOTSTRAP'\n", 1)[1].split('\nBOOTSTRAP', 1)[0]
 GUARD = (ROOT / 'Checks/check-documents.sh').read_text().split('sources_match_head() {', 1)[1].split('\n}', 1)[0]
 EVIDENCE = Path(tempfile.mkdtemp(prefix='graphink-dependency-packaging-', dir='/private/tmp'))
@@ -55,16 +55,16 @@ run(['bash', '-c', BOOTSTRAP], fresh)
 assert guard(fresh)
 print('PASS uninitialized local bootstrap+full-guard', flush=True)
 
-for count in range(5):
+for count in range(6):
     path = fixture(f'prefix-{count}', count)
-    assert guard(path) == (count == 4), count
+    assert guard(path) == (count == 5), count
     for attempt in range(2):
         run(['bash', '-c', BOOTSTRAP], path)
         assert guard(path), (count, attempt)
     print(f'PASS prefix={count} upgrade+repeat+full-guard', flush=True)
 
 for name in ('unrelated', 'patched-extra', 'staged', 'untracked', 'parent-patch-edit', 'parent-patch-staged', 'parent-patch-untracked', 'wrong-pin'):
-    path = fixture(name, 4)
+    path = fixture(name, 5)
     if name == 'unrelated':
         with (path / 'OmniGroup/README.md').open('a') as output:
             output.write('\nUnrelated fixture edit.\n')

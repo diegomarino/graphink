@@ -16,7 +16,7 @@ Use this supplied license, not a pre-2007 archived Omni license.
 OmniGroup comes from public revision
 `2be207ce6f7b4f77498bb48dd5e27403fb689eb7`; the exact original license is
 [available at that revision](https://github.com/omnigroup/OmniGroup/blob/2be207ce6f7b4f77498bb48dd5e27403fb689eb7/OmniSourceLicense.html).
-The four local changes are retained as
+The five local changes are retained as
 [parent-owned patches](../Patches/OmniGroup/README.md), distinct from upstream
 authorship. Git history records the migration modifications; no new private
 dependency revision replaces that public origin.

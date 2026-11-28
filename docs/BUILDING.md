@@ -18,7 +18,7 @@ The project sets a macOS 12.0 deployment target. Graphink is only tested on curr
 ## 1. Fetch and patch OmniGroup
 
 Graphink builds against OmniGroup's frameworks, pinned as a submodule at public revision
-`2be207ce6f7b4f77498bb48dd5e27403fb689eb7` plus four local patches. From a clean checkout:
+`2be207ce6f7b4f77498bb48dd5e27403fb689eb7` plus five local patches. From a clean checkout:
 
 ```bash
 .github/scripts/bootstrap-omnigroup.sh
