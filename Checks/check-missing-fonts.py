@@ -156,7 +156,7 @@ print(f"PASS graphink render: no warning for {len(documents)} documents without 
 
 if args.windows:
     log = run_fixture(executable, "windows", output / "windows")
-    required = [b"PASS bar:", b"PASS inspector:", b"PASS replace fonts in the window:", b"PASS dismiss:", b"PASS replace fonts from the menu:", b"PASS no bar for a document without missing fonts"]
+    required = [b"PASS bar:", b"PASS inspector:", b"PASS sheet layout:", b"PASS replace fonts in the window:", b"PASS dismiss:", b"PASS replace fonts from the menu:", b"PASS no bar for a document without missing fonts"]
     if not all(marker in log for marker in required):
         raise SystemExit("FAIL missing fonts checks: a window step did not report")
 

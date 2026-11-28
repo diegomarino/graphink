@@ -292,18 +292,41 @@ static NSButton *FontButton(GraphWindowController *owner, RSGraphView *view, RSG
 static NSButton *CurrentFontButton(GraphWindowController *owner) {
     return [[[owner inspectorSidebar] tabWithIdentifier:@"com.graphsketcher.GraphSketcher.inspector.style"].inspector valueForKey:@"fontButton"];
 }
-static CGFloat Luminance(NSColor *color, NSAppearance *appearance) {
-    __block CGFloat value = 0;
-    [appearance performAsCurrentDrawingAppearance:^{
-        NSColor *rgb = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
-        value = 0.2126 * rgb.redComponent + 0.7152 * rgb.greenComponent + 0.0722 * rgb.blueComponent;
-    }];
-    return value;
-}
-static void SnapshotBar(RSMissingFontsBar *bar, NSString *name) {
-    NSBitmapImageRep *image = [bar bitmapImageRepForCachingDisplayInRect:bar.bounds];
-    [bar cacheDisplayInRect:bar.bounds toBitmapImageRep:image];
+// A view as the window draws it (what is behind it included), saved as evidence.
+static NSBitmapImageRep *Snapshot(NSView *view, NSString *name) {
+    NSView *root = view.window.contentView ?: view;
+    NSRect rect = [view convertRect:view.bounds toView:root];
+    NSBitmapImageRep *image = [root bitmapImageRepForCachingDisplayInRect:rect];
+    [root cacheDisplayInRect:rect toBitmapImageRep:image];
     [[image representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToURL:FileURL(name) atomically:YES];
+    return image;
+}
+// Where Auto Layout places a view (its text or bezel, without the frame's inset), in another view.
+static NSRect Aligned(NSView *view, NSView *in) { return [view.superview convertRect:[view alignmentRectForFrame:view.frame] toView:in]; }
+// WCAG 2.1 relative luminance and contrast ratio, from sRGB components.
+static CGFloat Linear(CGFloat c) { return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4); }
+static CGFloat RelativeLuminance(NSColor *color) {
+    NSColor *rgb = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    return 0.2126 * Linear(rgb.redComponent) + 0.7152 * Linear(rgb.greenComponent) + 0.0722 * Linear(rgb.blueComponent);
+}
+static CGFloat ContrastRatio(NSColor *a, NSColor *b) {
+    CGFloat x = RelativeLuminance(a), y = RelativeLuminance(b);
+    return (MAX(x, y) + 0.05) / (MIN(x, y) + 0.05);
+}
+// A (possibly translucent) color drawn over an opaque one.
+static NSColor *Over(NSColor *top, NSColor *bottom) {
+    NSColor *t = [top colorUsingColorSpace:NSColorSpace.sRGBColorSpace], *b = [bottom colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    CGFloat a = t.alphaComponent;
+    return [NSColor colorWithSRGBRed:a * t.redComponent + (1 - a) * b.redComponent green:a * t.greenComponent + (1 - a) * b.greenComponent blue:a * t.blueComponent + (1 - a) * b.blueComponent alpha:1];
+}
+static NSColor *Resolved(NSColor *color, NSAppearance *appearance) {
+    __block NSColor *value = nil;
+    [appearance performAsCurrentDrawingAppearance:^{ value = [[color colorUsingColorSpace:NSColorSpace.sRGBColorSpace] retain]; }];
+    return [value autorelease];
+}
+static CGFloat Yellowness(NSColor *color) {
+    NSColor *rgb = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    return (rgb.redComponent + rgb.greenComponent) / 2 - rgb.blueComponent;
 }
 
 static void CheckWindows(void) {
@@ -341,17 +364,27 @@ static void CheckWindows(void) {
     [roles sortUsingSelector:@selector(compare:)];
     Check([roles isEqualToArray:(@[NSAccessibilityButtonRole, NSAccessibilityButtonRole, NSAccessibilityStaticTextRole])], [NSString stringWithFormat:@"Accessibility children: %@", roles]);
     Check([[bar.replaceButton accessibilityLabel] isEqualToString:@"Replace Fonts…"] && [[bar.dismissButton accessibilityLabel] isEqualToString:@"Dismiss"], @"The buttons read their titles");
-    // Light and dark: semantic colors on a header material; the message stays legible in both.
-    Check([[bar.subviews.firstObject className] isEqualToString:@"NSVisualEffectView"] && [(NSVisualEffectView *)bar.subviews.firstObject material] == NSVisualEffectMaterialHeaderView && bar.messageField.textColor == NSColor.labelColor, @"Header material and the label color");
+    // Light and dark: a system-yellow wash over the header material, so the bar reads as a warning
+    // apart from the window around it; the message in the label color meets WCAG AA (4.5:1) on it.
+    Check([[bar.subviews.firstObject className] isEqualToString:@"NSVisualEffectView"] && [(NSVisualEffectView *)bar.subviews.firstObject material] == NSVisualEffectMaterialHeaderView && [[bar.subviews[1] className] isEqualToString:@"RSMissingFontsBarTint"] && bar.messageField.textColor == NSColor.labelColor && RSMissingFontsBarTintAlpha > 0 && RSMissingFontsBarTintAlpha <= 0.3, @"Header material, a subtle yellow wash and the label color");
     for (NSAppearanceName name in @[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]) {
         window.appearance = [NSAppearance appearanceNamed:name];
         Check([[bar.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:name], [@"The bar follows the window's appearance: " stringByAppendingString:name]);
-        CGFloat text = Luminance(NSColor.labelColor, bar.effectiveAppearance), background = Luminance(NSColor.windowBackgroundColor, bar.effectiveAppearance);
-        Check(fabs(text - background) > 0.5, [NSString stringWithFormat:@"%@: message %.2f on %.2f", name, text, background]);
-        SnapshotBar(bar, [NSString stringWithFormat:@"bar-%@.png", [name isEqualToString:NSAppearanceNameAqua] ? @"light" : @"dark"]);
+        [window.contentView layoutSubtreeIfNeeded]; [window.contentView displayIfNeeded];
+        NSString *mode = [name isEqualToString:NSAppearanceNameAqua] ? @"light" : @"dark";
+        NSBitmapImageRep *image = Snapshot(bar, [NSString stringWithFormat:@"bar-%@.png", mode]);
+        // The bar's own background, left of the triangle, halfway down (the image's y runs downwards).
+        NSColor *background = [image colorAtX:(NSInteger)(image.pixelsWide * 4 / NSWidth(bar.bounds)) y:image.pixelsHigh / 2];
+        NSColor *text = Over(Resolved(NSColor.labelColor, bar.effectiveAppearance), background);
+        NSColor *around = Resolved(NSColor.windowBackgroundColor, bar.effectiveAppearance);
+        CGFloat ratio = ContrastRatio(text, background), yellow = Yellowness(background), plain = Yellowness(around);
+        NSColor *b = [background colorUsingColorSpace:NSColorSpace.sRGBColorSpace], *w = [around colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+        printf("CONTRAST %s: message %.2f:1 on the bar (sRGB %.0f,%.0f,%.0f; window %.0f,%.0f,%.0f)\n", mode.UTF8String, ratio, 255 * b.redComponent, 255 * b.greenComponent, 255 * b.blueComponent, 255 * w.redComponent, 255 * w.greenComponent, 255 * w.blueComponent);
+        Check(ratio >= 4.5, [NSString stringWithFormat:@"%@: the message's contrast %.2f:1 is below WCAG AA 4.5:1", mode, ratio]);
+        Check(yellow >= plain + 0.05, [NSString stringWithFormat:@"%@: the bar reads yellow (%.3f) against the window (%.3f)", mode, yellow, plain]);
     }
     window.appearance = nil;
-    puts("PASS bar: shown above the canvas with the families and substitute, in the key view loop, a labelled group for VoiceOver, light and dark");
+    puts("PASS bar: shown above the canvas with the families and substitute, in the key view loop, a labelled group for VoiceOver; yellow-tinted apart from the window with the message at WCAG AA contrast in light and dark");
 
     // Inspector: the selected label's font field marks the missing family.
     NSButton *font = FontButton(owner, view, Label(graph, @"Category"));
@@ -369,11 +402,46 @@ static void CheckWindows(void) {
     // Replace Fonts… (what the sheet's Replace does), undo, redo: the bar follows.
     RSReplaceFontsSheet *sheet = [[[RSReplaceFontsSheet alloc] initWithMissingFamilies:graph.missingFontFamilies] autorelease];
     Check(sheet.window.defaultButtonCell != nil && [sheet.window.defaultButtonCell.title isEqualToString:@"Replace"] && sheet.window.initialFirstResponder == sheet.popUpButtons[MissingSans], @"Return replaces; the first pop-up has focus");
-    BOOL escapeCancels = NO;
-    for (NSView *candidate in [sheet.window.contentView subviews])
-        for (NSView *button in [candidate isKindOfClass:NSStackView.class] ? [(NSStackView *)candidate arrangedSubviews] : @[])
-            if ([button isKindOfClass:NSButton.class] && [[(NSButton *)button keyEquivalent] isEqualToString:@"\033"] && [[(NSButton *)button title] isEqualToString:@"Cancel"]) escapeCancels = YES;
-    Check(escapeCancels, @"Esc cancels the sheet");
+    // The sheet's layout: everything inside 20 pt margins; labels right-aligned on one edge and the
+    // pop-ups on one leading edge, reaching the right margin; Cancel then Replace at the bottom right.
+    NSView *sheetContent = sheet.window.contentView;
+    NSButton *cancelButton = nil, *replaceButton = (NSButton *)sheet.window.defaultButtonCell.controlView;
+    NSMutableArray *rowLabels = [NSMutableArray array];
+    for (NSView *each in sheetContent.subviews)
+        if ([each isKindOfClass:NSButton.class] && [[(NSButton *)each title] isEqualToString:@"Cancel"]) cancelButton = (NSButton *)each;
+    Check(cancelButton && [cancelButton.keyEquivalent isEqualToString:@"\033"], @"Esc cancels the sheet");
+    for (NSAppearanceName name in @[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]) {
+        sheet.window.appearance = [NSAppearance appearanceNamed:name];
+        [sheetContent layoutSubtreeIfNeeded];
+        NSRect bounds = sheetContent.bounds, inside = NSInsetRect(bounds, 20, 20);
+        for (NSView *each in sheetContent.subviews)
+            Check(NSContainsRect(NSInsetRect(inside, -0.5, -0.5), Aligned(each, sheetContent)), [NSString stringWithFormat:@"%@ %@ lies inside the 20 pt margins of %@", each.className, NSStringFromRect(Aligned(each, sheetContent)), NSStringFromRect(bounds)]);
+        NSGridView *grid = nil;
+        for (NSView *each in sheetContent.subviews) if ([each isKindOfClass:NSGridView.class]) grid = (NSGridView *)each;
+        Check(grid && grid.numberOfRows == 2 && fabs(NSMaxX(Aligned(grid, sheetContent)) - NSMaxX(inside)) < 0.5, @"The rows reach the right margin");
+        [rowLabels removeAllObjects];
+        NSMutableSet *labelEdges = [NSMutableSet set], *popUpEdges = [NSMutableSet set], *popUpEnds = [NSMutableSet set];
+        for (NSInteger row = 0; row < grid.numberOfRows; row++) {
+            NSView *label = [grid cellAtColumnIndex:0 rowIndex:row].contentView, *popUp = [grid cellAtColumnIndex:1 rowIndex:row].contentView;
+            NSRect l = Aligned(label, sheetContent), p = Aligned(popUp, sheetContent);
+            [labelEdges addObject:@(round(NSMaxX(l) * 2))]; [popUpEdges addObject:@(round(NSMinX(p) * 2))]; [popUpEnds addObject:@(round(NSMaxX(p) * 2))];
+            Check([label isKindOfClass:NSTextField.class] && [(NSTextField *)label alignment] == NSTextAlignmentRight && NSMaxX(l) <= NSMinX(p) && NSMaxX(p) <= NSMaxX(inside) + 0.5, [NSString stringWithFormat:@"Row %ld: label %@, pop-up %@", (long)row, NSStringFromRect(l), NSStringFromRect(p)]);
+            [rowLabels addObject:[(NSTextField *)label stringValue]];
+        }
+        Check(labelEdges.count == 1 && popUpEdges.count == 1 && popUpEnds.count == 1, [NSString stringWithFormat:@"Labels right-aligned on one edge %@, pop-ups on one leading edge %@ and one trailing edge %@", labelEdges, popUpEdges, popUpEnds]);
+        NSRect c = Aligned(cancelButton, sheetContent), r = Aligned(replaceButton, sheetContent);
+        Check(fabs(NSMaxX(r) - NSMaxX(inside)) < 0.5 && fabs(NSMinY(r) - NSMinY(inside)) < 0.5 && NSMaxX(c) < NSMinX(r) && fabs(NSMinY(c) - NSMinY(r)) < 1 && NSMinX(c) > NSMidX(bounds) - 40,
+              [NSString stringWithFormat:@"Buttons at the bottom right, Replace rightmost: Cancel %@, Replace %@ in %@", NSStringFromRect(c), NSStringFromRect(r), NSStringFromRect(bounds)]);
+        NSString *mode = [name isEqualToString:NSAppearanceNameAqua] ? @"light" : @"dark";
+        // The whole sheet window as its frame view draws it (the content view has no background).
+        NSView *frameView = sheetContent.superview;
+        NSBitmapImageRep *sheetImage = [frameView bitmapImageRepForCachingDisplayInRect:frameView.bounds];
+        [frameView cacheDisplayInRect:frameView.bounds toBitmapImageRep:sheetImage];
+        [[sheetImage representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToURL:FileURL([NSString stringWithFormat:@"sheet-%@.png", mode]) atomically:YES];
+    }
+    sheet.window.appearance = nil;
+    Check([rowLabels isEqualToArray:(@[[MissingSans stringByAppendingString:@":"], [MissingSerif stringByAppendingString:@":"]])], [NSString stringWithFormat:@"Row labels %@", rowLabels]);
+    puts("PASS sheet layout: 20 pt margins all round, labels right-aligned and pop-ups on one edge, Cancel then Replace at the bottom right, light and dark");
     [view setSelection:Label(graph, @"Category")]; Drain();
     [sheet.popUpButtons[MissingSans] selectItemWithTitle:@"Helvetica Neue"]; [sheet.popUpButtons[MissingSerif] selectItemWithTitle:@"Helvetica Neue"];
     NSRect fullCanvas = NSMakeRect(0, WINDOW_BOTTOM_BAR_HEIGHT, NSWidth(container.bounds), NSHeight(container.bounds) - WINDOW_BOTTOM_BAR_HEIGHT);
