@@ -20,6 +20,8 @@ NSArray *RSInstalledFontFamilies(void);
 
 // The bar: a warning symbol, the message and two buttons. Native controls on a header material, so it
 // follows light and dark appearance; the buttons are in the window's key view loop.
+extern const CGFloat RSMissingFontsBarTintAlpha;  // the system-yellow wash over the bar's material
+
 @interface RSMissingFontsBar : NSView
 @property(nonatomic, copy) NSDictionary *missingFamilies;  // family -> family it is shown in
 @property(nonatomic, readonly) NSTextField *messageField;

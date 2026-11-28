@@ -73,10 +73,25 @@ NSArray *RSInstalledFontFamilies(void)
 #pragma mark - Bar
 
 static const CGFloat BarMargin = 12, BarGap = 8, IconSize = 16;
+const CGFloat RSMissingFontsBarTintAlpha = 0.2;
+
+// A system-yellow wash over the header material, so the bar reads as a warning and stands apart
+// from the window around it. Drawn in -drawRect:, so the dynamic color follows light and dark.
+@interface RSMissingFontsBarTint : NSView
+@end
+@implementation RSMissingFontsBarTint
+- (void)drawRect:(NSRect)dirtyRect
+{
+    [[NSColor.systemYellowColor colorWithAlphaComponent:RSMissingFontsBarTintAlpha] set];
+    NSRectFillUsingOperation(dirtyRect, NSCompositingOperationSourceOver);
+}
+- (NSView *)hitTest:(NSPoint)point { return nil; }
+@end
 
 @implementation RSMissingFontsBar
 {
     NSVisualEffectView *_background;
+    RSMissingFontsBarTint *_tint;
     NSImageView *_icon;
     NSBox *_separator;
 }
@@ -91,6 +106,10 @@ static const CGFloat BarMargin = 12, BarGap = 8, IconSize = 16;
     _background.state = NSVisualEffectStateFollowsWindowActiveState;
     _background.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     [self addSubview:_background];
+    _tint = [[RSMissingFontsBarTint alloc] initWithFrame:self.bounds];
+    _tint.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    _tint.accessibilityElement = NO;
+    [self addSubview:_tint];
 
     NSImage *symbol = [NSImage imageWithSystemSymbolName:@"exclamationmark.triangle.fill" accessibilityDescription:nil];
     _icon = [[NSImageView alloc] initWithFrame:NSMakeRect(0, 0, IconSize, IconSize)];
@@ -129,7 +148,7 @@ static const CGFloat BarMargin = 12, BarGap = 8, IconSize = 16;
 
 - (void)dealloc
 {
-    [_missingFamilies release]; [_background release]; [_icon release]; [_messageField release];
+    [_missingFamilies release]; [_background release]; [_tint release]; [_icon release]; [_messageField release];
     [_replaceButton release]; [_dismissButton release]; [_separator release];
     [super dealloc];
 }
@@ -183,7 +202,7 @@ static const CGFloat BarMargin = 12, BarGap = 8, IconSize = 16;
 {
     NSDictionary *_missingFamilies;
     NSMutableDictionary *_popUpButtons;
-    NSStackView *_content;
+    NSView *_content;
     NSButton *_replaceButton;
     NSWindow *_window;
     void (^_handler)(NSDictionary *);
@@ -217,9 +236,12 @@ static const CGFloat BarMargin = 12, BarGap = 8, IconSize = 16;
         _popUpButtons[family] = popUp;
         [rows addObject:@[name, popUp]];
     }
+    // Standard sheet layout: 20 pt margins all round; the labels right-aligned on one edge and the
+    // pop-ups on one leading edge (a grid); Cancel then Replace (the default) at the bottom right.
     NSGridView *grid = [NSGridView gridViewWithViews:rows];
     grid.rowSpacing = 8; grid.columnSpacing = 8;
     [grid columnAtIndex:0].xPlacement = NSGridCellPlacementTrailing;
+    [grid columnAtIndex:1].xPlacement = NSGridCellPlacementFill;
     grid.rowAlignment = NSGridRowAlignmentFirstBaseline;
 
     NSButton *cancel = [NSButton buttonWithTitle:NSLocalizedString(@"Cancel", @"Replace Fonts sheet button") target:self action:@selector(cancel:)];
@@ -227,18 +249,36 @@ static const CGFloat BarMargin = 12, BarGap = 8, IconSize = 16;
     NSButton *replace = [NSButton buttonWithTitle:NSLocalizedString(@"Replace", @"Replace Fonts sheet button") target:self action:@selector(replace:)];
     replace.keyEquivalent = @"\r";
     _replaceButton = [replace retain];
-    NSStackView *buttons = [NSStackView stackViewWithViews:@[cancel, replace]];
-    buttons.spacing = 12;
 
-    NSStackView *stack = [NSStackView stackViewWithViews:@[title, explanation, grid, buttons]];
-    stack.orientation = NSUserInterfaceLayoutOrientationVertical;
-    stack.alignment = NSLayoutAttributeLeading;
-    stack.spacing = 12;
-    stack.edgeInsets = NSEdgeInsetsMake(20, 20, 20, 20);
-    [stack setCustomSpacing:16 afterView:grid];
-    [stack setCustomSpacing:6 afterView:title];
-    [buttons.trailingAnchor constraintEqualToAnchor:stack.trailingAnchor constant:-20].active = YES;
-    _content = [stack retain];
+    const CGFloat margin = 20;
+    CGFloat width = MAX(420, ceil(grid.fittingSize.width) + 2 * margin);
+    explanation.preferredMaxLayoutWidth = width - 2 * margin;
+    NSView *content = [[[NSView alloc] initWithFrame:NSMakeRect(0, 0, width, 200)] autorelease];
+    for (NSView *view in @[title, explanation, grid, cancel, replace]) {
+        view.translatesAutoresizingMaskIntoConstraints = NO;
+        [content addSubview:view];
+    }
+    [NSLayoutConstraint activateConstraints:@[
+        [content.widthAnchor constraintEqualToConstant:width],
+        [title.topAnchor constraintEqualToAnchor:content.topAnchor constant:margin],
+        [title.leadingAnchor constraintEqualToAnchor:content.leadingAnchor constant:margin],
+        [title.trailingAnchor constraintLessThanOrEqualToAnchor:content.trailingAnchor constant:-margin],
+        [explanation.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:6],
+        [explanation.leadingAnchor constraintEqualToAnchor:content.leadingAnchor constant:margin],
+        [explanation.trailingAnchor constraintEqualToAnchor:content.trailingAnchor constant:-margin],
+        [grid.topAnchor constraintEqualToAnchor:explanation.bottomAnchor constant:12],
+        [grid.leadingAnchor constraintEqualToAnchor:content.leadingAnchor constant:margin],
+        [grid.trailingAnchor constraintEqualToAnchor:content.trailingAnchor constant:-margin],
+        [replace.topAnchor constraintEqualToAnchor:grid.bottomAnchor constant:margin],
+        [replace.trailingAnchor constraintEqualToAnchor:content.trailingAnchor constant:-margin],
+        [replace.bottomAnchor constraintEqualToAnchor:content.bottomAnchor constant:-margin],
+        [cancel.trailingAnchor constraintEqualToAnchor:replace.leadingAnchor constant:-12],
+        [cancel.firstBaselineAnchor constraintEqualToAnchor:replace.firstBaselineAnchor],
+        [cancel.leadingAnchor constraintGreaterThanOrEqualToAnchor:content.leadingAnchor constant:margin],
+        [cancel.widthAnchor constraintGreaterThanOrEqualToConstant:80],
+        [replace.widthAnchor constraintGreaterThanOrEqualToAnchor:cancel.widthAnchor],
+    ]];
+    _content = [content retain];
     return self;
 }
 
