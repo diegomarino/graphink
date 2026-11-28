@@ -19,7 +19,7 @@ parser.add_argument('--products',required=True,type=Path,help='Exact source buil
 parser.add_argument('--output',required=True,type=Path,help='New evidence directory; existing paths refused')
 args=parser.parse_args();products=args.products.resolve();output=args.output.resolve()
 if output.exists():parser.error('Choose a new output directory; evidence is preserved.')
-for framework in ('GraphSketcherModel','OmniBase','OmniFoundation','OmniUnzip','OmniQuartz','OmniAppKit','OmniInspector','LinkBack'):
+for framework in ('GraphSketcherModel','OmniBase','OmniFoundation','OmniUnzip','OmniQuartz','OmniAppKit','OmniInspector'):
     if not (products/(framework+'.framework')).exists():parser.error('Missing framework: '+framework)
 output.mkdir(parents=True)
 
@@ -31,7 +31,7 @@ def execute(command,log):
 
 base=['xcrun','clang','-fno-objc-arc','-fblocks','-DOMNI_BUILDING_FOR_MAC=1','-include','Cocoa/Cocoa.h',
       '-include',ROOT/'GraphSketcher/App/GraphSketcher_Prefix.h','-F',products,'-Wl,-rpath,'+str(products),'-I',ROOT/'GraphSketcher/App']
-for name in ('Cocoa','QuartzCore','CoreText','UniformTypeIdentifiers','GraphSketcherModel','OmniBase','OmniFoundation','OmniUnzip','OmniQuartz','OmniAppKit','OmniInspector','LinkBack'):
+for name in ('Cocoa','QuartzCore','CoreText','UniformTypeIdentifiers','GraphSketcherModel','OmniBase','OmniFoundation','OmniUnzip','OmniQuartz','OmniAppKit','OmniInspector'):
     base+=['-framework',name]
 receipts=[]
 for name,sources,marker in [

@@ -1,14 +1,5 @@
 [
   {
-    "file": "/tmp/graphink-issues3-6-merge-check/LinkBack/Source/LinkBackServer.m",
-    "line": 195,
-    "type": "Nullability",
-    "category": "Memory error",
-    "description": "nil passed to a callee that requires a non-null 1st parameter",
-    "id": "A048",
-    "relative_file": "LinkBack/Source/LinkBackServer.m"
-  },
-  {
     "file": "/tmp/graphink-issues3-6-merge-check/OmniGroup/Frameworks/OmniInspector/OIScrollingTabbedInspector.m",
     "line": 744,
     "type": "Nullability",

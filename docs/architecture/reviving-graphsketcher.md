@@ -28,7 +28,7 @@ that refuses any other change. There is no private fork.
 ## The build
 
 - One workspace, `GraphSketcher-Mac.xcworkspace`, scheme `ALL`: the app plus the Omni frameworks
-  it embeds and LinkBack. Project-level settings come from small `Graphink-Project-*.xcconfig`
+  it embeds. Project-level settings come from small `Graphink-Project-*.xcconfig`
   files that include Omni's global configurations.
 - arm64 only, deployment target macOS 12.0 passed on the command line. Nibs no longer carry
   their own obsolete deployment target and inherit the build's.
@@ -97,7 +97,8 @@ list is in [../CONTRIBUTING-CI.md](../CONTRIBUTING-CI.md#which-checks-run-where)
   GraphSketcher.
 - **Not built or not tested.** The Quick Look generator and Spotlight importer sources are kept
   but no longer built into the app, so they were not revived. The iPad
-  sources are kept as history. LinkBack is embedded but its interoperability is untested.
+  sources are kept as history. LinkBack (live-linked graphs in other apps) was removed (#39): no
+  current macOS app is a LinkBack client, and its global Mach service needs a sandbox exception.
 - **Historical documents.** The 35 original samples are never modified. Seven of them still fail
   the legacy smoke test exactly as they did in 2014; the revival guarantees what Graphink
   writes today, not every quirk of old files.

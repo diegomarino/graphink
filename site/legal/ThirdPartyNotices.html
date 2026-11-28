@@ -5,7 +5,7 @@
 <h1>Licenses and acknowledgments</h1>
 <p>GraphSketcher was created by Robin Stewart and further developed by The Omni Group. This Mac migration modifies the original application and selected dependency code; it does not change their authorship. Original notices and license terms are reproduced below.</p>
 <p><a href="../OmniSourceLicense.html">Read the original Omni Source License 2007 (unmodified file)</a>. This document and the original license are bundled with the application and available offline.</p>
-<nav aria-label="Notice sections"><p><a href="#omni">GraphSketcher and Omni frameworks</a> · <a href="#linkback">LinkBack</a> · <a href="#sfmt">SFMT random number generator</a> · <a href="#unzip">minizip — unzip</a> · <a href="#zip">minizip — zip</a> · <a href="#apple">Apple reachability sample</a> · <a href="#mpack">mpack 1.5 — Base64 derivation</a> · <a href="#provenance">Source provenance and excluded code</a></p></nav>
+<nav aria-label="Notice sections"><p><a href="#omni">GraphSketcher and Omni frameworks</a> · <a href="#sfmt">SFMT random number generator</a> · <a href="#unzip">minizip — unzip</a> · <a href="#zip">minizip — zip</a> · <a href="#apple">Apple reachability sample</a> · <a href="#mpack">mpack 1.5 — Base64 derivation</a> · <a href="#provenance">Source provenance and excluded code</a></p></nav>
 <h2 id="omni">GraphSketcher and Omni frameworks</h2>
 <p>This application includes software by Omni Development, Inc. (The Omni Group), distributed under the Omni Source License 2007.</p>
 <details>
@@ -234,44 +234,6 @@
 <p>Any original copyright notices and this permission notice shall be included in all copies or substantial portions of the Software.</p>
 <p>THE SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
 <p><a href="../OmniSourceLicense.html">Original Omni Source License 2007 (unmodified file)</a></p>
-<h2 id="linkback">LinkBack</h2>
-<p>LinkBack/Source/LinkBack.h; upstream: https://github.com/omnigroup/LinkBack. The local migration includes build and source repairs.</p>
-<pre>//
-//  LinkBack.h
-//  LinkBack Project
-//
-//  Created by Charles Jolley on Tue Jun 15 2004.
-//  Copyright (c) 2004, Nisus Software, Inc.
-//  All rights reserved.
-
-//  Redistribution and use in source and binary forms, with or without 
-//  modification, are permitted provided that the following conditions are met:
-//
-//  Redistributions of source code must retain the above copyright notice, 
-//  this list of conditions and the following disclaimer.
-//
-//  Redistributions in binary form must reproduce the above copyright notice, 
-//  this list of conditions and the following disclaimer in the documentation 
-//  and/or other materials provided with the distribution.
-//
-//  Neither the name of the Nisus Software, Inc. nor the names of its 
-//  contributors may be used to endorse or promote products derived from this 
-//  software without specific prior written permission.
-//
-//  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS 
-//  IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, 
-//  THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
-//  PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR 
-//  CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, 
-//  EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, 
-//  PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR 
-//  PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF 
-//  LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING 
-//  NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS 
-//  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-//
-
-</pre>
 <h2 id="sfmt">SFMT random number generator</h2>
 <p>OmniGroup/Frameworks/OmniFoundation/SFMT/SFMT-LICENSE.txt; included by OFRandom.m.</p>
 <pre>Copyright (c) 2006,2007 Mutsuo Saito, Makoto Matsumoto and Hiroshima
@@ -491,7 +453,7 @@ WITHOUT ANY EXPRESS OR IMPLIED WARRANTIES.  */
 <h2 id="provenance">Source provenance and excluded code</h2>
 <p>NSData-OFEncoding.m also identifies encode85.c and decode85.c as the basis of its adapted ASCII85 routines. These references describe derived routines, not separately linked tools.</p>
 <p>The vendored minizip unzip.c retains an Info-ZIP copyright notice (1990–2000) for optional encryption. This build defines NOUNCRYPT and does not include crypt.h; that optional encryption code is excluded from the shipped binary. The original vendored source notices remain unchanged. System frameworks and system libraries are supplied by macOS.</p>
-<section id="kalam"><h2>Kalam style annotation font</h2><p>Unmodified Kalam Regular by Indian Type Foundry. Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com). Bundled under the SIL Open Font License 1.1; registered only inside the app process.</p><details><summary>Complete Kalam license</summary><pre>Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).
+<section id="kalam"><h2>Kalam style annotation font</h2><p>Unmodified Kalam Regular and Kalam Bold by Indian Type Foundry. Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com). Bundled under the SIL Open Font License 1.1; registered only inside the app process.</p><details><summary>Complete Kalam license</summary><pre>Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

@@ -25,8 +25,10 @@ def method(file, signature):
 equations = (root / "GraphSketcher/Model/RSEquationLine.h").read_text()
 equations = equations[equations.index("typedef enum"):equations.index("RSEquation RSEquationZero")]
 
+# Copy as Image puts exactly PDF, PNG and TIFF on the pasteboard (LinkBack was removed, #39).
 copy_method = method("GraphDocument.m", "- (IBAction)copyAsImageWithPasteboard:")
-linkback = copy_method[copy_method.index("        // Even on error"):copy_method.index("\n    }", copy_method.index("        // Even on error"))]
+assert "NSArray *pbTypes = [NSArray arrayWithObjects:NSPDFPboardType, kUTTypePNG, NSTIFFPboardType, nil];" in copy_method, "Copy as Image pasteboard types changed"
+assert "linkback" not in copy_method.lower() and copy_method.count("forType:") == 3, "Copy as Image writes more than PDF, PNG and TIFF"
 
 source = r'''#import <Foundation/Foundation.h>
 #include <ctype.h>
@@ -66,32 +68,6 @@ static RSEquation addedEquation;
 @synthesize tag;
 - (NSString *)title { return @"Translated title without formula"; }
 @end
-static NSString * const OGSLinkBackServerName = @"fixture-server";
-static NSString * const LinkBackPboardType = @"fixture-linkback";
-@interface NSDictionary (LinkBackContract)
-+ (NSDictionary *)linkBackDataWithServerName:(NSString *)server appData:(NSData *)data;
-@end
-@implementation NSDictionary (LinkBackContract)
-+ (NSDictionary *)linkBackDataWithServerName:(NSString *)server appData:(NSData *)data {
-    return @{@"server": server, @"data": data};
-}
-@end
-@interface PasteboardFixture : NSObject
-@property(nonatomic, retain) id value;
-- (BOOL)setPropertyList:(id)value forType:(NSString *)type;
-- (BOOL)setData:(NSData *)data forType:(NSString *)type;
-@end
-@implementation PasteboardFixture
-@synthesize value;
-- (BOOL)setPropertyList:(id)newValue forType:(NSString *)type {
-    NSCAssert(newValue != nil, @"Property list API requires nonnull payload"); self.value = newValue; return YES;
-}
-- (BOOL)setData:(NSData *)data forType:(NSString *)type { self.value = data; return YES; }
-- (void)dealloc { [value release]; [super dealloc]; }
-@end
-static void WriteLinkBack(PasteboardFixture *pb, NSData *documentXMLData) {
-''' + linkback + r'''
-}
 static NSUInteger destroyed;
 @interface Sentinel : NSObject @end
 @implementation Sentinel
@@ -139,13 +115,6 @@ static NSUInteger destroyed;
 ''' + method("RSMode.m", "static NSUInteger modeFromChar") + r'''
 int main(void) {
     @autoreleasepool {
-        PasteboardFixture *pb = [PasteboardFixture new];
-        NSData *xml = [@"fixture XML" dataUsingEncoding:NSUTF8StringEncoding];
-        WriteLinkBack(pb, xml);
-        NSCAssert([pb.value[@"data"] isEqual:xml], @"Successful XML payload changed");
-        WriteLinkBack(pb, nil);
-        NSCAssert(pb.value == nil, @"Failed XML must clear announced LinkBack payload");
-        [pb release];
         EquationFixture *graph = [EquationFixture new];
         MenuFixture *menu = [MenuFixture new];
         for (NSInteger type = RSEquationTypeSquare; type <= RSEquationTypeLogistic; type++) {
@@ -177,7 +146,7 @@ int main(void) {
             NSUInteger expected = ch == 'd' || ch == 'D' ? RS_draw : ch == 'f' || ch == 'F' ? RS_fill : RS_none;
             NSCAssert(modeFromChar((unichar)ch) == expected, @"Unexpected hotkey mapping: %u", ch);
         }
-        puts("PASS: LinkBack success/error payload contracts; all five equation actions independent of localized titles; three retained ivars released; known/missing/empty section lookup; all UTF-16 hotkey inputs");
+        puts("PASS: Copy as Image writes PDF, PNG and TIFF only; all five equation actions independent of localized titles; three retained ivars released; known/missing/empty section lookup; all UTF-16 hotkey inputs");
     }
     return 0;
 }

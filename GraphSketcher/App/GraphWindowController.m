@@ -778,7 +778,6 @@ static NSString * const RSGraphWindowAutosaveName = @"RSGraphDocumentWindow";
     
     [self saveGraphFrame];
     
-    [[self document] closeLinkBackConnection];
     [_inspectorRegistry clearInspectionSet];
     [_inspectorRegistry invalidate];
     _graphView.labelFinder = nil;

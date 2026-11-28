@@ -3,12 +3,15 @@
 
 - No Mach-O in the bundle binds AppKit's private NSAttributeDictionary class (`nm -m`): a strong
   bind to a private class fails at launch, before any code runs, if macOS drops it.
+- No LinkBack (#39): no LinkBack.framework, no LinkBack key in Info.plist, and no file in the bundle
+  that names LinkBack.
 
 Works on Debug and Release products. Reads files and runs nm only; never launches Graphink.
 """
 import argparse
 import json
 from pathlib import Path
+import plistlib
 import subprocess
 
 MACHO_MAGICS = {b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca"}
@@ -45,6 +48,14 @@ for path in binaries:
         private[str(path.relative_to(app))] = found
 assert not private, f"Binaries bind private AppKit classes: {private}"
 
-report = {"app": str(app), "binaries": [str(p.relative_to(app)) for p in binaries], "private_classes": list(PRIVATE_CLASSES)}
+info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+assert not (app / "Contents/Frameworks/LinkBack.framework").exists(), "LinkBack.framework is still embedded"
+assert not [key for key in info if "linkback" in key.lower()], "Info.plist still has LinkBack keys"
+named = [str(p.relative_to(app)) for p in sorted(app.rglob("*")) if "linkback" in p.name.lower()
+         or (p.is_file() and not p.is_symlink() and b"linkback" in p.read_bytes().lower())]
+assert not named, f"Bundle files name LinkBack: {named}"
+
+report = {"app": str(app), "binaries": [str(p.relative_to(app)) for p in binaries], "private_classes": list(PRIVATE_CLASSES),
+          "linkback": "no framework, no Info.plist key, no file naming it"}
 (output / "app-bundle.json").write_text(json.dumps(report, indent=2) + "\n")
-print(f"PASS: {len(binaries)} Mach-O files bind none of {', '.join(PRIVATE_CLASSES)}")
+print(f"PASS: {len(binaries)} Mach-O files bind none of {', '.join(PRIVATE_CLASSES)}; no LinkBack anywhere in the bundle")

@@ -119,7 +119,7 @@ app_sources = sorted(p for p in (root / "GraphSketcher/App").glob("*.m") if p.na
 command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=12.0", "-fno-objc-arc", "-fblocks", "-DOMNI_BUILDING_FOR_MAC=1", "-DDEBUG=1",
            "-Wno-deprecated-declarations", "-Wno-nullability-completeness", "-include", str(root / "GraphSketcher/App/GraphSketcher_Prefix.h"),
            "-I", str(root / "GraphSketcher/App"), "-I", str(root / "GraphSketcher/App/Inspectors"), "-I", str(root / "GraphSketcher"), "-I", str(root / "GraphSketcher/Model"), f"-F{products}"]
-for fw in ["Cocoa", "Carbon", "QuartzCore", "SystemConfiguration", "UniformTypeIdentifiers", "GraphSketcherModel", "LinkBack", "OmniAppKit", "OmniBase", "OmniFoundation", "OmniInspector", "OmniQuartz", "OmniUnzip", "WebKit"]:
+for fw in ["Cocoa", "Carbon", "QuartzCore", "SystemConfiguration", "UniformTypeIdentifiers", "GraphSketcherModel", "OmniAppKit", "OmniBase", "OmniFoundation", "OmniInspector", "OmniQuartz", "OmniUnzip", "WebKit"]:
     command += ["-framework", fw]
 command += [f"-Wl,-rpath,{products}"] + [str(p) for p in app_sources] + [str(root / "Checks/NewFromChecks.m"), "-o", str(contents / "MacOS/checks")]
 receipt["compileCommand"] = command

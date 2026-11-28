@@ -59,7 +59,6 @@ int main(void)
         assert(routingMatches);
         id *application = (id *)dlsym(RTLD_DEFAULT, "NSApp");
         assert(application == NULL || *application == nil);
-        assert(NSClassFromString(@"LinkBack") == nil);
         // The original implementation forwarded nil for absent/empty data.
         // Use an id receiver to characterize the runtime contract despite the
         // stricter OFXMLDocument declaration; OFXMLElement accepts nil explicitly.

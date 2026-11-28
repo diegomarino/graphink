@@ -73,10 +73,6 @@
 	<string>RSGS</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>LinkBackApplicationURL</key>
-	<string>http://www.graphsketcher.com/</string>
-	<key>LinkBackServer</key>
-	<string>GraphSketcher</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>LSMinimumSystemVersion</key>

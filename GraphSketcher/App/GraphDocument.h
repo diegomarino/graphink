@@ -10,9 +10,6 @@
 #import <GraphSketcherModel/RSGraphEditorDelegate.h>
 #import <GraphSketcherModel/RSUndoerOwner.h>
 
-#define LINKBACK_ENABLED YES
-#define OGSLinkBackServerName @"OmniGraphSketcher"
-
 #define WINDOW_TITLE_HEIGHT 18
 #define WINDOW_BOTTOM_BAR_HEIGHT 20
 
@@ -31,7 +28,7 @@ typedef enum _RSErrorCodes {
 
 extern NSString *RSErrorDomain;
 
-@class RSGraphEditor, RSGraphView, RSGraph, RSSelector, RSUndoer, LinkBack;
+@class RSGraphEditor, RSGraphView, RSGraph, RSSelector, RSUndoer;
 
 // Document types: .graphink (RSGraphFileType, Graphink's exported UTI) and .ograph (GraphSketcher's
 // type, imported) open through the same reader, which detects the container (OPC or XML) from the
@@ -48,8 +45,6 @@ extern NSString *RSErrorDomain;
     
     NSMutableArray *_addedElements;  // Keeps track of graph elements brought back during an undo/redo operation
     
-    LinkBack *_linkBack;
-    
     BOOL _isFromFile;
     BOOL _isInAppBundle;
     BOOL _isCatalogCopy;
@@ -60,11 +55,7 @@ extern NSString *RSErrorDomain;
 }
 
 
-// LinkBack
-@property(nonatomic,retain) LinkBack *linkBack;
-- (void)sendLinkEdit;
-- (void)closeLinkBackConnection;
-- (void)linkBackConnectionDidClose:(LinkBack *)link;
+// Copy as Image
 - (IBAction)copyAsImageWithPasteboard:(NSPasteboard *)pb;
 
 

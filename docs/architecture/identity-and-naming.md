@@ -8,8 +8,8 @@ name; most of the code keeps the old one. This note says which is which, and why
 - `Graphink.app`, its Dock and Finder name, the application menu, the About, Hide, Quit and
   Help labels, and current user-facing copy.
 - The app identity `com.diegomarino.Graphink` (Mac App Store configurations add
-  `.MacAppStore`). The embedded model framework, the Quick Look generator, the Spotlight importer
-  and the LinkBack server identifiers use the same prefix.
+  `.MacAppStore`). The embedded model framework, the Quick Look generator and the Spotlight importer
+  use the same prefix.
 - The app and document icons (the B1 G, see `UI/LogoStudy/README.md`). The control glyphs are
   the original vector family in `UI/Design`.
 

@@ -1,7 +1,7 @@
 # Static analyzer baselines
 
 The Xcode static analyzer reported 68 diagnostics (A001–A068) on the Mac workspace: 26 in the
-app, 21 in the model and OmniStyle, and 21 in OmniGroup and LinkBack. Each was fixed or shown to
+app, 21 in the model and OmniStyle, and 21 in OmniGroup and LinkBack (since removed, #39). Each was fixed or shown to
 be a false positive; no checker or assertion was disabled. Two remain on purpose, A019 and A045,
 and two more defects found on the way (model:N001, dependencies:N001) were fixed. The checks in
 this directory keep the fixes from regressing; they run in the toolchain and products tiers (see
@@ -60,6 +60,9 @@ happens before the dimensions are computed.
 ## OmniGroup and LinkBack (A048–A068)
 
 All dependency changes are in patch 0004; the OmniGroup gitlink stays at the public pin.
+
+A048 was in `LinkBack/Source/LinkBackServer.m`; LinkBack was removed (#39), so `reanalyze.py`
+no longer replays it.
 
 | ID | Disposition |
 | --- | --- |

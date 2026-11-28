@@ -49,7 +49,7 @@ if any(base) and not all(base):
 helper = args.products.resolve() / "Graphink.app/Contents/Helpers/graphink"
 if not helper.is_file():
     parser.error("No graphink helper in --products; build this exact candidate first")
-FRAMEWORKS = ("Cocoa", "SystemConfiguration", "Carbon", "CoreText", "QuartzCore", "ImageIO", "OmniAppKit", "OmniBase", "OmniFoundation", "OmniInspector", "OmniUnzip", "OmniQuartz", "LinkBack", "GraphSketcherModel")
+FRAMEWORKS = ("Cocoa", "SystemConfiguration", "Carbon", "CoreText", "QuartzCore", "ImageIO", "OmniAppKit", "OmniBase", "OmniFoundation", "OmniInspector", "OmniUnzip", "OmniQuartz", "GraphSketcherModel")
 
 
 def fail(message):

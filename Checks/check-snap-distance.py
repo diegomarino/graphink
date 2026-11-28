@@ -63,7 +63,7 @@ def build_and_run(products, link_file_list, directory):
     (contents / "Info.plist").write_bytes(plistlib.dumps(info))
     (contents / "Frameworks").symlink_to(products)
     command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=12.0", "-fno-objc-arc", "-fblocks", "-DOMNI_BUILDING_FOR_MAC=1", "-include", str(root / "GraphSketcher/App/GraphSketcher_Prefix.h"), "-I", str(root / "GraphSketcher/App"), "-F", str(products), "-Wl,-rpath," + str(products), "-lxml2"]
-    for framework in ("Cocoa", "SystemConfiguration", "Carbon", "CoreText", "QuartzCore", "OmniAppKit", "OmniBase", "OmniFoundation", "OmniInspector", "OmniUnzip", "OmniQuartz", "LinkBack", "GraphSketcherModel"):
+    for framework in ("Cocoa", "SystemConfiguration", "Carbon", "CoreText", "QuartzCore", "OmniAppKit", "OmniBase", "OmniFoundation", "OmniInspector", "OmniUnzip", "OmniQuartz", "GraphSketcherModel"):
         command += ["-framework", framework]
     command += [str(source), *map(str, objects), "-o", str(contents / "MacOS/checks")]
     (directory / "compile-command.json").write_text(json.dumps(command, indent=2) + "\n")

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run verbatim production method slices with Foundation, ASan and UBSan.
 
-No model/framework initialization, application, controller, preferences, or
-LinkBack startup. This checks method behavior, not integrated native acceptance.
+No model/framework initialization, application, controller or preferences
+startup. This checks method behavior, not integrated native acceptance.
 """
 import argparse
 from pathlib import Path
