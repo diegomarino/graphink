@@ -45,7 +45,7 @@ def main():
         bundle = out / 'FormatProbe.app' / 'Contents'
         (bundle / 'MacOS').mkdir(parents=True)
         info = plistlib.loads((ROOT / 'GraphSketcher/App/Info.plist').read_bytes())
-        info.update(LSMinimumSystemVersion='12.0', NSHumanReadableCopyright='Copyright 2026 The Omni Group', CFBundleIdentifier='com.graphsketcher.format.offscreen', CFBundleExecutable='FormatProbe', CFBundleVersion='11.0', CFBundleShortVersionString='1.0', OFControllerClass='FormatController', NSPrincipalClass='NSApplication')
+        info.update(LSMinimumSystemVersion='26.0', NSHumanReadableCopyright='Copyright 2026 The Omni Group', CFBundleIdentifier='com.graphsketcher.format.offscreen', CFBundleExecutable='FormatProbe', CFBundleVersion='11.0', CFBundleShortVersionString='1.0', OFControllerClass='FormatController', NSPrincipalClass='NSApplication')
         # Fixtures never declare document types, UTIs, URL schemes or services: running one registers it
         # with Launch Services, where it would claim .graphink/.ograph (Checks/check-fixture-bundles.py).
         for key in ('NSMainNibFile', 'CFBundleDocumentTypes', 'UTExportedTypeDeclarations', 'UTImportedTypeDeclarations', 'CFBundleURLTypes', 'NSServices'):
@@ -93,6 +93,8 @@ def main():
             'missing-graph': original.replace('<graph>', '<future>').replace('</graph>', '</future>'),
             'fallbacks': original.replace(' w="520" h="420" auto-whitespace="false"', '').replace('      <whitespace top="20" right="20" bottom="40" left="40"/>', '').replace('      <edge-padding top="6" right="6" bottom="6" left="6"/>', ''),
             'malformed': '<document><graph>',
+            # Files written before #42 carry the Mac model; they still read, and a save drops it.
+            'machine-model': original.replace(' os-version="27.2">', ' os-version="27.2" machine-model="Mac18,5">'),
         }
         for name, content in cases.items():
             path = out / (name + '.graphink')
@@ -101,6 +103,12 @@ def main():
         assert receipt['cases']['unknown']['exit'] == 0
         saved = (out / 'unknown.xml').read_text()
         assert all(token not in saved for token in ['mystery', 'future', 'creation-defaults', 'ext:hint', 'FutureFace'])
+        assert 'machine-model="Mac18,5"' in cases['machine-model'] and receipt['cases']['machine-model']['exit'] == 0
+        assert not receipt['cases']['machine-model']['assertion']
+        for name in ('minimal', 'machine-model'):
+            # A save records the app and macOS versions, never the Mac model (#42).
+            stamp = ET.parse(out / (name + '.xml')).getroot().attrib
+            assert 'machine-model' not in stamp and all(stamp.get(k) for k in ('app-id', 'app-version', 'os-name', 'os-version')), stamp
         saved = ET.parse(out / 'minimal.xml').getroot()
         graph = saved.find(NS + 'graph')
         vertex = graph.find(NS + 'vertex')
@@ -137,6 +145,7 @@ def main():
                 preserved = next(v for v in old.findall('.//' + NS + 'vertex') if v.get('id') == 'e2092')
                 assert (preserved.get('x'), preserved.get('y'), preserved.get('width'), preserved.get('shape')) == ('2', '7', '4', 'circle')
             assert receipt['cases'][f'legacy-{index + 1:02}']['exit'] == 0 and not receipt['cases'][f'legacy-{index + 1:02}']['assertion'], 'Legacy read/roundtrip failed; inspect log'
+            assert 'machine-model' not in ET.parse(out / f'legacy-{index + 1:02}.xml').getroot().attrib, 'A save wrote machine-model'
     finally:
         receipt['originalsAfter'] = {str(p.relative_to(ROOT)): digest(p) for p in samples}
         receipt['extraInputsAfter'] = {str(p.resolve()): digest(p.resolve()) for p in args.input}

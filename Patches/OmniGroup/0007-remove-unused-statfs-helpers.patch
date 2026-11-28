@@ -1,0 +1,78 @@
+diff --git a/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSFileManager-OFExtensions.h b/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSFileManager-OFExtensions.h
+index 3747c076..1abf0b5b 100644
+--- a/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSFileManager-OFExtensions.h
++++ b/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSFileManager-OFExtensions.h
+@@ -49,9 +49,6 @@
+ - (NSNumber *)defaultFilePermissions;
+ - (NSNumber *)defaultDirectoryPermissions;
+ 
+-- (NSString *)networkMountPointForPath:(NSString *)path returnMountSource:(NSString **)mountSource;
+-- (NSString *)fileSystemTypeForPath:(NSString *)path;
+-
+ - (NSString *)resolveAliasAtPath:(NSString *)path;
+     // Returns the original path if it isn't an alias, or the path pointed to by the alias (paths are all in POSIX form). Returns nil if an error occurs, such as not being able to resolve the alias. Note that this will not resolve aliases in the middle of the path (e.g. if /foo/bar is an alias to a directory, resolving /foo/bar/baz will fail and return nil).
+ 
+diff --git a/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSFileManager-OFExtensions.m b/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSFileManager-OFExtensions.m
+index 967608e4..48a704b5 100644
+--- a/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSFileManager-OFExtensions.m
++++ b/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSFileManager-OFExtensions.m
+@@ -43,7 +43,6 @@
+ OBDEPRECATED_METHOD(-fileManager:willProcessPath:);
+ 
+ @interface NSFileManager (OFPrivate)
+-- (int)filesystemStats:(struct statfs *)stats forPath:(NSString *)path;
+ - (NSString *)lockFilePathForPath:(NSString *)path;
+ @end
+ 
+@@ -320,31 +319,6 @@ - (NSNumber *)defaultDirectoryPermissions;
+     return [self posixPermissionsForMode:0777];
+ }
+ 
+-- (NSString *)networkMountPointForPath:(NSString *)path returnMountSource:(NSString **)mountSource;
+-{
+-    struct statfs stats;
+-
+-    if ([self filesystemStats:&stats forPath:path] == -1)
+-        return nil;
+-
+-    if (strcmp(stats.f_fstypename, "nfs") != 0)
+-        return nil;
+-
+-    if (mountSource)
+-        *mountSource = [self stringWithFileSystemRepresentation:stats.f_mntfromname length:strlen(stats.f_mntfromname)];
+-    
+-    return [self stringWithFileSystemRepresentation:stats.f_mntonname length:strlen(stats.f_mntonname)];
+-}
+-
+-- (NSString *)fileSystemTypeForPath:(NSString *)path;
+-{
+-    struct statfs stats;
+-
+-    if ([[NSFileManager defaultManager] filesystemStats:&stats forPath:path] == -1)
+-        return nil; // Apparently the file doesn't exist
+-    return [NSString stringWithCString:stats.f_fstypename encoding:NSASCIIStringEncoding];
+-}
+-
+ - (NSString *)resolveAliasAtPath:(NSString *)path
+ {
+     // <bug:///89013> (Rewrite alias resolution methods in OmniFoundation using NSURL/CFURL support)
+@@ -773,19 +747,6 @@ - (NSDictionary *)codeSigningEntitlementsForURL:(NSURL *)signedURL error:(NSErro
+ 
+ @implementation NSFileManager (OFPrivate)
+ 
+-- (int)filesystemStats:(struct statfs *)stats forPath:(NSString *)path;
+-{
+-    const char *posixPath = [self fileSystemRepresentationWithPath:path];
+-    
+-    struct stat filestat;
+-    bzero(&filestat, sizeof(filestat));
+-    if (lstat(posixPath, &filestat) == 0 && S_ISLNK(filestat.st_mode))
+-        // BUG: statfs() will return stats on the file we link to, not the link itself.  We want stats on the link itself, but there is no lstatfs().  As a mostly-correct hackaround, I get the stats on the link's parent directory. This will fail if you NFS-mount a link as the source from a remote machine -- it'll report that the link isn't network mounted, because its local parent dir isn't.  Hopefully, this isn't real common.
+-        return statfs([self fileSystemRepresentationWithPath:[path stringByDeletingLastPathComponent]], stats);
+-    else
+-        return statfs(posixPath, stats);
+-}
+-
+ - (NSString *)lockFilePathForPath:(NSString *)path;
+ {
+     return [[path stringByStandardizingPath] stringByAppendingString:@".lock"];

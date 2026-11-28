@@ -342,9 +342,8 @@ static void CheckMessageOfTheDay(AppController *controller) {
     CHECK(viewer.loads==1 && persisted()==nil, @"disabling the launch check is respected");
     [prefs removeObjectForKey:@"OAMessageOfTheDayCheckOnLaunch"];
 
-    // The real launch hook on a fresh domain; OAController's own launch work and LinkBack are stubbed.
+    // The real launch hook on a fresh domain; OAController's own launch work is stubbed.
     method_setImplementation(class_getInstanceMethod([OAController class], @selector(applicationDidFinishLaunching:)), imp_implementationWithBlock(^(id me, NSNotification *note) {}));
-    method_setImplementation(class_getClassMethod([LinkBack class], @selector(publishServerWithName:bundleIdentifier:delegate:)), imp_implementationWithBlock(^BOOL(id me, NSString *name, NSString *identifier, id delegate) { return YES; }));
     [controller applicationDidFinishLaunching:[NSNotification notificationWithName:NSApplicationDidFinishLaunchingNotification object:NSApp]];
     CHECK(viewer.loads==1 && [persisted() isEqual:SHA1(notes)], @"fresh-domain launch shows no release notes");
     [prefs removeObjectForKey:@"OAMessageOfTheDaySignature"];

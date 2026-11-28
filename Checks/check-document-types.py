@@ -67,7 +67,7 @@ contents = output / "DocumentTypeChecks.app/Contents"
 (contents / "Resources").mkdir()
 fixture = plistlib.loads((root / "GraphSketcher/App/Info.plist").read_bytes())
 fixture.update(CFBundleIdentifier="com.graphink.documenttypechecks." + uuid.uuid4().hex, CFBundleExecutable="checks", CFBundleName="DocumentTypeChecks",
-               CFBundleVersion="11.0", CFBundleShortVersionString="1.0", NSHumanReadableCopyright="Copyright 2026 Graphink contributors", LSMinimumSystemVersion="12.0")
+               CFBundleVersion="11.0", CFBundleShortVersionString="1.0", NSHumanReadableCopyright="Copyright 2026 Graphink contributors", LSMinimumSystemVersion="26.0")
 fixture.pop("NSMainNibFile", None)
 # The fixture keeps the app's document types and UTIs because they are what it checks. Running it
 # registers it with Launch Services: rank None so it is never offered as a handler, no URL schemes
@@ -78,10 +78,10 @@ for document_type in fixture["CFBundleDocumentTypes"]:
     document_type["LSHandlerRank"] = "None"
 (contents / "Info.plist").write_bytes(plistlib.dumps(fixture))
 app_sources = sorted(p for p in (root / "GraphSketcher/App").glob("*.m") if p.name != "main.m") + sorted((root / "GraphSketcher/App/Inspectors").glob("*.m"))
-command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=12.0", "-fno-objc-arc", "-fblocks", "-DOMNI_BUILDING_FOR_MAC=1", "-DDEBUG=1",
+command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=26.0", "-fno-objc-arc", "-fblocks", "-DOMNI_BUILDING_FOR_MAC=1", "-DDEBUG=1",
            "-Wno-deprecated-declarations", "-Wno-nullability-completeness", "-include", str(root / "GraphSketcher/App/GraphSketcher_Prefix.h"),
            "-I", str(root / "GraphSketcher/App"), "-I", str(root / "GraphSketcher/App/Inspectors"), "-I", str(root / "GraphSketcher"), "-I", str(root / "GraphSketcher/Model"), f"-F{products}"]
-for fw in ["Cocoa", "Carbon", "QuartzCore", "SystemConfiguration", "UniformTypeIdentifiers", "GraphSketcherModel", "LinkBack", "OmniAppKit", "OmniBase", "OmniFoundation", "OmniInspector", "OmniQuartz", "OmniUnzip"]:
+for fw in ["Cocoa", "Carbon", "QuartzCore", "SystemConfiguration", "UniformTypeIdentifiers", "GraphSketcherModel", "OmniAppKit", "OmniBase", "OmniFoundation", "OmniInspector", "OmniQuartz", "OmniUnzip"]:
     command += ["-framework", fw]
 command += [f"-Wl,-rpath,{products}"] + [str(p) for p in app_sources] + [str(root / "Checks/DocumentTypeChecks.m"), "-o", str(contents / "MacOS/checks")]
 compiled = subprocess.run(command, capture_output=True, text=True)

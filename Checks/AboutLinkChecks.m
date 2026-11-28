@@ -52,7 +52,7 @@ int main(int argc, const char *argv[])
         NSAttributedString *credits = controller.contentVariants.firstObject;
         NSCAssert(credits != nil, @"Import real Credits using the production importer");
         NSCAssert([credits.string containsString:@"Based on GraphSketcher / OmniGraphSketcher"], @"Additive provenance must import");
-        NSDictionary *currentLinks = @{@"Graphink repository": @"https://github.com/diegomarino/graphink", @"Graphink documentation": @"https://diegomarino.github.io/graphink/"};
+        NSDictionary *currentLinks = @{@"Graphink repository": @"https://github.com/diegomarino/graphink", @"Graphink documentation": @"https://diegomarino.github.io/graphink/", @"Privacy policy": @"https://diegomarino.github.io/graphink/privacy.html"};
         for (NSString *label in currentLinks) {
             NSRange currentRange = [credits.string rangeOfString:label];
             NSCAssert(currentRange.location != NSNotFound, @"Current Graphink link must import: %@", label);

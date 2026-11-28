@@ -16,7 +16,7 @@ Use this supplied license, not a pre-2007 archived Omni license.
 OmniGroup comes from public revision
 `2be207ce6f7b4f77498bb48dd5e27403fb689eb7`; the exact original license is
 [available at that revision](https://github.com/omnigroup/OmniGroup/blob/2be207ce6f7b4f77498bb48dd5e27403fb689eb7/OmniSourceLicense.html).
-The four local changes are retained as
+The seven local changes are retained as
 [parent-owned patches](../Patches/OmniGroup/README.md), distinct from upstream
 authorship. Git history records the migration modifications; no new private
 dependency revision replaces that public origin.
@@ -33,7 +33,6 @@ All OmniGroup paths below are relative to the pinned dependency.
 | Family | Original source of notice | Reason retained |
 | --- | --- | --- |
 | Omni | Root/framework `OmniSourceLicense.html` and original source headers | Six Omni frameworks, model/OmniStyle and app sources |
-| Nisus LinkBack | Parent `LinkBack/Source/LinkBack.h` | LinkBack remains embedded despite deferred interoperability testing |
 | SFMT | `Frameworks/OmniFoundation/SFMT/SFMT-LICENSE.txt` | Included through OFRandom.m |
 | minizip | `Frameworks/OmniUnzip/unzip/zip.h` and `unzip.h` | Vendored zip/unzip/ioapi implementation; retain its 2005-era notices |
 | Apple NetReachability | `Frameworks/OmniFoundation/OFNetReachability.m` | Compiled implementation with its original Apple permission text |
@@ -52,7 +51,6 @@ The notice texts in `ThirdPartyNotices.html` are byte-exact extracts of these so
 | --- | --- | --- | --- |
 | Omni Source License 2007 | `OmniSourceLicense.html` (whole file) | `3e5916a72b78f5f43d1f8fe47b9239a889fd88aa` | `b811c202aef202a2b495279424ddc647f46a0faf2e1d2cf2e766a28a67bafc1a` |
 | SFMT | `Frameworks/OmniFoundation/SFMT/SFMT-LICENSE.txt` (whole file) | `decb299153989ac0fcf3253a430ae5e25ad268ad` | `34a32f97ac258a2d8f9f7c9155504c2e3fb97f1ae4b577e18e08ea07eee1f4ed` |
-| Nisus LinkBack | `LinkBack/Source/LinkBack.h` (comment block) | `cc74cba4ed9bd9e4f26a2585750c99deece8695e` | `7ec2b9c3a16fbd15dc886bf99f1b590c91fe3c60ce73acdb4382018cade1012f` |
 | minizip unzip | `Frameworks/OmniUnzip/unzip/unzip.h` (comment block) | `1af7c2529706f954bf1a6c16544a802ac8011f64` | `c1a7307a11767da168ddf926e3dc76a68309ff62f69e09a10b1acfabdacbd225` |
 | minizip zip | `Frameworks/OmniUnzip/unzip/zip.h` (comment block) | `b63862831e57096436935b253831f712d23a779e` | `13147502873dc3cdbb135b860f67050f435452b666e5a988066bb6cdf8f42c66` |
 | Apple NetReachability | `Frameworks/OmniFoundation/OFNetReachability.m` (comment block) | `2522f844fb1a8d8d9f1f8ebe1555e84a356c8709` | `096d38dc2e930d93cd37218f7f43b98d90a9be33fa1be25791b6ef5683b66d2c` |
@@ -96,7 +94,7 @@ Style presets use Kalam Regular and Kalam Bold (weights 400 and 700, PostScript 
 SHA-256 `2f6576601db015d4f6c08678120277fc8510b98c06e932ce7a6a9cbff4cbdded`). Copyright (c) 2014 Indian
 Type Foundry, SIL Open Font License 1.1. The complete licence and the file URLs and hashes are
 in `GraphSketcher/App/Resources/StyleFonts/{OFL.txt,PROVENANCE.json}`, and the licence is the
-eighth notice block of `ThirdPartyNotices.html`. The app registers both faces for its own process
+seventh notice block of `ThirdPartyNotices.html`. The app registers both faces for its own process
 with CoreText at startup; nothing is installed. PDF exports embed them; documents reopened
 elsewhere follow that consumer's font fallback.
 
@@ -112,8 +110,9 @@ failed open is logged and consumed, so Finder is never shown. Other links keep t
 behavior. No dependency patch, absolute path or entitlement is involved, and the page works
 offline.
 
-`Checks/check-about-links.py` checks the packaged bytes, that the first seven notice blocks
-and the Omni licence equal the pre-2026 notices (a pinned copy, `Checks/reference/`), the
+`Checks/check-about-links.py` checks the packaged bytes, that the first six notice blocks
+and the Omni licence equal the pre-2026 notices (a pinned copy, `Checks/reference/`, less the
+Nisus LinkBack notice, which left with LinkBack in #39), the
 section anchors, the emitted controller class, and the native link dispatch from an initial and
 a relocated fixture (a path with spaces and Unicode). Opening a real browser from the sandboxed
 app stays a manual check.

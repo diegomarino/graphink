@@ -171,7 +171,7 @@ control media type is a **recognized new envelope**, even if incomplete/broken.
 A ZIP containing `[Content_Types].xml` or `_rels/.rels` also enters package
 validation rather than legacy XML decoding. Never retry a recognized bad/newer
 package as legacy XML. Model URL reads (including exporters) use these gates;
-raw `graphFromData:` and LinkBack XML APIs keep their existing XML contract.
+the raw `graphFromData:` XML API keeps its existing XML contract.
 
 ## Save mode, adoption and resources
 

@@ -52,7 +52,7 @@ def verify_preferences():
         raise RuntimeError("Real app preference domains changed during fixture; inspect evidence")
 atexit.register(verify_preferences)
 (output / "test-domain.txt").write_text(test_domain + "\n")
-command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=12.0", "-fno-objc-arc", "-fblocks", "-fmodules", f"-fmodules-cache-path={output / 'ModuleCache'}", "-DOMNI_BUILDING_FOR_MAC=1", "-Wall", "-Werror", "-Wno-error=deprecated-declarations", "-Wno-error=nullability-completeness", "-include", str(root / "GraphSketcher/App/GraphSketcher_Prefix.h"), f"-F{products}", "-framework", "AppKit", "-framework", "GraphSketcherModel", "-framework", "OmniInspector", "-framework", "OmniAppKit", "-framework", "OmniFoundation", "-framework", "OmniBase", f"-Wl,-rpath,{products}"]
+command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=26.0", "-fno-objc-arc", "-fblocks", "-fmodules", f"-fmodules-cache-path={output / 'ModuleCache'}", "-DOMNI_BUILDING_FOR_MAC=1", "-Wall", "-Werror", "-Wno-error=deprecated-declarations", "-Wno-error=nullability-completeness", "-include", str(root / "GraphSketcher/App/GraphSketcher_Prefix.h"), f"-F{products}", "-framework", "AppKit", "-framework", "GraphSketcherModel", "-framework", "OmniInspector", "-framework", "OmniAppKit", "-framework", "OmniFoundation", "-framework", "OmniBase", f"-Wl,-rpath,{products}"]
 source = root / "GraphSketcher/App/RSInspectorSidebar.m"
 if source.exists():
     command += [str(source)]

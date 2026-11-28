@@ -17,7 +17,8 @@ import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-CHECKER_SHA256 = '940c6583b6456247b2984861990128de02a07afe86b9126f6ff227649deddd16'
+# docs/format/check-opc.py as of fff5921 (#35, equation-lines-v1); was 940c6583… (fd4b9c2) until then.
+CHECKER_SHA256 = '52167c97c4ff1b77d1bcf1aa8e423c286c77b37f6780d48cb512d6e0ed33f79d'
 # Delivered lessons from Examples/Microeconomics stay byte-identical; templates are new documents, not edits.
 DELIVERED = ['Examples/Microeconomics/' + s + '.graphink' for s in
              ('01-market-equilibrium', '02-demand-and-supply-shifts', '03-tax-incidence-and-welfare')]
@@ -130,7 +131,7 @@ def main():
         (bundle / 'MacOS').mkdir(parents=True)
         (bundle / 'Frameworks').symlink_to(products, target_is_directory=True)
         info = plistlib.loads((ROOT / 'GraphSketcher/App/Info.plist').read_bytes())
-        info.update(CFBundleIdentifier='com.graphink.examples.offscreen', CFBundleExecutable='NativeExamples', CFBundleVersion='11.0', CFBundleShortVersionString='1.0', NSHumanReadableCopyright='Copyright 2026 Graphink examples contributors', OFControllerClass='ExampleController', NSPrincipalClass='NSApplication', LSMinimumSystemVersion='12.0')
+        info.update(CFBundleIdentifier='com.graphink.examples.offscreen', CFBundleExecutable='NativeExamples', CFBundleVersion='11.0', CFBundleShortVersionString='1.0', NSHumanReadableCopyright='Copyright 2026 Graphink examples contributors', OFControllerClass='ExampleController', NSPrincipalClass='NSApplication', LSMinimumSystemVersion='26.0')
         # The generator never opens documents: declaring types or UTIs would register it with Launch Services
         # as a handler for .graphink/.ograph (Checks/check-fixture-bundles.py lists these keys).
         for key in ('NSMainNibFile', 'CFBundleDocumentTypes', 'UTExportedTypeDeclarations', 'UTImportedTypeDeclarations', 'CFBundleURLTypes', 'NSServices'):

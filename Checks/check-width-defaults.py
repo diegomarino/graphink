@@ -23,7 +23,7 @@ bundle = output/'WidthDefaultsChecks.app/Contents'
 info = plistlib.loads((root/'GraphSketcher/App/Info.plist').read_bytes())
 info.update(CFBundleExecutable='checks', CFBundleIdentifier='com.graphsketcher.widthchecks.'+uuid.uuid4().hex,
             CFBundleVersion='1', CFBundleShortVersionString='1.0', OFControllerClass='OFController',
-            LSMinimumSystemVersion='12.0', NSHumanReadableCopyright='Copyright 2026 width regression fixture')
+            LSMinimumSystemVersion='26.0', NSHumanReadableCopyright='Copyright 2026 width regression fixture')
 # Fixtures never declare document types, UTIs, URL schemes or services: running one registers it
 # with Launch Services, where it would claim .graphink/.ograph (Checks/check-fixture-bundles.py).
 for key in ('NSMainNibFile', 'CFBundleDocumentTypes', 'UTExportedTypeDeclarations', 'UTImportedTypeDeclarations', 'CFBundleURLTypes', 'NSServices'):

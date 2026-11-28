@@ -79,7 +79,7 @@ def main():
         (bundle / 'MacOS').mkdir(parents=True)
         (bundle / 'Frameworks').symlink_to(products, target_is_directory=True)
         info = plistlib.loads((ROOT / 'GraphSketcher/App/Info.plist').read_bytes())
-        info.update(CFBundleIdentifier='com.graphink.initialexample.offscreen', CFBundleExecutable='InitialExample', CFBundleVersion='11.0', CFBundleShortVersionString='1.0', NSHumanReadableCopyright='Copyright 2026 Graphink examples contributors', OFControllerClass='ExampleController', NSPrincipalClass='NSApplication', LSMinimumSystemVersion='12.0')
+        info.update(CFBundleIdentifier='com.graphink.initialexample.offscreen', CFBundleExecutable='InitialExample', CFBundleVersion='11.0', CFBundleShortVersionString='1.0', NSHumanReadableCopyright='Copyright 2026 Graphink examples contributors', OFControllerClass='ExampleController', NSPrincipalClass='NSApplication', LSMinimumSystemVersion='26.0')
         # The generator never opens documents: declaring types or UTIs would register it with Launch Services
         # as a handler for .graphink/.ograph (Checks/check-fixture-bundles.py lists these keys).
         for key in ('NSMainNibFile', 'CFBundleDocumentTypes', 'UTExportedTypeDeclarations', 'UTImportedTypeDeclarations', 'CFBundleURLTypes', 'NSServices'):

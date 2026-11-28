@@ -42,10 +42,12 @@ run_check experimental-actions "$logs" python3 Checks/check-experimental-actions
 run_check missing-fonts "$logs" python3 Checks/check-missing-fonts.py --products "$products" \
   --objects "$build_root/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/$APP_NAME.LinkFileList" \
   --output "$evidence/missing-fonts"
+run_check app-bundle "$logs" python3 Checks/check-app-bundle.py --products "$products" --output "$evidence/app-bundle"
 # A Release build in the same root (build.sh Release BUILD_ROOT) must carry no trace of that menu.
 release_products="$build_root/Release/Products/Release"
 if [[ -d "$release_products/$APP_NAME.app" ]]; then
   run_check experimental-menu-release "$logs" python3 Checks/check-experimental-menu.py --products "$release_products" --configuration Release --output "$evidence/experimental-menu-release"
+  run_check app-bundle-release "$logs" python3 Checks/check-app-bundle.py --products "$release_products" --output "$evidence/app-bundle-release"
 fi
 
 if [[ "${GUI_CHECKS:-0}" == 1 ]]; then

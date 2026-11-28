@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document xmlns="http://www.omnigroup.com/namespace/OmniGraphSketcher/v1" app-id="com.graphsketcher.format.fixture" app-version="11.0" os-name="macOS" os-version="27.2" machine-model="illustrative">
+<document xmlns="http://www.omnigroup.com/namespace/OmniGraphSketcher/v1" app-id="com.graphsketcher.format.fixture" app-version="11.0" os-name="macOS" os-version="27.2">
   <graph>
     <canvas w="520" h="420" auto-whitespace="false">
       <whitespace top="20" right="20" bottom="40" left="40"/>

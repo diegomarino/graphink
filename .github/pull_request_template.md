@@ -27,6 +27,6 @@ CI checks the title (PR title workflow). See docs/CONTRIBUTING-CI.md, "Release n
 - [ ] Branch is `feat/`, `fix/`, `docs/`, `ci/` or `chore/` plus a short slug (issue number if any)
 - [ ] No original sample documents (Examples, test documents) overwritten
 - [ ] OmniGroup pin and `Patches/OmniGroup` unchanged, or the change is explained and the bootstrap checks pass
-- [ ] Deployment settings (macOS 12.0, arm64) unchanged unless this PR is about them
+- [ ] Deployment settings (macOS 26.0, arm64) unchanged unless this PR is about them
 - [ ] No version committed: the app version comes from tags (`scripts/release/version.py`)
 - [ ] No Debug build or development-entitled product attached or shared

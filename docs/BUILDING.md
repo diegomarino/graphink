@@ -12,13 +12,14 @@ is in [CONTRIBUTING-CI.md](CONTRIBUTING-CI.md). Why the 2014 code needed these s
 - Python 3 and xmllint (both ship with macOS) for the checks.
 - No signing certificate, keychain change or Apple developer account: builds are ad-hoc signed.
 
-The project sets a macOS 12.0 deployment target. Graphink is only tested on current macOS
-(27.2); the target is not a claim that older versions run it.
+The project sets a macOS 26.0 deployment target (OmniGroup patch 0006; every target inherits
+it, and `build.sh` adds no override). Graphink requires macOS 26 or later and is tested on
+current macOS (27.2).
 
 ## 1. Fetch and patch OmniGroup
 
 Graphink builds against OmniGroup's frameworks, pinned as a submodule at public revision
-`2be207ce6f7b4f77498bb48dd5e27403fb689eb7` plus four local patches. From a clean checkout:
+`2be207ce6f7b4f77498bb48dd5e27403fb689eb7` plus seven local patches. From a clean checkout:
 
 ```bash
 .github/scripts/bootstrap-omnigroup.sh

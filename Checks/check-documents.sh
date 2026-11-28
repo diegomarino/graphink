@@ -61,7 +61,7 @@ sources_match_head() {
 blocks = []
 for path in sys.argv[1:]:
     blocks.extend("diff --git " + part for part in pathlib.Path(path).read_text().split("diff --git ")[1:])
-print("".join(sorted(blocks)), end="")' Patches/OmniGroup/000[1234]-*.patch) || return 1
+print("".join(sorted(blocks)), end="")' Patches/OmniGroup/000[1234567]-*.patch) || return 1
     # Hunk-header function context depends on Git's diff driver version; compare without it.
     actual=$(sed -E 's/^(@@ -[0-9,]+ \+[0-9,]+ @@).*$/\1/' <<< "$actual") || return 1
     expected=$(sed -E 's/^(@@ -[0-9,]+ \+[0-9,]+ @@).*$/\1/' <<< "$expected") || return 1
@@ -187,7 +187,7 @@ mkdir -p "$bundle/MacOS" "$bundle/Resources" "$run/outputs"
 # Keep production defaults/registrations, but use an isolated bundle identity and
 # a fatal CheckController instead of the app controller. Do not load app nibs.
 cp "$root/GraphSketcher/App/Info.plist" "$bundle/Info.plist"
-/usr/libexec/PlistBuddy -c 'Set :LSMinimumSystemVersion 12.0' "$bundle/Info.plist"
+/usr/libexec/PlistBuddy -c 'Set :LSMinimumSystemVersion 26.0' "$bundle/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set :NSHumanReadableCopyright Copyright 2026 The Omni Group' "$bundle/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleVersion 1' "$bundle/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleShortVersionString 1.0' "$bundle/Info.plist"

@@ -47,7 +47,7 @@ start the tag pipeline) get more.
    - Debug only, [`checks-toolchain.sh`](../.github/scripts/checks-toolchain.sh):
      checks that need clang and the patched sources but no products.
    - [`build.sh`](../.github/scripts/build.sh): the docs/BUILDING.md
-     `xcodebuild` command for that configuration (ad-hoc, arm64, macOS 12.0),
+     `xcodebuild` command for that configuration (ad-hoc, arm64, macOS 26.0 from the project configuration),
      then signature and architecture checks.
    - Debug only, [`checks-products.sh`](../.github/scripts/checks-products.sh):
      windowless checks against this run's own Debug products.
@@ -123,9 +123,10 @@ changes. `git commit --no-verify` skips the hook once; CI still runs everything.
 | `Checks/Analyzer/dependencies/check-regressions.py` | clang, patched OmniGroup | toolchain |
 | `Checks/Analyzer/model/check-model.py` | clang | toolchain |
 | `Checks/Analyzer/app/checks.py`, `menu-checks.py` (the Experimental menu is built only under `#ifdef DEBUG`: the production text preprocessed with and without `DEBUG`) | clang (menus build offscreen, no window) | toolchain |
+| `Checks/check-deployment-target.py` (`xcodebuild -showBuildSettings`, no overrides: every macOS target of the app, helper, model and Omni projects at `MACOSX_DEPLOYMENT_TARGET = 26.0`) | Xcode, patched OmniGroup | toolchain |
 | `Checks/check-graphink-extensions.py` | clang | toolchain |
 | `Checks/check-documents.sh --products` | Debug products | products |
-| `docs/format/check-format.py` | Debug products | products |
+| `docs/format/check-format.py` (the format probes; a save records the app and macOS versions but no `machine-model`, and a file that has one still reads) | Debug products | products |
 | `Checks/Analyzer/model/check-production.py` | Debug products | products |
 | `Checks/check-width-defaults.py`, `check-about-links.py` | Debug products | products |
 | `UI/check-style-defaults.py`, `UI/StylePresets/check-presets.py`, `check-creation-defaults.py`, `check-package-documents.py` | Debug products | products |
@@ -133,6 +134,7 @@ changes. `git commit --no-verify` skips the hook once; CI still runs everything.
 | `Checks/check-equation-lines.py` (every equation family written, reopened, rewritten and rendered identically by the model and `graphink render`; the curve draws; `equation-lines-v1` present exactly when needed and accepted by `check-opc.py`; legacy writes and invalid packages refused) | Debug products, xmllint | products |
 | `tools/cli/check-cli.py` (the `graphink` helper in the app and in `graphink-cli.zip`, packaged by the check: signature and layout, every example and historical sample rendered read-only, PDFs equal to the previews, the skill's example specs created and validated, its scripts run with the tool, lines with a point off the page drawn in PNG, PDF and SVG, with their arrows and railroad ticks, refusals) | Debug products, xmllint | products |
 | `Checks/check-experimental-menu.py --configuration Debug` (the executable carries the Experimental menu) / `--configuration Release` (no file in the bundle carries its titles, its builder or its icon) | Debug products; Release products (macOS Release job, `release.yml`, and `checks-products.sh` when the build root also holds a Release build) | products / Release |
+| `Checks/check-app-bundle.py` (what the built app ships: no binary binds the private `NSAttributeDictionary` class; no LinkBack framework, key or string; the copyright, development region and minimum macOS 26.0 in the app's and the helper's Info.plist and in every binary's `LC_BUILD_VERSION`; the privacy manifest and `ITSAppUsesNonExemptEncryption`; flattened nibs with no `designable.nib`) | Debug products; Release products (macOS Release job, `release.yml`, and `checks-products.sh` when the build root also holds a Release build) | products / Release |
 | `Checks/check-experimental-actions.py` (links the app's objects into a windowless fixture around a real graph view and document: Dotted Grid Lines is one undo step that marks the document edited, changes only the grids shown and is disabled while none is; Import and Replace Data replaces the current series in one undo step, undo leaves no extra label, and text with no numbers changes nothing) | Debug products and their object files | products |
 | `Checks/check-missing-fonts.py` (links the app's objects into a windowless fixture: a document whose axis titles use two families that cannot exist and a label in the bundled Kalam reopens and saves with the names unchanged, twice; a new size keeps a missing family and choosing a font replaces it; the bar's text names the families and the actual substitute; Replace Fonts changes every use in one undo step that undo restores; Edit ▸ Font ▸ Replace Fonts… ends the Font submenu in MainMenu.xib and the built nib, and the window controller enables it only while a family is missing, also after Dismiss; every example and a Sketch document in Kalam report no missing font; `graphink render` prints one stable warning line on stderr, exits 0 and draws the fixture exactly like the same document naming its substitute, with no warning for documents whose fonts are installed) | Debug products and their object files | products |
 | `Checks/check-svg-export.py --structure-only` (`graphink render` SVG for every example and its text fixtures: real `<text>`, no outlines or images, paths, dashes, deterministic output, refusals) | Debug products | products |
@@ -178,7 +180,7 @@ Deprecation warnings left as they are, on purpose:
   of the synchronous `saveToURL:ofType:forSaveOperation:error:` (synchronous callers still use
   it); `RSGraphView.m` `beginSheet:modalForWindow:modalDelegate:…` (a completion block changes
   the context ownership); `RSNumber.m` `NSRunAlertPanel`.
-- 2014 code: about 90 warnings (`GraphSketcher/` and `LinkBack/`), left so blame stays meaningful.
+- 2014 code: about 90 warnings (`GraphSketcher/`), left so blame stays meaningful.
   None is a drop-in rename: pasteboard types, `lockFocus`, `colorUsingColorSpaceName:`, sheets and
   alerts, `commitEditing`, `NSConnection` and similar need real rewrites. The renamed constants
   (`NSOnState`, `NS*KeyMask`, event types, calendar units) were replaced in one mechanical commit
@@ -357,6 +359,7 @@ annotated tag on a clean `main` that matches `origin/main` and prints the
    and runs `gh release create --latest`, which publishes the release.
 4. Job **homebrew** (off for now) updates
    [diegomarino/homebrew-tap](https://github.com/diegomarino/homebrew-tap):
+   Both casks must declare `depends_on macos: ">= :tahoe"` (macOS 26, the deployment target).
    `Casks/graphink-app.rb` gets the new version and DMG checksum every time;
    `Casks/graphink-cli.rb` only when the new zip differs by content from the
    release that cask points to now (its `version`; not necessarily the previous

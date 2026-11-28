@@ -32,8 +32,12 @@ base = pinned_bytes.decode()
 current = notices.read_text()
 def blocks(text):
     return [html.unescape(block) for block in re.findall(r"<pre>(.*?)</pre>", text, re.S)]
-assert len(blocks(current)) == 8 and blocks(current)[:7] == blocks(base), "Original notice blocks changed"
-assert blocks(current)[7] == (root / "GraphSketcher/App/Resources/StyleFonts/OFL.txt").read_text(), "Bundled Kalam license changed"
+# LinkBack's notice left with LinkBack (#39); the other original blocks stay byte-exact.
+original = [block for block in blocks(base) if "LinkBack Project" not in block]
+assert len(blocks(base)) == 7 and len(original) == 6, "Pinned notices changed"
+assert len(blocks(current)) == 7 and blocks(current)[:6] == original, "Original notice blocks changed"
+assert "LinkBack" not in current and "Nisus" not in current, "LinkBack notice still shipped"
+assert blocks(current)[6] == (root / "GraphSketcher/App/Resources/StyleFonts/OFL.txt").read_text(), "Bundled Kalam license changed"
 legal = r"<h3>Omni Source License 2007</h3>(.*?)<h2"
 assert re.search(legal, current, re.S)[1] == re.search(legal, base, re.S)[1], "Omni license text changed"
 assert hashlib.sha256((root / "OmniSourceLicense.html").read_bytes()).hexdigest() == "b811c202aef202a2b495279424ddc647f46a0faf2e1d2cf2e766a28a67bafc1a"
@@ -56,7 +60,7 @@ for name, source in resources.items():
 fixture_info = {key: info[key] for key in ("CFBundleVersion", "CFBundleShortVersionString", "NSHumanReadableCopyright", "OAAboutPanelControllerClass")}
 fixture_info.update(CFBundleExecutable="checks", CFBundleIdentifier="com.graphsketcher.AboutChecks", CFBundlePackageType="APPL")
 (fixture / "Info.plist").write_bytes(plistlib.dumps(fixture_info))
-command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=12.0", "-fobjc-arc", "-fblocks", "-Wall", "-Werror", f"-F{products}", "-framework", "AppKit", "-framework", "OmniAppKit", "-framework", "OmniFoundation", "-framework", "OmniBase", f"-Wl,-rpath,{products}", str(root / "GraphSketcher/App/RSAboutPanelController.m"), str(root / "Checks/AboutLinkChecks.m"), "-o", str(fixture / "MacOS/checks")]
+command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=26.0", "-fobjc-arc", "-fblocks", "-Wall", "-Werror", f"-F{products}", "-framework", "AppKit", "-framework", "OmniAppKit", "-framework", "OmniFoundation", "-framework", "OmniBase", f"-Wl,-rpath,{products}", str(root / "GraphSketcher/App/RSAboutPanelController.m"), str(root / "Checks/AboutLinkChecks.m"), "-o", str(fixture / "MacOS/checks")]
 (output / "compile-command.json").write_text(json.dumps(command, indent=2) + "\n")
 subprocess.run(command, check=True)
 relocated = output / "Relocated With Spaces ü/AboutChecks.app"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run linked production model checks without starting NSApplication or LinkBack."""
+"""Run linked production model checks without starting NSApplication."""
 import argparse
 import hashlib
 import json

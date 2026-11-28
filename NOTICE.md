@@ -28,10 +28,10 @@ Omni Group.
 
 - **OmniGroup frameworks**: the `OmniGroup` submodule, pinned at public revision
   `2be207ce6f7b4f77498bb48dd5e27403fb689eb7` of
-  [omnigroup/OmniGroup](https://github.com/omnigroup/OmniGroup), plus the four local patches in
+  [omnigroup/OmniGroup](https://github.com/omnigroup/OmniGroup), plus the seven local patches in
   `Patches/OmniGroup`, under the Omni Source License 2007.
 - **Notices shipped in the app** (`GraphSketcher/App/English.lproj/ThirdPartyNotices.html`):
-  Nisus LinkBack, SFMT, minizip, Apple NetReachability and mpack (Carnegie Mellon University,
+  SFMT, minizip, Apple NetReachability and mpack (Carnegie Mellon University,
   Bellcore). Their provenance is in `Checks/THIRD-PARTY-PROVENANCE.md`.
 - **Kalam** font (Regular and Bold), Copyright (c) 2014 Indian Type Foundry, SIL Open Font License 1.1, bundled
   unmodified (`GraphSketcher/App/Resources/StyleFonts/OFL.txt`).

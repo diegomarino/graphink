@@ -11,11 +11,11 @@ counting, Omni's frameworks, the original document model. No rewrite, no ARC con
 Swift. Changes are as small as current macOS allows, so `git blame` still leads to the original
 authors for most lines.
 
-## OmniGroup: a newer public pin and four patches
+## OmniGroup: a newer public pin and seven patches
 
 The 2014 submodule (`40fbf9d1`, over `git://`, which GitHub no longer serves) does not build with
 current Xcode. The submodule now points over HTTPS at public OmniGroup revision `2be207ce` (2022),
-unmodified upstream, and four patches in `Patches/OmniGroup/` are applied on top by a bootstrap
+unmodified upstream, and seven patches in `Patches/OmniGroup/` are applied on top by a bootstrap
 that refuses any other change. There is no private fork.
 
 | Patch | Why it exists |
@@ -24,13 +24,16 @@ that refuses any other change. There is no private fork.
 | `0002-modern-mac-compiler-compatibility` | Current clang rejects or warns about code the 2014-2022 compilers accepted: missing `(void)` prototypes, implicit enum conversions, missing declarations and imports. It also handles a new AppKit behaviour: since macOS 14 `NSBezierPath` can contain quadratic curve elements, which Omni's path algorithms (hit testing, lengths, intersections, plist serialization) did not know. Each quadratic is presented to them as its exact cubic equivalent; stored paths keep the cubic schema. Two K&R prototype warnings in the vendored minizip stay visible. |
 | `0003-defer-mail-validation` | When OmniAppKit loaded, a Debug-only check asserted that a sandboxed app has the Apple Events and Mail scripting entitlements, which Graphink does not request, so every sandboxed Debug launch failed it. The check now runs only when the AppleScript mail path is used. No entitlement is added and no check is removed. |
 | `0004-analyzer-contracts-and-lifetimes` | Fixes the Clang static analyzer found in the pinned frameworks: object lifetimes and missing-input handling (XML signatures, inspector constraints, table dragging, XML namespace prefixes, AppleScript setup) and nullability contracts, including the nullable inspector-tab lookup the sidebar relies on. Nil behaviour is unchanged. |
+| `0005-flatten-compiled-nibs` | Omni's shared configuration kept compiled nibs as wrappers with the editable `designable.nib` inside, for their localizers. Graphink ships them flattened (`IBC_FLATTEN_NIBS = YES`): the app and the Omni frameworks carry no Interface Builder source (#45). |
+| `0006-deployment-target-macos-26` | Omni's shared configuration targets macOS 11.0. Graphink requires macOS 26: every target inherits `MACOSX_DEPLOYMENT_TARGET = 26.0` from here, so plain Xcode builds and `build.sh` agree. |
+| `0007-remove-unused-statfs-helpers` | Removes two unused `NSFileManager` methods (network mount point, file system type) and their `statfs` helper, so the app uses no disk-space API and its privacy manifest declares none. |
 
 ## The build
 
 - One workspace, `GraphSketcher-Mac.xcworkspace`, scheme `ALL`: the app plus the Omni frameworks
-  it embeds and LinkBack. Project-level settings come from small `Graphink-Project-*.xcconfig`
+  it embeds. Project-level settings come from small `Graphink-Project-*.xcconfig`
   files that include Omni's global configurations.
-- arm64 only, deployment target macOS 12.0 passed on the command line. Nibs no longer carry
+- arm64 only, deployment target macOS 26.0 from the shared configuration (patch 0006). Nibs no longer carry
   their own obsolete deployment target and inherit the build's.
 - `ENABLE_DEBUG_DYLIB=NO` keeps a Debug app's code in its main executable, as in Release,
   instead of the separate debug dylib recent Xcode creates.
@@ -97,7 +100,8 @@ list is in [../CONTRIBUTING-CI.md](../CONTRIBUTING-CI.md#which-checks-run-where)
   GraphSketcher.
 - **Not built or not tested.** The Quick Look generator and Spotlight importer sources are kept
   but no longer built into the app, so they were not revived. The iPad
-  sources are kept as history. LinkBack is embedded but its interoperability is untested.
+  sources are kept as history. LinkBack (live-linked graphs in other apps) was removed (#39): no
+  current macOS app is a LinkBack client, and its global Mach service needs a sandbox exception.
 - **Historical documents.** The 35 original samples are never modified. Seven of them still fail
   the legacy smoke test exactly as they did in 2014; the revival guarantees what Graphink
   writes today, not every quirk of old files.

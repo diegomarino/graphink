@@ -44,7 +44,7 @@ bundle = output / 'StylePresetChecks.app/Contents'
 (bundle/'Frameworks').symlink_to(products)
 fixture = dict(info)
 fixture.update(CFBundleExecutable='checks', CFBundleIdentifier='com.graphsketcher.presetchecks.'+uuid.uuid4().hex,
-               CFBundleVersion='1', CFBundleShortVersionString='1.0', LSMinimumSystemVersion='12.0', NSHumanReadableCopyright='Graphink preset test fixture (2026)', OFControllerClass='OFController')
+               CFBundleVersion='1', CFBundleShortVersionString='1.0', LSMinimumSystemVersion='26.0', NSHumanReadableCopyright='Graphink preset test fixture (2026)', OFControllerClass='OFController')
 # Fixtures never declare document types, UTIs, URL schemes or services: running one registers it
 # with Launch Services, where it would claim .graphink/.ograph (Checks/check-fixture-bundles.py).
 for key in ('NSMainNibFile', 'CFBundleDocumentTypes', 'UTExportedTypeDeclarations', 'UTImportedTypeDeclarations', 'CFBundleURLTypes', 'NSServices'):

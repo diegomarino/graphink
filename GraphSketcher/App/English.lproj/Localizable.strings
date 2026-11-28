@@ -7,9 +7,6 @@
 /* newer file format alert title */
 "'%1$@' was written by a newer version of '%2$@'" = "'%1$@' was written by a newer version of '%2$@'";
 
-/* broken linkback connection dialog - alert text */
-"%@ has closed the connection for this LinkBack attachment.  Do you want to keep the changes?" = "%@ has closed the connection for this LinkBack attachment.  Do you want to keep the changes?";
-
 /* Status bar description of a collection of points */
 "Average of selected points:  (%1$@, %2$@)" = "Average of selected points:  (%1$@, %2$@)";
 
@@ -30,9 +27,6 @@
 
 /* Toolbar label */
 "Copy As Image" = "Copy As Image";
-
-/* broken linkback connection dialog - alert button */
-"Don't Save" = "Don't Save";
 
 /* Export panel export button */
 "Export as %@" = "Export as %@";
@@ -80,9 +74,6 @@
 /* Toolbar item tooltip */
 "Lock the selection's position" = "Lock the selection's position";
 
-/* broken linkback connection dialog - alert button */
-"Make Untitled" = "Make Untitled";
-
 /* Toolbar label */
 "Opaque Window" = "Opaque Window";
 
@@ -103,9 +94,6 @@
 
 /* Status bar warning for locked selection */
 "The selection is locked in place. To move it, first choose \"Unlock\"." = "The selection is locked in place. To move it, first choose “Unlock”.";
-
-/* broken linkback connection dialog - alert text */
-"This document has modifications that cannot be saved because %@ has closed the connection to it or exited.  You may preserve your changes by making this document untitled and severing the link, or you may close this window and abandon your changes." = "This document has modifications that cannot be saved because %@ has closed the connection to it or exited.  You may preserve your changes by making this document untitled and severing the link, or you may close this window and abandon your changes.";
 
 /* Toolbar label */
 "Transparent Window" = "Transparent Window";

@@ -38,33 +38,6 @@ NSString * const RSGraphLegacyFileType = @"com.graphsketcher.graphdocument";
 NSString * const XMLNamespaceIdentifier = @"http://www.omnigroup.com/namespace/OmniGraphSketcher/v1";
 NSString * const XMLRootElementName = @"document";
 
-#if !defined(TARGET_OS_IPHONE) || !TARGET_OS_IPHONE
-#import <sys/sysctl.h>
-static NSString *stringForSysctlName(int name[], int nameCount)
-{
-    size_t bufSize = 0;
-    
-    // Passing a null pointer just says we want to get the size out
-    if (sysctl(name, nameCount, NULL, &bufSize, NULL, 0) < 0) {
-	perror("sysctl");
-	return nil;
-    }
-    
-    char *value = calloc(1, bufSize + 1);
-    
-    if (sysctl(name, nameCount, value, &bufSize, NULL, 0) < 0) {
-	// Not expecting any errors now!
-	free(value);
-	perror("sysctl");
-	return nil;
-    }
-    
-    
-    NSString *result = [(NSString *)CFStringCreateWithCString(kCFAllocatorDefault, value, kCFStringEncodingUTF8) autorelease];
-    free(value);
-    return result;
-}
-#endif
 
 // XML validation code
 #define VALIDATE_XML_IN_RELEASE_BUILDS 1
@@ -343,21 +316,18 @@ static NSString * const PreviewFileName = @"preview.pdf";
         OBASSERT(bundleVersion);
 	[rootElement setAttribute:@"app-version" string:bundleVersion];
 	
-	NSString *osName, *model = nil;
+	NSString *osName;
 #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	osName = [[UIDevice currentDevice] systemName];
-	model = [[UIDevice currentDevice] model];
 #else
 	osName = [[NSProcessInfo processInfo] operatingSystemName];
-	int name[] = {CTL_HW, HW_MODEL};
-	model = stringForSysctlName(name, 2);
 #endif
 	[rootElement setAttribute:@"os-name" string:osName];
 	
 	NSString *osVersion = [[OFVersionNumber userVisibleOperatingSystemVersionNumber] cleanVersionString];
 	[rootElement setAttribute:@"os-version" string:osVersion];
 	
-	[rootElement setAttribute:@"machine-model" string:model];
+	// No machine-model: the Mac model is not written (#42). Files that have one still read.
     }
     
     return doc;

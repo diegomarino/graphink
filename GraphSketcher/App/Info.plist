@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>English</string>
+	<string>en</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -50,7 +50,7 @@
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleGetInfoString</key>
-	<string>$(PRODUCT_NAME) $(MARKETING_VERSION), version $(CURRENT_PROJECT_VERSION), © 2003–2014 The Omni Group</string>
+	<string>$(PRODUCT_NAME) $(MARKETING_VERSION), version $(CURRENT_PROJECT_VERSION), © 2026 Diego Mariño. Portions © 2003–2014 The Omni Group.</string>
 	<key>CFBundleHelpBookFolder</key>
 	<string>GraphSketcher Help</string>
 	<key>CFBundleHelpBookName</key>
@@ -73,18 +73,16 @@
 	<string>RSGS</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>LinkBackApplicationURL</key>
-	<string>http://www.graphsketcher.com/</string>
-	<key>LinkBackServer</key>
-	<string>GraphSketcher</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>10.8</string>
+	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSAppleScriptEnabled</key>
 	<string>NO</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>© 2003–2014 The Omni Group</string>
+	<string>© 2026 Diego Mariño. Portions © 2003–2014 The Omni Group.</string>
 	<key>NSMainNibFile</key>
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>

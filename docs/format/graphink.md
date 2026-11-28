@@ -75,8 +75,10 @@ Sources: [registration](../../GraphSketcher/App/Info.plist#L299),
 
 ## 2. Root metadata, graph identity and ordering
 
-The native wrapper writes `app-id`, `app-version`, `os-name`, `os-version`, and
-`machine-model`. These identify the writing process/environment; they are not a
+The native wrapper writes `app-id`, `app-version`, `os-name` and `os-version`.
+Older files (Graphink before #42, and GraphSketcher) also carry `machine-model`, the
+writing Mac's model (`Mac18,5`); readers accept and ignore it, and a save drops it.
+These identify the writing process/environment; they are not a
 Graphink brand version or a required-features list. `app-version` is the bundle
 build version, not the namespace version. Despite the wrapper's comment that
 format changes should use the namespace, the reader also uses `app-version` for
@@ -390,8 +392,9 @@ native `space`/`archive` colors and grid attributes; it is not simply an untouch
 historical specification. It is also **not the normative definition of reader
 acceptance**:
 
-- The RNG groups all five root provenance attributes into one optional block;
-  the model accepts partial metadata. A first illustrative fixture with only
+- The RNG groups the root provenance attributes into one optional block
+  (`app-id`, `app-version`, `os-name`, `os-version`, and, within it, an optional
+  `machine-model` for older files); the model accepts partial metadata. A first illustrative fixture with only
   `app-version` read successfully but failed RNG validation. The delivered
   fixture includes the complete metadata block and validates.
 - The RNG permits document/model pasteboard content and multiple graph/model

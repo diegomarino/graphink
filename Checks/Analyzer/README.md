@@ -1,7 +1,7 @@
 # Static analyzer baselines
 
 The Xcode static analyzer reported 68 diagnostics (A001–A068) on the Mac workspace: 26 in the
-app, 21 in the model and OmniStyle, and 21 in OmniGroup and LinkBack. Each was fixed or shown to
+app, 21 in the model and OmniStyle, and 21 in OmniGroup and LinkBack (since removed, #39). Each was fixed or shown to
 be a false positive; no checker or assertion was disabled. Two remain on purpose, A019 and A045,
 and two more defects found on the way (model:N001, dependencies:N001) were fixed. The checks in
 this directory keep the fixes from regressing; they run in the toolchain and products tiers (see
@@ -11,7 +11,7 @@ this directory keep the fixes from regressing; they run in the toolchain and pro
 | --- | --- | --- |
 | `app/` | `checks.py`, `menu-checks.py` | A001–A026: exact production methods under ASan, the equation menu dispatch and the font conversion block |
 | `model/` | `check-model.py`, `check-production.py`, `XMLChecks.m` | A027–A047 and model:N001: production methods under ASan/UBSan, then the linked model framework and its XML receiver |
-| `dependencies/` | `check-regressions.py`, `check-packaging.py`, `reanalyze.py` | A048–A068 and dependencies:N001 in `Patches/OmniGroup/0004-analyzer-contracts-and-lifetimes.patch`, and the four-patch bootstrap |
+| `dependencies/` | `check-regressions.py`, `check-packaging.py`, `reanalyze.py` | A048–A068 and dependencies:N001 in `Patches/OmniGroup/0004-analyzer-contracts-and-lifetimes.patch`, and the seven-patch bootstrap |
 
 `model/before.json` and `model/after.json` are the model's analyzer output before and after
 (read by `check-production.py`); `dependencies/assignment.json` lists the dependency
@@ -60,6 +60,9 @@ happens before the dimensions are computed.
 ## OmniGroup and LinkBack (A048–A068)
 
 All dependency changes are in patch 0004; the OmniGroup gitlink stays at the public pin.
+
+A048 was in `LinkBack/Source/LinkBackServer.m`; LinkBack was removed (#39), so `reanalyze.py`
+no longer replays it.
 
 | ID | Disposition |
 | --- | --- |

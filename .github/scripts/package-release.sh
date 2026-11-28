@@ -137,7 +137,7 @@ hdiutil_logged detach "$mountpoint"
 {
   echo "Version: $expected_version (build $(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist"))"
   echo "Source SHA: $(cat "$build_root/source-sha.txt")"
-  echo "Configuration: Release, arm64, macOS 12.0 or later"
+  echo "Configuration: Release, arm64, macOS 26.0 or later"
   if [[ "$SIGNING_MODE" == developer-id ]]; then
     echo "Signing: Developer ID, Hardened Runtime, notarized and stapled"
   else

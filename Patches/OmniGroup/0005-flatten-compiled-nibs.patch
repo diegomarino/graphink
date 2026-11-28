@@ -1,0 +1,14 @@
+diff --git a/Configurations/Target-Mac-Common.xcconfig b/Configurations/Target-Mac-Common.xcconfig
+index 40a9bcc4..f2caf902 100644
+--- a/Configurations/Target-Mac-Common.xcconfig
++++ b/Configurations/Target-Mac-Common.xcconfig
+@@ -20,7 +20,8 @@ STRINGS_FILE_OUTPUT_ENCODING = UTF-8
+ 
+ // Don't strip nibs/xibs:  it makes life difficult for our localizers
+ IBC_STRIP_NIBS = NO
+-IBC_FLATTEN_NIBS = NO
++// Graphink: flatten compiled nibs so bundles ship no designable.nib (Interface Builder source).
++IBC_FLATTEN_NIBS = YES
+ 
+ // For Xcode builds, we sign our applications using our individual development certificates ("Apple Development: [Person]"). For distribution builds, our build scripts will re-sign as "Developer ID Application: [Company]" (for direct downloads) or "3rd Party Mac Developer Application: [Company]" (for Mac App Store submissions).
+ OMNI_MAC_CODE_SIGN_IDENTITY = Apple Development
