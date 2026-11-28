@@ -53,7 +53,8 @@ second point of its `points`, `x` and `y` the axes, `page` the page, `spec` the 
 | `Refusing to write over the input IN (OUT is the same file)` | Choose another output name. The same file under another spelling (case, a link) counts. |
 | `OUT is a directory; it is never replaced` | Name a file, not a folder, even with `--force`. |
 | `Cannot read IN: ...` | Check the path; `render` reads `.graphink` and GraphSketcher `.ograph`. |
-| `unknown output type .svg (use .pdf, .png, .jpg or .tiff)` (exit 2) | SVG is not supported yet; use PDF for vector output. |
+| `unknown output type .X (use .pdf, .svg, .png, .jpg or .tiff)` (exit 2) | Name the output with one of those extensions (`.jpeg` and `.tif` work too). |
+| `SVG export does not yet support document shadows; export PDF instead` (exit 1) | The document has shadows: render PDF for vector output, or turn Shadows off in the app (Canvas inspector) and render again. |
 | `--dpi needs a positive number, not 'abc'` (exit 2) | Pass a number such as `300` (or `--scale 2`). |
 | `the resolution must be 1-1200 DPI` (exit 2) | Lower `--dpi` or `--scale`. |
 | `N × M px is too large; lower --dpi or --scale` | The image would exceed 400 million pixels. |
