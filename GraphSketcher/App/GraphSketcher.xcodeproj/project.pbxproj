@@ -157,8 +157,7 @@
 		34874C260EA7D5380012BB56 /* OmniAppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 34874C210EA7D5380012BB56 /* OmniAppKit.framework */; };
 		34874C270EA7D5380012BB56 /* OmniBase.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 34874C220EA7D5380012BB56 /* OmniBase.framework */; };
 		34874C290EA7D5380012BB56 /* OmniFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 34874C240EA7D5380012BB56 /* OmniFoundation.framework */; };
-		4A09E5BA0F785DB100C2301B /* GraphSketcher Help in Resources */ = {isa = PBXBuildFile; fileRef = 4A09E5B50F785DB100C2301B /* GraphSketcher Help */; };
-		4A09E6050F78607F00C2301B /* HelpImages in Resources */ = {isa = PBXBuildFile; fileRef = 4A09E6020F78607F00C2301B /* HelpImages */; };
+		4A09E5BA0F785DB100C2301B /* Graphink Help in Resources */ = {isa = PBXBuildFile; fileRef = 4A09E5B50F785DB100C2301B /* Graphink Help */; };
 		4AAD543C1743FE7F001441F2 /* inspectorAxes@2x.tiff in Resources */ = {isa = PBXBuildFile; fileRef = 4AAD54381743FE7F001441F2 /* inspectorAxes@2x.tiff */; };
 		4AAD543D1743FE7F001441F2 /* inspectorCanvas@2x.tiff in Resources */ = {isa = PBXBuildFile; fileRef = 4AAD54391743FE7F001441F2 /* inspectorCanvas@2x.tiff */; };
 		4AAD543E1743FE7F001441F2 /* inspectorData@2x.tiff in Resources */ = {isa = PBXBuildFile; fileRef = 4AAD543A1743FE7F001441F2 /* inspectorData@2x.tiff */; };
@@ -484,8 +483,7 @@
 		34874C210EA7D5380012BB56 /* OmniAppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = OmniAppKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		34874C220EA7D5380012BB56 /* OmniBase.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = OmniBase.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		34874C240EA7D5380012BB56 /* OmniFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = OmniFoundation.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		4A09E5B60F785DB100C2301B /* English */ = {isa = PBXFileReference; lastKnownFileType = folder; name = English; path = "English.lproj/GraphSketcher Help"; sourceTree = "<group>"; };
-		4A09E6020F78607F00C2301B /* HelpImages */ = {isa = PBXFileReference; lastKnownFileType = folder; path = HelpImages; sourceTree = "<group>"; };
+		4A09E5B60F785DB100C2301B /* English */ = {isa = PBXFileReference; lastKnownFileType = folder; name = English; path = "English.lproj/Graphink Help"; sourceTree = "<group>"; };
 		4A16916A17403D2500EBFE93 /* com.diegomarino.Graphink.entitlements */ = {isa = PBXFileReference; explicitFileType = text.xml; indentWidth = 8; path = com.diegomarino.Graphink.entitlements; sourceTree = "<group>"; usesTabs = 1; };
 		4AAD54381743FE7F001441F2 /* inspectorAxes@2x.tiff */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = "inspectorAxes@2x.tiff"; sourceTree = "<group>"; };
 		4AAD54391743FE7F001441F2 /* inspectorCanvas@2x.tiff */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = "inspectorCanvas@2x.tiff"; sourceTree = "<group>"; };
@@ -961,8 +959,7 @@
 				347A99320FCF3B0E00599384 /* GSSpotlightPlugin.mdimporter */,
 				00DD9B890FCCA2E100CAC55C /* GSQuickLookPlugin.qlgenerator */,
 				0047D7720FCCA4C500659F6D /* LegacyImporters */,
-				4A09E5B50F785DB100C2301B /* GraphSketcher Help */,
-				4A09E6020F78607F00C2301B /* HelpImages */,
+				4A09E5B50F785DB100C2301B /* Graphink Help */,
 				0097A9DD0ED4C88200413A12 /* MessageOfTheDay.html */,
 				000F12600F6AD171001BBCEB /* Credits.html */,
 				590000000000000000000002 /* ThirdPartyNotices.html */,
@@ -1200,8 +1197,7 @@
 				00C1421C0F72B24800B18CC2 /* checkboxFancySelected.png in Resources */,
 				00C142510F73445000B18CC2 /* GSDocIcon.icns in Resources */,
 				00F3E5390F7810A600862B12 /* GSAppIcon.icns in Resources */,
-				4A09E5BA0F785DB100C2301B /* GraphSketcher Help in Resources */,
-				4A09E6050F78607F00C2301B /* HelpImages in Resources */,
+				4A09E5BA0F785DB100C2301B /* Graphink Help in Resources */,
 				00F87A470F979E1600773BCC /* canvasHeight.tiff in Resources */,
 				00F87A480F979E1600773BCC /* canvasWidth.tiff in Resources */,
 				0007DF8F0F990C770074EDCD /* copyAsImageIcon.tiff in Resources */,
@@ -1492,12 +1488,12 @@
 			name = "GraphSketcher Keyboard Shortcuts.pdf";
 			sourceTree = "<group>";
 		};
-		4A09E5B50F785DB100C2301B /* GraphSketcher Help */ = {
+		4A09E5B50F785DB100C2301B /* Graphink Help */ = {
 			isa = PBXVariantGroup;
 			children = (
 				4A09E5B60F785DB100C2301B /* English */,
 			);
-			name = "GraphSketcher Help";
+			name = "Graphink Help";
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

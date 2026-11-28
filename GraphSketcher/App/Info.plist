@@ -52,9 +52,9 @@
 	<key>CFBundleGetInfoString</key>
 	<string>$(PRODUCT_NAME) $(MARKETING_VERSION), version $(CURRENT_PROJECT_VERSION), © 2026 Diego Mariño. Portions © 2003–2014 The Omni Group.</string>
 	<key>CFBundleHelpBookFolder</key>
-	<string>GraphSketcher Help</string>
+	<string>Graphink Help</string>
 	<key>CFBundleHelpBookName</key>
-	<string>GraphSketcher Help</string>
+	<string>Graphink Help</string>
 	<key>CFBundleIconFile</key>
 	<string>GSAppIcon.icns</string>
 	<key>CFBundleIdentifier</key>

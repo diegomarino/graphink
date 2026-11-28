@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Best-Fit Lines</title>
+<meta name="description" content="Fit a straight line to selected points, with its equation and R².">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<div class="Destination">
+<a name="bestfitline"></a>
+<h2>Best-Fit Lines</h2>
+<figure><img src="images/best-fit.png" width="520" height="420" alt="Scattered points with a straight best-fit line through them and its label: the equation y = … and R² = …."></figure>
+<p>Select the points, on the canvas or in the <a href="TheDataPointsInspector.html">Data Points
+inspector</a>, then choose <span class="UI">Edit ▸ Line ▸ Best-Fit</span> (⌃⌘K), or
+<span class="UI">Best-fit line</span> in the <a href="TheStyleInspector.html">Style inspector</a>'s
+Line Type.</p>
+<p>Graphink draws the least-squares straight line through the points, with a label that gives its
+equation and R², which shows how closely the line follows the points (1 is a perfect fit). The label
+is an ordinary label you can move, edit or delete. Select the line to see the equation in the status
+bar too.</p>
+<p>The line is recomputed whenever you move one of its points. Drag its ends to make it longer or
+shorter.</p>
+<p>The <a href="CommandLineTool.html">command-line tool</a>'s <code>create</code> spec can add the
+same best-fit lines.</p>
+</div>
+<div class="bottom-nav"><span class="left-nav"><a href="LogarithmicScales.html">← Logarithmic Scales</a></span><span class="right-nav"><a href="ErrorBars.html">Error Bars →</a></span></div>
+</body>
+</html>

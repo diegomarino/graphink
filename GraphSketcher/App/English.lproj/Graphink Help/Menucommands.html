@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Menu Commands</title>
+<meta name="description" content="Every command in Graphink's menus, with its keyboard shortcut.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<div class="Destination">
+<a name="menucommands"></a>
+<h2>Menu Commands</h2>
+<p>Every command in Graphink's menus, with its keyboard shortcut. macOS adds a few standard items of
+its own, such as Services and Enter Full Screen, which are not listed here.</p>
+<h3>Graphink</h3>
+<ul>
+<li><span class="UI">About Graphink</span>: the version, credits and licenses.</li>
+<li><span class="UI">Install Command-Line Tool…</span>: how to put the <code>graphink</code> command
+on your path. See <a href="CommandLineTool.html">The Command-Line Tool</a>.</li>
+<li><span class="UI">Hide Graphink</span> (⌘H), <span class="UI">Hide Others</span> (⌥⌘H),
+<span class="UI">Show All</span>, <span class="UI">Quit Graphink</span> (⌘Q).</li>
+</ul>
+<h3>File</h3>
+<ul>
+<li><span class="UI">New</span> (⌘N): an empty graph with your default styles.</li>
+<li><span class="UI">New From</span>: an untitled copy of a bundled lesson, template or data chart.
+See <a href="GettingStarted.html">Starting a Graph</a>.</li>
+<li><span class="UI">Open…</span> (⌘O), <span class="UI">Open Recent</span>: open
+<code>.graphink</code> documents and GraphSketcher's <code>.ograph</code> files.</li>
+<li><span class="UI">Close</span> (⌘W), <span class="UI">Save</span> (⌘S), <span class="UI">Save
+As…</span> (⇧⌘S), <span class="UI">Revert</span>.</li>
+<li><span class="UI">Make Current Styles Default</span>: new graphs start with this graph's axis,
+line, point, text and canvas styles.</li>
+<li><span class="UI">Import…</span>: explains that you import data by pasting it. See
+<a href="ImportingData.html">Importing Data</a>.</li>
+<li><span class="UI">Export</span>: PDF (⌥⌘E), PNG (⌥⌘R), JPEG or EPS. See
+<a href="Exporting.html">Exporting Graphs</a>.</li>
+<li><span class="UI">Page Setup…</span> (⇧⌘P), <span class="UI">Print…</span> (⌘P).</li>
+</ul>
+<h3>Edit</h3>
+<ul>
+<li><span class="UI">Undo</span> (⌘Z), <span class="UI">Redo</span> (⇧⌘Z), <span class="UI">Cut</span>
+(⌘X), <span class="UI">Copy</span> (⌘C).</li>
+<li><span class="UI">Copy Graph as Image</span> (⌃⌥⌘C): the whole graph as PDF, PNG and TIFF on the
+clipboard.</li>
+<li><span class="UI">Paste</span> (⌘V): objects, or data copied from another app.
+<span class="UI">Paste as Line</span> (⌃⌥⌘V): pasted data, joined by a line.</li>
+<li><span class="UI">Duplicate</span> (⌘D), <span class="UI">Delete</span>.</li>
+<li><span class="UI">Select All</span>: Objects (⌘A), Points (⌃⌘A), Lines (⌥⌘A), Fills (⌃⇧⌘A) or
+Labels (⌃⌥⌘A). Axes and their labels are never included.</li>
+<li><span class="UI">Select Connected</span>: everything attached to the selection, or only its
+Objects (⌥⌘O), Points (⌥⌘P), Lines (⌥⌘L) or Labels.</li>
+<li><span class="UI">Deselect All</span> (⇧⌘A).</li>
+<li><span class="UI">Find</span>: Find… (⌘F), Find Next (⌘G), Find Previous (⇧⌘G), Use Selection for
+Find (⌘E) and Jump to Selection (⌘J), for the text of labels, axis titles, point labels and the tick
+labels you typed. Find never changes the text. While you edit a label, Find Next and Find Previous
+search only that label.</li>
+<li><span class="UI">Line</span>: join the selected points with a Straight (⇧⌘K), Curved (⌘K) or
+<a href="Bestfitlines.html">Best-Fit</a> (⌃⌘K) line, or None (⌥⇧⌘K) to disconnect them.</li>
+<li><span class="UI">Font</span>: Show Fonts (⌘T), Bold (⌘B), Italic (⌘I), Underline (⌘U), Bigger
+(⌘+), Smaller (⌘-), Superscript (⌃⌘=), Subscript (⌃⌘-), Kern, Ligature, Baseline, Copy Style (⌥⌘C),
+Paste Style (⌥⌘V) and <a href="MissingFonts.html">Replace Fonts…</a>.</li>
+<li><span class="UI">Spelling</span>: Spelling… (⌘:), Check Spelling (⌘;) and Check Spelling as You
+Type.</li>
+</ul>
+<h3>Arrange</h3>
+<ul>
+<li><span class="UI">Apply Style Preset</span>: Paper, Sketch, Chalkboard, Studio or Editorial. See
+<a href="GettingStarted.html">Starting a Graph</a>.</li>
+<li><span class="UI">Swap Axes</span> (⇧⌘X): swap the <span class="Variable">x</span> and
+<span class="Variable">y</span> values of everything, and the axis titles.</li>
+<li><span class="UI">Scale to Fit Data</span> (⌥⌘F): fit the axis ranges to the data.</li>
+<li><span class="UI">Make Error Bars</span> (⇧⌘E): see <a href="ErrorBars.html">Error Bars</a>.</li>
+<li><span class="UI">Interpolate Line</span> (⌥⌘I): redraw the selected lines with evenly spaced
+points.</li>
+<li><span class="UI">Add Jitter</span> (⇧⌘J): move the selected points by small random amounts.</li>
+<li><span class="UI">Group</span> / <span class="UI">Ungroup</span> (⌥⌘G): see
+<a href="GroupingandUngroupingObjects.html">Grouping and Ungrouping Objects</a>.</li>
+<li><span class="UI">Lock Position</span> / <span class="UI">Unlock Position</span> (⌘L): see
+<a href="LockingandUnlockingObjects.html">Locking and Unlocking Objects</a>.</li>
+<li><span class="UI">Detach</span> (⇧⌘D): see <a href="AttachingandDetachingObjects.html">Attaching
+and Detaching Objects</a>.</li>
+</ul>
+<h3>View</h3>
+<ul>
+<li><span class="UI">Show Grid</span> (⌘'): show or hide the grid lines.</li>
+<li><span class="UI">Snap to Grid</span> (⇧⌘'): snap points to the tick positions while you draw and
+drag.</li>
+<li><span class="UI">Transparent Window</span> (⇧⌘T): see through the window to trace a picture
+behind it. See <a href="TheCanvasInspector.html">The Canvas Inspector</a>.</li>
+<li><span class="UI">Show Toolbar</span>, <span class="UI">Customize Toolbar…</span>.</li>
+</ul>
+<h3>Inspectors</h3>
+<ul>
+<li><span class="UI">Show Inspector</span> (⇧⌘I): show or hide the inspector sidebar of the front
+window.</li>
+<li><span class="UI">Style</span> (⌘1), <span class="UI">Axes</span> (⌘2), <span class="UI">Canvas</span>
+(⌘3), <span class="UI">Data</span> (⌘4): show that section of the sidebar.</li>
+<li><span class="UI">Colors</span> (⇧⌘C): the color panel; a color you pick there applies to the
+selection.</li>
+</ul>
+<h3>Window</h3>
+<ul>
+<li><span class="UI">Minimize</span> (⌘M), <span class="UI">Bring All to Front</span>, and the list
+of open documents.</li>
+<li><span class="UI">Select Tool</span>: Modify (⌥⌘1), Draw (⌥⌘2), Fill (⌥⌘3) or Text (⌥⌘4).</li>
+</ul>
+<h3>Help</h3>
+<ul>
+<li><span class="UI">Graphink Help</span> (⌘?): this help.</li>
+<li><span class="UI">Getting Started</span>: open the welcome document again.</li>
+<li><span class="UI">Keyboard Shortcuts</span>: a printable sheet of shortcuts.</li>
+<li><span class="UI">Release Notes</span>: what changed in each version.</li>
+</ul>
+<h3>Tool keys</h3>
+<p>Hold D for the Draw tool and F for the Fill tool; letting go returns to the tool you were using.
+Double-click the canvas with any tool to add a label.</p>
+
+</div>
+<div class="bottom-nav"><span class="left-nav"><a href="CommandLineTool.html">← Command-Line Tool</a></span><span class="right-nav"><a href="top.html">Graphink Help →</a></span></div>
+</body>
+</html>

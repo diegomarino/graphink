@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Window and the Canvas</title>
+<meta name="description" content="The toolbar, canvas, axes, margins, guides, status bar, zoom and inspector sidebar of a Graphink window.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<div class="Destination">
+<a name="canvas"></a>
+<h2>The Window and the Canvas</h2>
+<figure><img src="images/window.png" width="1000" height="666" alt="A Graphink document window: toolbar at the top, the canvas with axes and a graph, the status bar with the zoom menu at the bottom, and the inspector sidebar on the right."></figure>
+<p>The <span class="UI">toolbar</span> holds the four tools (<a href="ModifyTool.html">Modify</a>,
+<a href="DrawTool.html">Draw</a>, <a href="FillTool.html">Fill</a> and
+<a href="TextTool.html">Text</a>) and buttons for common commands. To change it, choose
+<span class="UI">View ▸ Customize Toolbar…</span>.</p>
+<p>The <span class="UI">canvas</span> is the page your graph is drawn on, and what gets printed and
+exported. Its size is set in the <a href="TheCanvasInspector.html">Canvas inspector</a>; resizing the
+window or zooming never changes it.</p>
+<p>The <span class="UI">axes</span> set which range of values is visible. See
+<a href="AdjustingtheAxes.html">Adjusting the Axes</a>.</p>
+<p>The <span class="UI">margins</span> are the space between the axes and the edge of the canvas.
+Graphink sizes them to fit the axis labels. To set one yourself, move the pointer to the inside edge
+of a margin until a guide appears and drag it, or turn off <span class="UI">Automatic</span> in the
+Canvas inspector.</p>
+<p>The <span class="UI">axis titles</span> and the <span class="UI">tick labels</span> along the axes
+are text you can edit: double-click one to change it, or select it and use the
+<a href="TheStyleInspector.html">Style inspector</a>. Typing a new number into the tick label at the
+end of an axis changes the axis range.</p>
+<p>While you draw or drag, <span class="UI">guides</span> appear to line things up with the axis ticks
+and with objects already on the canvas. With <span class="UI">View ▸ Snap to Grid</span> on, points
+also snap to the tick positions. <span class="UI">View ▸ Show Grid</span> draws grid lines, styled in
+the <a href="TheAxesInspector.html">Axes inspector</a>.</p>
+<p>The <span class="UI">status bar</span> at the bottom shows what you are pointing at or have
+selected: the pointer's coordinates in the graph, the coordinates of a selected point (or the average
+of several), the equation of a straight line, or the size of the canvas.</p>
+<p>At the right end of the status bar, the <span class="UI">zoom</span> menu shows the canvas at 25%,
+50%, 100%, 200% or 400%, or <span class="UI">Fit</span> to fit the window. Zoom only changes the view, never the document or what you export.</p>
+<p>The <span class="UI">inspector sidebar</span> on the right of each window has four sections:
+<a href="TheStyleInspector.html">Style</a>, <a href="TheAxesInspector.html">Axes</a>,
+<a href="TheCanvasInspector.html">Canvas</a> and <a href="TheDataPointsInspector.html">Data
+Points</a>. Show or hide it with the <span class="UI">Inspect</span> toolbar button or
+<span class="UI">Inspectors ▸ Show Inspector</span> (⇧⌘I), and switch sections with ⌘1 to ⌘4.</p>
+</div>
+<div class="bottom-nav"><span class="left-nav"><a href="GettingStarted.html">← Starting a Graph</a></span><span class="right-nav"><a href="DrawTool.html">Draw Tool →</a></span></div>
+</body>
+</html>
