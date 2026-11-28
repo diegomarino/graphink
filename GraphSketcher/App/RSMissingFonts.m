@@ -73,25 +73,10 @@ NSArray *RSInstalledFontFamilies(void)
 #pragma mark - Bar
 
 static const CGFloat BarMargin = 12, BarGap = 8, IconSize = 16;
-const CGFloat RSMissingFontsBarTintAlpha = 0.2;
-
-// A system-yellow wash over the header material, so the bar reads as a warning and stands apart
-// from the window around it. Drawn in -drawRect:, so the dynamic color follows light and dark.
-@interface RSMissingFontsBarTint : NSView
-@end
-@implementation RSMissingFontsBarTint
-- (void)drawRect:(NSRect)dirtyRect
-{
-    [[NSColor.systemYellowColor colorWithAlphaComponent:RSMissingFontsBarTintAlpha] set];
-    NSRectFillUsingOperation(dirtyRect, NSCompositingOperationSourceOver);
-}
-- (NSView *)hitTest:(NSPoint)point { return nil; }
-@end
 
 @implementation RSMissingFontsBar
 {
     NSVisualEffectView *_background;
-    RSMissingFontsBarTint *_tint;
     NSImageView *_icon;
     NSBox *_separator;
 }
@@ -106,10 +91,6 @@ const CGFloat RSMissingFontsBarTintAlpha = 0.2;
     _background.state = NSVisualEffectStateFollowsWindowActiveState;
     _background.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     [self addSubview:_background];
-    _tint = [[RSMissingFontsBarTint alloc] initWithFrame:self.bounds];
-    _tint.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
-    _tint.accessibilityElement = NO;
-    [self addSubview:_tint];
 
     NSImage *symbol = [NSImage imageWithSystemSymbolName:@"exclamationmark.triangle.fill" accessibilityDescription:nil];
     _icon = [[NSImageView alloc] initWithFrame:NSMakeRect(0, 0, IconSize, IconSize)];
@@ -148,7 +129,7 @@ const CGFloat RSMissingFontsBarTintAlpha = 0.2;
 
 - (void)dealloc
 {
-    [_missingFamilies release]; [_background release]; [_tint release]; [_icon release]; [_messageField release];
+    [_missingFamilies release]; [_background release]; [_icon release]; [_messageField release];
     [_replaceButton release]; [_dismissButton release]; [_separator release];
     [super dealloc];
 }

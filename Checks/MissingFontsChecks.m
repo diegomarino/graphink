@@ -324,10 +324,6 @@ static NSColor *Resolved(NSColor *color, NSAppearance *appearance) {
     [appearance performAsCurrentDrawingAppearance:^{ value = [[color colorUsingColorSpace:NSColorSpace.sRGBColorSpace] retain]; }];
     return [value autorelease];
 }
-static CGFloat Yellowness(NSColor *color) {
-    NSColor *rgb = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
-    return (rgb.redComponent + rgb.greenComponent) / 2 - rgb.blueComponent;
-}
 
 static void CheckWindows(void) {
     NSURL *fixture = MakeFixture();
@@ -364,9 +360,9 @@ static void CheckWindows(void) {
     [roles sortUsingSelector:@selector(compare:)];
     Check([roles isEqualToArray:(@[NSAccessibilityButtonRole, NSAccessibilityButtonRole, NSAccessibilityStaticTextRole])], [NSString stringWithFormat:@"Accessibility children: %@", roles]);
     Check([[bar.replaceButton accessibilityLabel] isEqualToString:@"Replace Fonts…"] && [[bar.dismissButton accessibilityLabel] isEqualToString:@"Dismiss"], @"The buttons read their titles");
-    // Light and dark: a system-yellow wash over the header material, so the bar reads as a warning
-    // apart from the window around it; the message in the label color meets WCAG AA (4.5:1) on it.
-    Check([[bar.subviews.firstObject className] isEqualToString:@"NSVisualEffectView"] && [(NSVisualEffectView *)bar.subviews.firstObject material] == NSVisualEffectMaterialHeaderView && [[bar.subviews[1] className] isEqualToString:@"RSMissingFontsBarTint"] && bar.messageField.textColor == NSColor.labelColor && RSMissingFontsBarTintAlpha > 0 && RSMissingFontsBarTintAlpha <= 0.3, @"Header material, a subtle yellow wash and the label color");
+    // Light and dark: the header material and the label color; the message meets WCAG AA (4.5:1) on
+    // the bar as the window draws it.
+    Check([[bar.subviews.firstObject className] isEqualToString:@"NSVisualEffectView"] && [(NSVisualEffectView *)bar.subviews.firstObject material] == NSVisualEffectMaterialHeaderView && bar.messageField.textColor == NSColor.labelColor, @"Header material and the label color");
     for (NSAppearanceName name in @[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]) {
         window.appearance = [NSAppearance appearanceNamed:name];
         Check([[bar.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:name], [@"The bar follows the window's appearance: " stringByAppendingString:name]);
@@ -377,14 +373,13 @@ static void CheckWindows(void) {
         NSColor *background = [image colorAtX:(NSInteger)(image.pixelsWide * 4 / NSWidth(bar.bounds)) y:image.pixelsHigh / 2];
         NSColor *text = Over(Resolved(NSColor.labelColor, bar.effectiveAppearance), background);
         NSColor *around = Resolved(NSColor.windowBackgroundColor, bar.effectiveAppearance);
-        CGFloat ratio = ContrastRatio(text, background), yellow = Yellowness(background), plain = Yellowness(around);
+        CGFloat ratio = ContrastRatio(text, background);
         NSColor *b = [background colorUsingColorSpace:NSColorSpace.sRGBColorSpace], *w = [around colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
         printf("CONTRAST %s: message %.2f:1 on the bar (sRGB %.0f,%.0f,%.0f; window %.0f,%.0f,%.0f)\n", mode.UTF8String, ratio, 255 * b.redComponent, 255 * b.greenComponent, 255 * b.blueComponent, 255 * w.redComponent, 255 * w.greenComponent, 255 * w.blueComponent);
         Check(ratio >= 4.5, [NSString stringWithFormat:@"%@: the message's contrast %.2f:1 is below WCAG AA 4.5:1", mode, ratio]);
-        Check(yellow >= plain + 0.05, [NSString stringWithFormat:@"%@: the bar reads yellow (%.3f) against the window (%.3f)", mode, yellow, plain]);
     }
     window.appearance = nil;
-    puts("PASS bar: shown above the canvas with the families and substitute, in the key view loop, a labelled group for VoiceOver; yellow-tinted apart from the window with the message at WCAG AA contrast in light and dark");
+    puts("PASS bar: shown above the canvas with the families and substitute, in the key view loop, a labelled group for VoiceOver; the message at WCAG AA contrast on the header material in light and dark");
 
     // Inspector: the selected label's font field marks the missing family.
     NSButton *font = FontButton(owner, view, Label(graph, @"Category"));
