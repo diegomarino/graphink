@@ -6,7 +6,7 @@
   folder (GraphSketcher Help, HelpImages) ships.
 - The built folder is byte-identical to the source folder.
 - No placeholder page ("Forthcoming", Afterword) and no external GraphSketcher site; "GraphSketcher"
-  appears only in the credit and in the note that its .ograph files open.
+  appears only in the credit and in the notes about GraphSketcher's documents.
 - Every help anchor the app's code opens (setHelpAnchor:, openHelpAnchor:) is in the index.
 - Both search indexes (.helpindex and .cshelpindex) list the same pages and anchors as a fresh
   hiutil index of the source (hiutil output is not byte-reproducible, so contents are compared);
@@ -67,7 +67,8 @@ if (built / "top.html").is_file():
 
 pages = {path.name: path.read_text() for path in source.glob("*.html")}
 check("Afterword.html" not in pages, "Afterword.html is back")
-ALLOWED = ("continues GraphSketcher", "GraphSketcher's <code>.ograph</code>", "GraphSketcher&rsquo;s <code>.ograph</code>")
+# The credit (GraphSketcher, OmniGraphSketcher) and the notes about GraphSketcher's documents.
+ALLOWED = ("continues GraphSketcher", "Group as OmniGraphSketcher", "GraphSketcher's <code>.ograph</code>", "GraphSketcher's older format")
 for name, text in sorted(pages.items()):
     check("Forthcoming" not in text, f"{name}: placeholder text")
     check("graphsketcher.com" not in text.lower(), f"{name}: links to graphsketcher.com")
