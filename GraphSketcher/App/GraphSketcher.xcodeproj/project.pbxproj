@@ -140,7 +140,6 @@
 		00C3CD9C0EBB8C6F001E4498 /* RSDrawTool.m in Sources */ = {isa = PBXBuildFile; fileRef = 00C3CD9B0EBB8C6F001E4498 /* RSDrawTool.m */; };
 		00CA6C400EDB342B002695A2 /* RSModifyTool.m in Sources */ = {isa = PBXBuildFile; fileRef = 00CA6C3F0EDB342B002695A2 /* RSModifyTool.m */; };
 		00CA6C460EDB34F7002695A2 /* RSTextTool.m in Sources */ = {isa = PBXBuildFile; fileRef = 00CA6C450EDB34F7002695A2 /* RSTextTool.m */; };
-		00CCE737106804BD008F6101 /* GraphSketcher Keyboard Shortcuts.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 00CCE735106804BD008F6101 /* GraphSketcher Keyboard Shortcuts.pdf */; };
 		00D0ED20140D94DC008AC312 /* DataImportOptionsSheet.xib in Resources */ = {isa = PBXBuildFile; fileRef = 00D0ED1F140D94DC008AC312 /* DataImportOptionsSheet.xib */; };
 		00D0ED24140D95D3008AC312 /* DataImportOptionsSheet.m in Sources */ = {isa = PBXBuildFile; fileRef = 00D0ED23140D95D3008AC312 /* DataImportOptionsSheet.m */; };
 		00D6B4330D4D399300DD5CFA /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00D6B4320D4D399300DD5CFA /* SystemConfiguration.framework */; };
@@ -454,7 +453,6 @@
 		00CA6C3F0EDB342B002695A2 /* RSModifyTool.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = RSModifyTool.m; sourceTree = "<group>"; wrapsLines = 1; };
 		00CA6C440EDB34F7002695A2 /* RSTextTool.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = RSTextTool.h; sourceTree = "<group>"; };
 		00CA6C450EDB34F7002695A2 /* RSTextTool.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = RSTextTool.m; sourceTree = "<group>"; };
-		00CCE736106804BD008F6101 /* English */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; name = English; path = "English.lproj/GraphSketcher Keyboard Shortcuts.pdf"; sourceTree = "<group>"; };
 		00D0ED1F140D94DC008AC312 /* DataImportOptionsSheet.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; name = DataImportOptionsSheet.xib; path = English.lproj/DataImportOptionsSheet.xib; sourceTree = "<group>"; };
 		00D0ED22140D95D3008AC312 /* DataImportOptionsSheet.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DataImportOptionsSheet.h; sourceTree = "<group>"; };
 		00D0ED23140D95D3008AC312 /* DataImportOptionsSheet.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DataImportOptionsSheet.m; sourceTree = "<group>"; };
@@ -971,7 +969,6 @@
 				590000000000000000000005 /* OmniSourceLicense.html */,
 				5A0000000000000000000002 /* PrivacyInfo.xcprivacy */,
 				00AEE1C60F703E0C00393926 /* Getting Started.ograph */,
-				00CCE735106804BD008F6101 /* GraphSketcher Keyboard Shortcuts.pdf */,
 				0085276210C703F400CD8FCD /* Localizable.strings */,
 				0085278210C71B5B00CD8FCD /* UndoActions.strings */,
 				00EB9A410C23599B009FF4E1 /* Images */,
@@ -1220,7 +1217,6 @@
 				00A7DF200FE3171E007547F5 /* MainMenu.xib in Resources */,
 				00A29BA51051C21C0082356A /* errorbar-for-sheet.pdf in Resources */,
 				00A29BCB1051C2F10082356A /* ErrorBarSheet.xib in Resources */,
-				00CCE737106804BD008F6101 /* GraphSketcher Keyboard Shortcuts.pdf in Resources */,
 				00EDDAA8106D895F006253B3 /* errorBarsIcon.tiff in Resources */,
 				009C8A1010B1D82300393DFA /* opaqueWindowIcon.tiff in Resources */,
 				009C8A1110B1D82300393DFA /* transparentWindowIcon.tiff in Resources */,
@@ -1484,14 +1480,6 @@
 				00AEE1C70F703E0C00393926 /* English */,
 			);
 			name = "Getting Started.ograph";
-			sourceTree = "<group>";
-		};
-		00CCE735106804BD008F6101 /* GraphSketcher Keyboard Shortcuts.pdf */ = {
-			isa = PBXVariantGroup;
-			children = (
-				00CCE736106804BD008F6101 /* English */,
-			);
-			name = "GraphSketcher Keyboard Shortcuts.pdf";
 			sourceTree = "<group>";
 		};
 		4A09E5B50F785DB100C2301B /* Graphink Help */ = {
