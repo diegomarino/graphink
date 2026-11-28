@@ -44,13 +44,13 @@ python3 - "$plist.in" "$plist" "$(python3 scripts/release/version.py current)" <
 import sys
 text = open(sys.argv[1]).read()
 for name, value in (("PRODUCT_BUNDLE_IDENTIFIER", "com.diegomarino.Graphink.cli"), ("EXECUTABLE_NAME", "graphink"),
-                    ("MARKETING_VERSION", sys.argv[3]), ("CURRENT_PROJECT_VERSION", "1"), ("MACOSX_DEPLOYMENT_TARGET", "12.0")):
+                    ("MARKETING_VERSION", sys.argv[3]), ("CURRENT_PROJECT_VERSION", "1"), ("MACOSX_DEPLOYMENT_TARGET", "26.0")):
     text = text.replace("$(" + name + ")", value)
 open(sys.argv[2], "w").write(text)
 PY
 
 # shellcheck disable=SC2054 # -Wl,-rpath,DIR and -Wl,-sectcreate,... are single linker arguments
-compile=(xcrun clang -arch arm64 -mmacosx-version-min=12.0 -fno-objc-arc -fblocks -Wall -Werror
+compile=(xcrun clang -arch arm64 -mmacosx-version-min=26.0 -fno-objc-arc -fblocks -Wall -Werror
     -Wno-deprecated-declarations -DOMNI_BUILDING_FOR_MAC=1
     -include "$app/GraphSketcher_Prefix.h" -I "$app" -F "$products"
     -framework Cocoa -framework QuartzCore -framework CoreText -framework ImageIO

@@ -52,7 +52,7 @@ info = plistlib.loads((root / 'GraphSketcher/App/Info.plist').read_bytes())
 for key in ('NSMainNibFile', 'CFBundleDocumentTypes', 'UTExportedTypeDeclarations', 'UTImportedTypeDeclarations', 'CFBundleURLTypes', 'NSServices'):
     info.pop(key, None)
 info.update(CFBundleExecutable='checks', CFBundleIdentifier='com.graphsketcher.migration.equationlines',
-            CFBundleVersion='1', CFBundleShortVersionString='1.0', LSMinimumSystemVersion='12.0',
+            CFBundleVersion='1', CFBundleShortVersionString='1.0', LSMinimumSystemVersion='26.0',
             NSPrincipalClass='NSApplication', OFControllerClass='CheckController',
             NSHumanReadableCopyright='Copyright 2026 The Omni Group')
 (contents / 'Info.plist').write_bytes(plistlib.dumps(info))

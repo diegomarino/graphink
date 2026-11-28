@@ -40,7 +40,7 @@ xcodebuild -workspace GraphSketcher-Mac.xcworkspace -scheme ALL \
   -configuration "$configuration" \
   -derivedDataPath "$configuration_root/DerivedData" \
   -sdk macosx -destination 'platform=macOS,arch=arm64' \
-  MACOSX_DEPLOYMENT_TARGET=12.0 ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+  ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
   CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
   SYMROOT="$configuration_root/Products" \
   OBJROOT="$configuration_root/Intermediates" ${extra[@]+"${extra[@]}"} build \

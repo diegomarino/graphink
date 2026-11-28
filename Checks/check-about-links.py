@@ -60,7 +60,7 @@ for name, source in resources.items():
 fixture_info = {key: info[key] for key in ("CFBundleVersion", "CFBundleShortVersionString", "NSHumanReadableCopyright", "OAAboutPanelControllerClass")}
 fixture_info.update(CFBundleExecutable="checks", CFBundleIdentifier="com.graphsketcher.AboutChecks", CFBundlePackageType="APPL")
 (fixture / "Info.plist").write_bytes(plistlib.dumps(fixture_info))
-command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=12.0", "-fobjc-arc", "-fblocks", "-Wall", "-Werror", f"-F{products}", "-framework", "AppKit", "-framework", "OmniAppKit", "-framework", "OmniFoundation", "-framework", "OmniBase", f"-Wl,-rpath,{products}", str(root / "GraphSketcher/App/RSAboutPanelController.m"), str(root / "Checks/AboutLinkChecks.m"), "-o", str(fixture / "MacOS/checks")]
+command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=26.0", "-fobjc-arc", "-fblocks", "-Wall", "-Werror", f"-F{products}", "-framework", "AppKit", "-framework", "OmniAppKit", "-framework", "OmniFoundation", "-framework", "OmniBase", f"-Wl,-rpath,{products}", str(root / "GraphSketcher/App/RSAboutPanelController.m"), str(root / "Checks/AboutLinkChecks.m"), "-o", str(fixture / "MacOS/checks")]
 (output / "compile-command.json").write_text(json.dumps(command, indent=2) + "\n")
 subprocess.run(command, check=True)
 relocated = output / "Relocated With Spaces ü/AboutChecks.app"

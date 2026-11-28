@@ -46,7 +46,7 @@ for stage, modes in [('baseline', ['baseline']), ('custom', ['custom-seed', 'cus
     fixture = dict(info)
     fixture.update(CFBundleExecutable='checks', CFBundleIdentifier='com.graphsketcher.stylechecks.'+uuid.uuid4().hex,
                    CFBundleVersion='1', CFBundleShortVersionString='1.0', NSHumanReadableCopyright='GraphSketcher typography test fixture (2026)',
-                   LSMinimumSystemVersion='12.0', OFControllerClass='OFController')
+                   LSMinimumSystemVersion='26.0', OFControllerClass='OFController')
     # Fixtures never declare document types, UTIs, URL schemes or services: running one registers it
     # with Launch Services, where it would claim .graphink/.ograph (Checks/check-fixture-bundles.py).
     for key in ('NSMainNibFile', 'CFBundleDocumentTypes', 'UTExportedTypeDeclarations', 'UTImportedTypeDeclarations', 'CFBundleURLTypes', 'NSServices'):

@@ -104,7 +104,7 @@ contents = output / "NewFromChecks.app/Contents"
 subprocess.run(["ditto", bundled_dir, contents / "Resources/NewFrom"], check=True)
 subprocess.run(["ditto", app / "Contents/Resources/MessageOfTheDay.html", contents / "Resources/MessageOfTheDay.html"], check=True)
 info = plistlib.loads((root / "GraphSketcher/App/Info.plist").read_bytes())
-info.update(CFBundleIdentifier=test_domain, CFBundleExecutable="checks", CFBundleName="NewFromChecks", CFBundleVersion="11.0", CFBundleShortVersionString="1.0", NSHumanReadableCopyright="Copyright 2026 Graphink contributors", LSMinimumSystemVersion="12.0")
+info.update(CFBundleIdentifier=test_domain, CFBundleExecutable="checks", CFBundleName="NewFromChecks", CFBundleVersion="11.0", CFBundleShortVersionString="1.0", NSHumanReadableCopyright="Copyright 2026 Graphink contributors", LSMinimumSystemVersion="26.0")
 # Fixtures never declare UTIs, URL schemes or services: running one registers it with Launch
 # Services (Checks/check-fixture-bundles.py). NSDocumentController maps the graph types to
 # GraphDocument only through CFBundleDocumentTypes, so those stay, ranked None so Launch Services
@@ -116,7 +116,7 @@ for document_type in info["CFBundleDocumentTypes"]:
 (contents / "Info.plist").write_bytes(plistlib.dumps(info))
 (output / "test-domain.txt").write_text(test_domain + "\n")
 app_sources = sorted(p for p in (root / "GraphSketcher/App").glob("*.m") if p.name != "main.m") + sorted((root / "GraphSketcher/App/Inspectors").glob("*.m"))
-command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=12.0", "-fno-objc-arc", "-fblocks", "-DOMNI_BUILDING_FOR_MAC=1", "-DDEBUG=1",
+command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=26.0", "-fno-objc-arc", "-fblocks", "-DOMNI_BUILDING_FOR_MAC=1", "-DDEBUG=1",
            "-Wno-deprecated-declarations", "-Wno-nullability-completeness", "-include", str(root / "GraphSketcher/App/GraphSketcher_Prefix.h"),
            "-I", str(root / "GraphSketcher/App"), "-I", str(root / "GraphSketcher/App/Inspectors"), "-I", str(root / "GraphSketcher"), "-I", str(root / "GraphSketcher/Model"), f"-F{products}"]
 for fw in ["Cocoa", "Carbon", "QuartzCore", "SystemConfiguration", "UniformTypeIdentifiers", "GraphSketcherModel", "OmniAppKit", "OmniBase", "OmniFoundation", "OmniInspector", "OmniQuartz", "OmniUnzip", "WebKit"]:

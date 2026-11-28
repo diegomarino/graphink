@@ -81,7 +81,7 @@ def fixture(name, tree, products, objects_list, documents):
     (contents / "Info.plist").write_bytes(plistlib.dumps(info))
     (contents / "Frameworks").symlink_to(products)
     source = root / "Checks/ExportPathChecks.m"
-    command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=12.0", "-fno-objc-arc", "-fblocks", "-DOMNI_BUILDING_FOR_MAC=1",
+    command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=26.0", "-fno-objc-arc", "-fblocks", "-DOMNI_BUILDING_FOR_MAC=1",
                "-include", str(tree / "GraphSketcher/App/GraphSketcher_Prefix.h"), "-I", str(tree / "GraphSketcher/App"), "-F", str(products), "-Wl,-rpath," + str(products), "-lxml2"]
     for framework in FRAMEWORKS:
         command += ["-framework", framework]

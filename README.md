@@ -74,7 +74,7 @@ Both need a Mac: the tool draws with macOS's own frameworks.
 ## Download
 
 Get `Graphink.dmg` from [Releases](https://github.com/diegomarino/graphink/releases/latest).
-Graphink runs on Apple silicon Macs. The current build is not notarized yet, so the first time
+Graphink runs on Apple silicon Macs with macOS 26 or later. The current build is not notarized yet, so the first time
 you open it, allow it in System Settings ▸ Privacy & Security.
 
 ## Build from source

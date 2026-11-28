@@ -9,7 +9,7 @@ out=${3:?output file}
 whats_new=$(python3 scripts/release/notes.py version-notes --version "$version")
 
 {
-  echo "Graphink $version for Mac (Apple silicon, macOS 12 or later)."
+  echo "Graphink $version for Mac (Apple silicon, macOS 26 or later)."
   echo
   echo "## What's new"
   echo

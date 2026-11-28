@@ -12,5 +12,6 @@ run_check dependency-regressions "$logs" python3 Checks/Analyzer/dependencies/ch
 run_check model-analyzer "$logs" python3 Checks/Analyzer/model/check-model.py
 run_check app-analyzer "$logs" python3 Checks/Analyzer/app/checks.py --output "$evidence/app"
 run_check app-menus "$logs" python3 Checks/Analyzer/app/menu-checks.py --output "$evidence/menus"
+run_check deployment-target "$logs" python3 Checks/check-deployment-target.py
 run_check graphink-extensions "$logs" python3 Checks/check-graphink-extensions.py --output "$evidence/extensions"
 echo "Toolchain checks passed; evidence in $evidence"

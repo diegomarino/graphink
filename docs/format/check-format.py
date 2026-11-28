@@ -45,7 +45,7 @@ def main():
         bundle = out / 'FormatProbe.app' / 'Contents'
         (bundle / 'MacOS').mkdir(parents=True)
         info = plistlib.loads((ROOT / 'GraphSketcher/App/Info.plist').read_bytes())
-        info.update(LSMinimumSystemVersion='12.0', NSHumanReadableCopyright='Copyright 2026 The Omni Group', CFBundleIdentifier='com.graphsketcher.format.offscreen', CFBundleExecutable='FormatProbe', CFBundleVersion='11.0', CFBundleShortVersionString='1.0', OFControllerClass='FormatController', NSPrincipalClass='NSApplication')
+        info.update(LSMinimumSystemVersion='26.0', NSHumanReadableCopyright='Copyright 2026 The Omni Group', CFBundleIdentifier='com.graphsketcher.format.offscreen', CFBundleExecutable='FormatProbe', CFBundleVersion='11.0', CFBundleShortVersionString='1.0', OFControllerClass='FormatController', NSPrincipalClass='NSApplication')
         # Fixtures never declare document types, UTIs, URL schemes or services: running one registers it
         # with Launch Services, where it would claim .graphink/.ograph (Checks/check-fixture-bundles.py).
         for key in ('NSMainNibFile', 'CFBundleDocumentTypes', 'UTExportedTypeDeclarations', 'UTImportedTypeDeclarations', 'CFBundleURLTypes', 'NSServices'):

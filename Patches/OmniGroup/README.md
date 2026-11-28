@@ -26,7 +26,8 @@ bash <<'BOOTSTRAP'
   patch3=Patches/OmniGroup/0003-defer-mail-validation.patch
   patch4=Patches/OmniGroup/0004-analyzer-contracts-and-lifetimes.patch
   patch5=Patches/OmniGroup/0005-flatten-compiled-nibs.patch
-  patches=("$patch1" "$patch2" "$patch3" "$patch4" "$patch5")
+  patch6=Patches/OmniGroup/0006-deployment-target-macos-26.patch
+  patches=("$patch1" "$patch2" "$patch3" "$patch4" "$patch5" "$patch6")
   # The patch files touch disjoint paths; compare in Git's path order.
   patch_diff() {
     python3 -c 'import pathlib, sys
@@ -40,7 +41,7 @@ print("".join(sorted(blocks)), end="")' "$@"
   actual="$(git -C OmniGroup diff --no-ext-diff --no-color --binary --no-renames --abbrev=8)"
   actual="$(printf '%s\n' "$actual" | strip_hunk_context)"
   reviewed=0
-  for count in 0 1 2 3 4 5; do
+  for count in 0 1 2 3 4 5 6; do
     expected="$(patch_diff "${patches[@]:0:count}")"
     expected="$(printf '%s\n' "$expected" | strip_hunk_context)"
     if test "$actual" = "$expected"; then reviewed=1; break; fi
@@ -94,13 +95,20 @@ which the app and the Omni frameworks inherit, so compiled nibs are single files
 editable `designable.nib` (Interface Builder source) inside. `IBC_STRIP_NIBS` stays `NO`. The
 nibs load the same way; `Checks/check-app-bundle.py` checks the bundle has none.
 
-The block accepts a clean dependency or an exact prefix of the five-patch series.
+The sixth patch sets `MACOSX_DEPLOYMENT_TARGET = 26.0` in `Omni-Version-Info.xcconfig`, which
+`Target-Mac-Common.xcconfig` includes right after its own 11.0 (the "allow each project to
+override the deployment target" hook), so every target (the
+app, the `graphink` helper and the Omni frameworks) requires macOS 26 in a plain Xcode build too;
+`.github/scripts/build.sh` passes no deployment target. `Checks/check-deployment-target.py` reads
+`xcodebuild -showBuildSettings` and `Checks/check-app-bundle.py` the built binaries.
+
+The block accepts a clean dependency or an exact prefix of the six-patch series.
 It rejects staged/untracked files and every other tracked change, including extra
 edits inside patched files. Repeating the block preserves an already applied
-series. Existing three- and four-patch checkouts upgrade by applying only the missing patches.
+series. Existing shorter-series checkouts upgrade by applying only the missing patches.
 It does not reset, stash, or overwrite incompatible work. Parent tracked source,
 staged and untracked patch changes are also rejected.
-`Checks/check-documents.sh` requires the exact complete five-patch series;
+`Checks/check-documents.sh` requires the exact complete six-patch series;
 its `sources_match_head` guard rejects incomplete prefixes and unrelated edits.
 The earlier patches and the public pin are unchanged.
 
@@ -115,7 +123,7 @@ xcodebuild -workspace GraphSketcher-Mac.xcworkspace -scheme ALL \
   -configuration Debug \
   -derivedDataPath /private/tmp/GraphSketcher-build/T53/pass2/DerivedData \
   -sdk macosx -destination 'platform=macOS,arch=arm64' \
-  MACOSX_DEPLOYMENT_TARGET=12.0 ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+  ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
   CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
   SYMROOT=/private/tmp/GraphSketcher-build/T53/pass2/Products \
   OBJROOT=/private/tmp/GraphSketcher-build/T53/pass2/Intermediates build

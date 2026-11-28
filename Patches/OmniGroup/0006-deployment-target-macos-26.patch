@@ -1,0 +1,11 @@
+diff --git a/Omni-Version-Info.xcconfig b/Omni-Version-Info.xcconfig
+index 8cabe7ec..9f143d89 100644
+--- a/Omni-Version-Info.xcconfig
++++ b/Omni-Version-Info.xcconfig
+@@ -1,2 +1,6 @@
+ OMNI_BUNDLE_VERSION=100
+ OMNI_MINOR_VERSION=0
++
++// Graphink: macOS 26 is the minimum for the app, the helper and the frameworks. Target-Mac-Common
++// includes this file right after its own MACOSX_DEPLOYMENT_TARGET, so this value wins.
++MACOSX_DEPLOYMENT_TARGET = 26.0

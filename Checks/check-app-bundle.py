@@ -7,7 +7,7 @@
   that names LinkBack.
 - Identity strings (#40): the copyright in Info.plist (shown by About Graphink and Get Info) and in
   the graphink helper's embedded Info.plist, CFBundleDevelopmentRegion `en`, and
-  LSMinimumSystemVersion equal to the executables' deployment target (LC_BUILD_VERSION minos).
+  LSMinimumSystemVersion and every Mach-O's deployment target (LC_BUILD_VERSION minos) 26.0.
 - Privacy (#41): Contents/Resources/PrivacyInfo.xcprivacy passes `plutil -lint`, declares no
   tracking and no collected data, and exactly the required-reason API categories below; and
   ITSAppUsesNonExemptEncryption is false. A binary that newly imports a boot-time API
@@ -35,6 +35,7 @@ PRIVACY_APIS = {"NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1"],
                 "NSPrivacyAccessedAPICategoryDiskSpace": ["E174.1"]}
 UNDECLARED = {"_mach_absolute_time": "SystemBootTime"}
 UNDECLARED_SELECTORS = {b"\0systemUptime\0": "SystemBootTime", b"\0activeInputModes\0": "ActiveKeyboards"}
+MINIMUM_MACOS = "26.0"
 COPYRIGHT = "© 2026 Diego Mariño. Portions © 2003–2014 The Omni Group."
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -97,7 +98,9 @@ assert info["NSHumanReadableCopyright"] == COPYRIGHT, identity
 assert info["CFBundleGetInfoString"].endswith(", " + COPYRIGHT), identity
 assert info["CFBundleDevelopmentRegion"] == "en" and helper["CFBundleDevelopmentRegion"] == "en", identity
 assert helper["NSHumanReadableCopyright"] == COPYRIGHT, identity
-assert info["LSMinimumSystemVersion"] == helper["LSMinimumSystemVersion"] == target == minos(app / "Contents/Helpers/graphink"), identity
+assert info["LSMinimumSystemVersion"] == helper["LSMinimumSystemVersion"] == target == MINIMUM_MACOS, identity
+old_minos = {str(p.relative_to(app)): minos(p) for p in binaries if minos(p) != MINIMUM_MACOS}
+assert not old_minos, f"Binaries not built for macOS {MINIMUM_MACOS}: {old_minos}"
 assert "Omni Group" not in json.dumps({k: v for k, v in info.items() if k not in ("NSHumanReadableCopyright", "CFBundleGetInfoString")}, default=str, ensure_ascii=False), "Other Info.plist strings name The Omni Group"
 
 manifest = app / "Contents/Resources/PrivacyInfo.xcprivacy"

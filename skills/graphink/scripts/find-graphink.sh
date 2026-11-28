@@ -23,7 +23,7 @@ esac
 if [ "$(uname -s)" != Darwin ]; then
   cat >&2 <<'EOF'
 graphink needs a Mac: it draws with macOS's own graphics and text frameworks, so it runs only on
-macOS 12 or later on Apple silicon. It cannot be installed on this system. Support for other
+macOS 26 or later on Apple silicon. It cannot be installed on this system. Support for other
 platforms is tracked at https://github.com/diegomarino/graphink/issues/8.
 Tell the person the graph has to be made on a Mac; do not try to write .graphink files by hand.
 EOF

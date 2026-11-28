@@ -41,7 +41,7 @@ for name,sources,marker in [
     (bundle/'Frameworks').symlink_to(products)
     info=plistlib.loads((ROOT/'GraphSketcher/App/Info.plist').read_bytes())
     info.update(CFBundleExecutable='checks',CFBundleIdentifier='com.graphink.windowlesschecks.'+uuid.uuid4().hex,
-                CFBundleVersion='1',CFBundleShortVersionString='1.0',LSMinimumSystemVersion='12.0',
+                CFBundleVersion='1',CFBundleShortVersionString='1.0',LSMinimumSystemVersion='26.0',
                 NSHumanReadableCopyright='Graphink windowless test fixture (2026)',OFControllerClass='OFController')
     # Fixtures never declare document types, UTIs, URL schemes or services: running one registers it
     # with Launch Services, where it would claim .graphink/.ograph (Checks/check-fixture-bundles.py).

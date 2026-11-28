@@ -2,7 +2,7 @@
 name: graphink
 description: Make editable Graphink (.graphink) graph documents from a short JSON spec, and export them or existing .graphink/.ograph files to PNG or PDF, with the graphink command-line tool (macOS). Use when asked to make, draw or plot a graph, chart or diagram as a Graphink document (supply and demand, a function plot, a data series or scatter from CSV, a bar chart, an annotated economics or teaching graph), or to export a Graphink or GraphSketcher file.
 license: MIT
-compatibility: macOS 12 or later on Apple silicon, with the graphink tool (Graphink.app or the graphink-cli Homebrew cask). The scripts are POSIX sh.
+compatibility: macOS 26 or later on Apple silicon, with the graphink tool (Graphink.app or the graphink-cli Homebrew cask). The scripts are POSIX sh.
 ---
 
 # Graphink
