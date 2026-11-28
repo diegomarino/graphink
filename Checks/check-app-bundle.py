@@ -15,6 +15,9 @@
   fails, since the manifest does not declare those categories.
 - No Interface Builder source (#45): no designable.nib anywhere, and every compiled nib, the app's and
   the Omni frameworks', is one flattened file (patch 0005, IBC_FLATTEN_NIBS = YES).
+- No NSError replacement (#31): OmniBase carries none of the strings of the -[NSError
+  initWithDomain:code:userInfo:] replacement that patch 0008 removed (it crashed when another thread
+  created an error while it was being installed). Checks/check-launch-swizzles.py checks it at run time.
 
 Works on Debug and Release products. Reads files and runs nm only; never launches Graphink.
 """
@@ -36,6 +39,8 @@ UNDECLARED = {"_mach_absolute_time": "SystemBootTime", "_statfs": "DiskSpace", "
               "_fstatfs": "DiskSpace", "_fstatvfs": "DiskSpace", "_statfs64": "DiskSpace", "_fstatfs64": "DiskSpace"}
 UNDECLARED_SELECTORS = {b"\0systemUptime\0": "SystemBootTime", b"\0activeInputModes\0": "ActiveKeyboards"}
 MINIMUM_MACOS = "26.0"
+# Strings only the removed NSError replacement had: its defaults key and its backtrace/log message.
+NSERROR_REPLACEMENT_STRINGS = (b"OBLogErrorCreations", b"Error created", b"_replacement_initWithDomain_code_userInfo")
 COPYRIGHT = "© 2026 Diego Mariño. Portions © 2003–2014 The Omni Group."
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -130,7 +135,13 @@ assert not wrapped, f"Compiled nibs are not flattened: {wrapped}"
 names = {p.name for p in nibs}
 assert {"MainMenu.nib", "GraphDocument.nib", "StyleInspector.nib", "OAAboutPanel.nib", "OIScrollingTabbedInspector.nib"} <= names, sorted(names)
 
+omnibase = app / "Contents/Frameworks/OmniBase.framework/OmniBase"
+omnibase_data = omnibase.read_bytes()
+omnibase_symbols = subprocess.run(["nm", "-a", str(omnibase)], capture_output=True, text=True, check=True).stdout
+replacement = [needle.decode() for needle in NSERROR_REPLACEMENT_STRINGS if needle in omnibase_data or needle.decode() in omnibase_symbols]
+assert not replacement, f"OmniBase still carries the NSError replacement (patch 0008): {replacement}"
+
 report = {"app": str(app), "binaries": [str(p.relative_to(app)) for p in binaries], "private_classes": list(PRIVATE_CLASSES),
           "linkback": "no framework, no Info.plist key, no file naming it", "identity": identity, "privacy": declared, "nibs": [str(p.relative_to(app)) for p in nibs]}
 (output / "app-bundle.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
-print(f"PASS: {len(binaries)} Mach-O files bind none of {', '.join(PRIVATE_CLASSES)}; no LinkBack anywhere in the bundle; identity strings current (minimum macOS {target}); privacy manifest and export-compliance key present; {len(nibs)} flattened nibs, no designable.nib")
+print(f"PASS: {len(binaries)} Mach-O files bind none of {', '.join(PRIVATE_CLASSES)}; no LinkBack anywhere in the bundle; identity strings current (minimum macOS {target}); privacy manifest and export-compliance key present; {len(nibs)} flattened nibs, no designable.nib; no NSError replacement in OmniBase")
