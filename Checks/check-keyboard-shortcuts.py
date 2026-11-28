@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Help ▸ Keyboard Shortcuts: the window lists exactly the menus' key equivalents, plus the canvas keys.
+
+Links the exact production app objects into a fixture (Checks/KeyboardShortcutsChecks.m) that loads
+the built MainMenu.nib. Windowless (always): the window's menu rows equal an independent walk of the
+loaded menu (no missing, no extra, same glyphs), known shortcuts read as the menus show them, the
+canvas keys are listed, search works; Help ▸ Keyboard Shortcuts sends openKeyboardShortcuts:. Then,
+here: the rows equal the key equivalents written in MainMenu.xib; the method opens no file or URL; no
+keyboard-shortcuts PDF ships or is in the project; and every shortcut the help book mentions
+(⌘N, ⇧⌘T, ⌥↩…) is one the window lists, so the help cannot name a shortcut that no longer exists.
+With --windows (Aqua session; GUI_CHECKS=1 in checks-products.sh) the window itself, loaded and never
+shown: one instance, rows and headings, search and empty state, VoiceOver labels, Escape, light and
+dark. The real application preference domains must be unchanged afterwards.
+"""
+import argparse
+import base64
+import hashlib
+import json
+from pathlib import Path
+import plistlib
+import re
+import shutil
+import subprocess
+import uuid
+import xml.etree.ElementTree as ET
+
+parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+                                 epilog="Example: python3 Checks/check-keyboard-shortcuts.py --products /tmp/own/Debug/Products/Debug --objects /tmp/own/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/Graphink.LinkFileList --output /tmp/keyboard-shortcuts-new")
+parser.add_argument("--products", required=True, type=Path, help="Exact current-source Debug products")
+parser.add_argument("--objects", required=True, type=Path, help="Matching Graphink.LinkFileList from that build")
+parser.add_argument("--output", required=True, type=Path, help="Fresh owned evidence directory; existing paths refused")
+parser.add_argument("--windows", action="store_true", help="Also run the offscreen-window checks (needs an Aqua session)")
+args = parser.parse_args()
+root = Path(__file__).resolve().parents[1]
+products, output = args.products.resolve(), args.output.resolve()
+if output.exists():
+    parser.error("Output exists; choose a fresh evidence directory")
+if not args.objects.is_file() or not (products / "Graphink.app/Contents/Resources").is_dir():
+    parser.error("Missing objects/products; first build this exact candidate")
+objects = [Path(line) for line in args.objects.read_text().splitlines() if Path(line).name != "main.o"]
+if not objects or not all(path.is_file() for path in objects):
+    parser.error("LinkFileList contains missing objects; use matching build products")
+DOMAINS = ("com.diegomarino.Graphink", "com.diegomarino.Graphink.MacAppStore")
+
+
+def fail(message):
+    raise SystemExit("FAIL " + message)
+
+
+def snapshot():
+    result = {}
+    for domain in DOMAINS:
+        read = subprocess.run(["defaults", "export", domain, "-"], capture_output=True)
+        result[domain] = [read.returncode, hashlib.sha256(read.stdout).hexdigest()]
+        files = [Path.home() / "Library/Preferences" / (domain + ".plist"), Path.home() / "Library/Containers" / domain / "Data/Library/Preferences" / (domain + ".plist")]
+        result[domain + ":files"] = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None for path in files}
+    return result
+
+
+def xib_rows(path):
+    """(section, name path, glyphs) for every menu item with a key equivalent in MainMenu.xib."""
+    rows = []
+
+    def walk(menu, section, prefix):
+        items = menu.find("items")
+        for item in items.findall("menuItem") if items is not None else []:
+            if item.get("isSeparatorItem") == "YES" or item.get("hidden") == "YES" or not item.get("title"):
+                continue
+            name = f"{prefix} ▸ {item.get('title')}" if prefix else item.get("title")
+            key = item.get("keyEquivalent") or ""
+            encoded = item.find("string[@key='keyEquivalent']")
+            if encoded is not None:  # control characters are written base64-encoded
+                key = base64.b64decode(encoded.text.strip() + "=" * (-len(encoded.text.strip()) % 4)).decode() if encoded.get("base64-UTF8") == "YES" else encoded.text
+            special = {"\b": "⌫", "\x7f": "⌫", "\r": "↩", "\x1b": "⎋", "\t": "⇥"}
+            if key:
+                mask = item.find("modifierMask[@key='keyEquivalentModifierMask']")
+                flags = {flag for flag in ("control", "option", "shift", "command") if mask is not None and mask.get(flag) == "YES"} if mask is not None else {"command"}
+                if key.upper() != key.lower() and key == key.upper():
+                    flags.add("shift")
+                glyphs = "".join(glyph for flag, glyph in (("control", "⌃"), ("option", "⌥"), ("shift", "⇧"), ("command", "⌘")) if flag in flags)
+                rows.append((section, name, glyphs + special.get(key, key.upper())))
+            submenu = item.find("menu")
+            if submenu is not None:
+                walk(submenu, section, name)
+
+    main = next(menu for menu in ET.parse(path).iter("menu") if menu.get("systemMenu") == "main")
+    for top in main.find("items").findall("menuItem"):
+        submenu = top.find("menu")
+        if submenu is not None and top.get("hidden") != "YES":
+            walk(submenu, top.get("title") or submenu.get("title"), None)
+    return rows
+
+
+# The source: the action shows the window and opens no file or URL; the PDF is gone from the project.
+source = (root / "GraphSketcher/App/AppController.m").read_text()
+method = source[source.index("- (IBAction)openKeyboardShortcuts:(id)sender;"):]
+method = method[:method.index("\n}\n")]
+if "RSKeyboardShortcutsWindowController sharedController" not in method or re.search(r"NSWorkspace|openFile|openURL|pathForResource", method):
+    fail("openKeyboardShortcuts: must show the Keyboard Shortcuts window and open no file or URL")
+project = (root / "GraphSketcher/App/GraphSketcher.xcodeproj/project.pbxproj").read_text()
+if "Keyboard Shortcuts.pdf" in project or list((root / "GraphSketcher/App").rglob("*Keyboard Shortcuts*.pdf")):
+    fail("the keyboard shortcuts PDF is still in the project or the source tree")
+shipped = [path for path in (products / "Graphink.app").rglob("*") if path.suffix.lower() == ".pdf" and "keyboard" in path.name.lower()]
+if shipped:
+    fail(f"a keyboard shortcuts PDF ships: {shipped}")
+print("PASS source: Help ▸ Keyboard Shortcuts shows the window and opens no file or URL; no shortcuts PDF in the project or the app")
+
+output.mkdir(parents=True)
+before = snapshot()
+contents = output / "KeyboardShortcutsChecks.app/Contents"
+(contents / "MacOS").mkdir(parents=True)
+shutil.copytree(products / "Graphink.app/Contents/Resources", contents / "Resources")
+info = plistlib.loads((products / "Graphink.app/Contents/Info.plist").read_bytes())
+info.update(CFBundleExecutable="checks", CFBundleIdentifier="com.graphink.keyboardshortcutschecks." + uuid.uuid4().hex, OFControllerClass="AppController", NSQuitAlwaysKeepsWindows=False)
+for key in ("NSMainNibFile", "CFBundleDocumentTypes", "UTExportedTypeDeclarations", "UTImportedTypeDeclarations", "CFBundleHelpBookFolder", "CFBundleHelpBookName"):
+    info.pop(key, None)
+(contents / "Info.plist").write_bytes(plistlib.dumps(info))
+(contents / "Frameworks").symlink_to(products)
+command = ["xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=26.0", "-fno-objc-arc", "-fblocks", "-DOMNI_BUILDING_FOR_MAC=1",
+           "-include", str(root / "GraphSketcher/App/GraphSketcher_Prefix.h"), "-I", str(root / "GraphSketcher/App"),
+           "-F", str(products), "-Wl,-rpath," + str(products), "-lxml2"]
+for framework in ("Cocoa", "SystemConfiguration", "Carbon", "CoreText", "QuartzCore", "OmniAppKit", "OmniBase", "OmniFoundation", "OmniInspector", "OmniUnzip", "OmniQuartz", "GraphSketcherModel"):
+    command += ["-framework", framework]
+fixture = root / "Checks/KeyboardShortcutsChecks.m"
+command += [str(fixture), *map(str, objects), "-o", str(contents / "MacOS/checks")]
+(output / "compile-command.json").write_text(json.dumps(command, indent=2) + "\n")
+compiled = subprocess.run(command, capture_output=True)
+(output / "compile.log").write_bytes(compiled.stdout + compiled.stderr)
+if compiled.returncode:
+    fail("compilation; inspect " + str(output / "compile.log"))
+
+
+def run_fixture(mode):
+    evidence = output / mode
+    evidence.mkdir()
+    run = subprocess.run([str(contents / "MacOS/checks"), str(evidence), mode, "-ApplePersistenceIgnoreState", "YES"], capture_output=True)
+    log = run.stdout + run.stderr
+    (evidence / "checks.log").write_bytes(log)
+    print(log.decode(errors="replace"))
+    if run.returncode or b"PASS keyboard shortcuts checks" not in log or any(m in log for m in (b"ASSERT failed", b"Assertion Failed:", b"Exception raised:", b"FAIL ")):
+        fail(f"keyboard shortcuts checks ({mode}); inspect {evidence}")
+    return evidence
+
+
+evidence = run_fixture("windowless")
+rows = json.loads((evidence / "rows.json").read_text())
+window = {(row["section"], row["name"], row["keys"]) for row in rows["menu"]}
+written = xib_rows(root / "GraphSketcher/App/English.lproj/MainMenu.xib")
+if len(set(written)) != len(written) or window != set(written):
+    fail(f"window rows vs MainMenu.xib: missing {sorted(set(written) - window)}, extra {sorted(window - set(written))}")
+print(f"PASS MainMenu.xib: the window's {len(window)} menu rows are exactly the key equivalents written in MainMenu.xib")
+
+# Every shortcut the help book names must be one the window lists.
+listed = {row["keys"] for row in rows["menu"]}
+for row in rows["canvas"]:
+    listed |= set(re.findall(r"[⌃⌥⇧⌘]*[^\s,]+", row["keys"].replace(" or ", " ")))
+token = re.compile(r"[⌃⌥⇧⌘]+(?:[A-Z0-9]|[=\-+';:?,./\\]|↩|⎋|⌫|⌦|⇥|←|→|↑|↓)")
+book = root / "GraphSketcher/App/English.lproj/Graphink Help"
+named = {}
+for page in sorted(book.glob("*.html")):
+    for found in token.findall(page.read_text()):
+        named.setdefault(found, page.name)
+unknown = {key: page for key, page in named.items() if key not in listed}
+if unknown:
+    fail(f"the help book names shortcuts the window does not list: {unknown}")
+if "Help ▸ Keyboard Shortcuts" not in (book / "Menucommands.html").read_text():
+    fail("Menucommands.html must point to Help ▸ Keyboard Shortcuts")
+print(f"PASS help book: all {len(named)} shortcuts it names are listed in the window; Menu Commands points to Help ▸ Keyboard Shortcuts")
+
+if args.windows:
+    run_fixture("windows")
+
+after = snapshot()
+if before != after:
+    fail("the real application preference domains changed; inspect " + str(output))
+print("PASS real application preference domains unchanged")
