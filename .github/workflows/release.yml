@@ -82,6 +82,8 @@ jobs:
             .github/scripts/build.sh Release "$RUNNER_TEMP/build"
       - name: Release has no Experimental menu
         run: python3 Checks/check-experimental-menu.py --products "$RUNNER_TEMP/build/Release/Products/Release" --configuration Release --output "$RUNNER_TEMP/build/checks/experimental-menu-release"
+      - name: Release bundle contents
+        run: python3 Checks/check-app-bundle.py --products "$RUNNER_TEMP/build/Release/Products/Release" --output "$RUNNER_TEMP/build/checks/app-bundle-release"
       - name: Package Graphink.dmg and graphink-cli.zip
         env:
           DEVELOPER_ID_P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}

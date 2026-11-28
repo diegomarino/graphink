@@ -56,31 +56,11 @@ OS_DEFINE_ORIGINAL_COLOR_KEY(NSStrikethroughColorAttributeName);
 #undef OS_DEFINE_ORIGINAL_COLOR_KEY
 
 
-#if !defined(TARGET_OS_IPHONE) || !TARGET_OS_IPHONE // This class doesn't exist on the iPad, and even if it did it would be private
-@interface NSAttributeDictionary : NSDictionary
-+ (NSDictionary *)newWithDictionary:(NSDictionary *)dict;
-@end
-#endif
-
+// Text attribute dictionaries used to be uniqued through AppKit's private NSAttributeDictionary
+// class, a memory optimization only. Linking that class made dyld bind a private symbol at launch.
 static NSDictionary *OSCopyUniquedTextAttributeDictionary(NSDictionary *dict) NS_RETURNS_RETAINED;
 static NSDictionary *OSCopyUniquedTextAttributeDictionary(NSDictionary *dict)
 {
-#if !defined(TARGET_OS_IPHONE) || !TARGET_OS_IPHONE
-    static dispatch_once_t onceToken;
-    static Class NSAttributeDictionaryClass = Nil;
-    dispatch_once(&onceToken, ^{
-        Class cls = NSClassFromString(@"NSAttributeDictionary");
-        if (cls && [cls respondsToSelector:@selector(newWithDictionary:)]) {
-            NSAttributeDictionaryClass = cls;
-        } else {
-            OBASSERT_NOT_REACHED("NSAttributeDictionary's private API has changed!");
-        }
-    });
-    
-    if (NSAttributeDictionaryClass)
-        return [NSAttributeDictionary newWithDictionary:dict];
-    // otherwise fall through...
-#endif
     return [dict copy];
 }
 
