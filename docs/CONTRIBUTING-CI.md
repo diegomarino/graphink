@@ -33,6 +33,7 @@ start the tag pipeline) get more.
 2. **fast** (Ubuntu, no Xcode): [`checks-fast.sh`](../.github/scripts/checks-fast.sh)
    runs `docs/format/check-opc.py` on the OPC v1 fixture and in `--self-check`,
    the version check, the release scripts' unit tests (`scripts/release/tests`),
+   the web manual check (`tools/site/manual/build.py --check`),
    `Examples/Tools/manifest.py` and `sync-new-from.py`, ruff, shellcheck and actionlint (see
    [Linters](#linters)), a compile check of every tracked Python file and a parse
    check of every tracked shell script.
@@ -118,6 +119,7 @@ changes. `git commit --no-verify` skips the hook once; CI still runs everything.
 | `Examples/Tools/sync-new-from.py` (check mode: bundled New From copies equal the catalog) | Python | fast |
 | `scripts/release/tests` (release notes and their groups, `cli_zip.py`, `casks.py`, versions) | Python | fast |
 | `tools/skills/test_skill_scripts.py` (the agent skill's `find-graphink.sh` and `make-graph.sh`, with a simulated `uname` and a stand-in tool) | Python, `/bin/sh` | fast |
+| `tools/site/manual/build.py --check` (`site/manual/` equals a fresh build from Graphink Help; the help book's page list, previous/next links, links between pages, images, alt text and image sizes) | Python | fast |
 | `Checks/check-documents.sh --self-check` | Bash | toolchain |
 | `Checks/Analyzer/dependencies/check-packaging.py` | git, OmniGroup clone, `/private/tmp` | toolchain |
 | `Checks/Analyzer/dependencies/check-regressions.py` | clang, patched OmniGroup | toolchain |
