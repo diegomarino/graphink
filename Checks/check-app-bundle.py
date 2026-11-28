@@ -10,9 +10,9 @@
   LSMinimumSystemVersion and every Mach-O's deployment target (LC_BUILD_VERSION minos) 26.0.
 - Privacy (#41): Contents/Resources/PrivacyInfo.xcprivacy passes `plutil -lint`, declares no
   tracking and no collected data, and exactly the required-reason API categories below; and
-  ITSAppUsesNonExemptEncryption is false. A binary that newly imports a boot-time API
-  (mach_absolute_time) or names systemUptime or activeInputModes fails, since the manifest does
-  not declare those categories.
+  ITSAppUsesNonExemptEncryption is false. A binary that imports a boot-time or disk-space API
+  (mach_absolute_time, statfs, statvfs and their f- forms) or names systemUptime or activeInputModes
+  fails, since the manifest does not declare those categories.
 - No Interface Builder source (#45): no designable.nib anywhere, and every compiled nib, the app's and
   the Omni frameworks', is one flattened file (patch 0005, IBC_FLATTEN_NIBS = YES).
 
@@ -28,12 +28,12 @@ MACHO_MAGICS = {b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b
 PRIVATE_CLASSES = ("NSAttributeDictionary",)
 # Category -> reasons, from Apple's "NSPrivacyAccessedAPIType" documentation. UserDefaults: the app's
 # own defaults. FileTimestamp: NSFileModificationDate, NSURL*DateKey and stat/lstat/fstat on files in
-# the container (C617.1) and on documents the person opened (3B52.1). DiskSpace: statfs, linked by
-# OmniFoundation's -[NSFileManager filesystemStats:forPath:] (E174.1, as decided in #41).
+# the container (C617.1) and on documents the person opened (3B52.1). No DiskSpace: OmniGroup patch
+# 0007 removed the only statfs use, so no binary may import a disk-space API.
 PRIVACY_APIS = {"NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1"],
-                "NSPrivacyAccessedAPICategoryFileTimestamp": ["C617.1", "3B52.1"],
-                "NSPrivacyAccessedAPICategoryDiskSpace": ["E174.1"]}
-UNDECLARED = {"_mach_absolute_time": "SystemBootTime"}
+                "NSPrivacyAccessedAPICategoryFileTimestamp": ["C617.1", "3B52.1"]}
+UNDECLARED = {"_mach_absolute_time": "SystemBootTime", "_statfs": "DiskSpace", "_statvfs": "DiskSpace",
+              "_fstatfs": "DiskSpace", "_fstatvfs": "DiskSpace", "_statfs64": "DiskSpace", "_fstatfs64": "DiskSpace"}
 UNDECLARED_SELECTORS = {b"\0systemUptime\0": "SystemBootTime", b"\0activeInputModes\0": "ActiveKeyboards"}
 MINIMUM_MACOS = "26.0"
 COPYRIGHT = "© 2026 Diego Mariño. Portions © 2003–2014 The Omni Group."

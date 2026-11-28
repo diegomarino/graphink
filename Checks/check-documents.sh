@@ -61,7 +61,7 @@ sources_match_head() {
 blocks = []
 for path in sys.argv[1:]:
     blocks.extend("diff --git " + part for part in pathlib.Path(path).read_text().split("diff --git ")[1:])
-print("".join(sorted(blocks)), end="")' Patches/OmniGroup/000[123456]-*.patch) || return 1
+print("".join(sorted(blocks)), end="")' Patches/OmniGroup/000[1234567]-*.patch) || return 1
     # Hunk-header function context depends on Git's diff driver version; compare without it.
     actual=$(sed -E 's/^(@@ -[0-9,]+ \+[0-9,]+ @@).*$/\1/' <<< "$actual") || return 1
     expected=$(sed -E 's/^(@@ -[0-9,]+ \+[0-9,]+ @@).*$/\1/' <<< "$expected") || return 1

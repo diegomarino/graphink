@@ -11,7 +11,7 @@ this directory keep the fixes from regressing; they run in the toolchain and pro
 | --- | --- | --- |
 | `app/` | `checks.py`, `menu-checks.py` | A001–A026: exact production methods under ASan, the equation menu dispatch and the font conversion block |
 | `model/` | `check-model.py`, `check-production.py`, `XMLChecks.m` | A027–A047 and model:N001: production methods under ASan/UBSan, then the linked model framework and its XML receiver |
-| `dependencies/` | `check-regressions.py`, `check-packaging.py`, `reanalyze.py` | A048–A068 and dependencies:N001 in `Patches/OmniGroup/0004-analyzer-contracts-and-lifetimes.patch`, and the six-patch bootstrap |
+| `dependencies/` | `check-regressions.py`, `check-packaging.py`, `reanalyze.py` | A048–A068 and dependencies:N001 in `Patches/OmniGroup/0004-analyzer-contracts-and-lifetimes.patch`, and the seven-patch bootstrap |
 
 `model/before.json` and `model/after.json` are the model's analyzer output before and after
 (read by `check-production.py`); `dependencies/assignment.json` lists the dependency
