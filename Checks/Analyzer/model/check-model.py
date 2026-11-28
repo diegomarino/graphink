@@ -54,7 +54,7 @@ static BOOL released;
 @implementation LifetimeProbe
 - (void)dealloc { released = YES; [super dealloc]; }
 @end
-@interface RSDataImporter : NSObject { NSDictionary *_warning; }
+@interface RSDataImporter : NSObject { NSDictionary *_warning; NSString *_numberFormatNote; NSMutableArray *_columnDecimalSeparators; }
 @property(retain) NSDictionary *warning;
 + (NSUInteger)numberOfColumnsInTable:(NSArray *)table;
 + (BOOL)detectColumnTypes:(NSArray *)table intoArray:(NSInteger *)types;
@@ -62,7 +62,11 @@ static BOOL released;
 + (BOOL)isAFloat:(NSString *)string;
 + (BOOL)isADate:(NSString *)string;
 + (BOOL)getDoubleValue:(double *)value forString:(NSString *)string;
++ (BOOL)getDoubleValue:(double *)value forString:(NSString *)string decimalSeparator:(NSString *)columnDecimal;
 + (NSString *)unadornedString:(NSString *)string;
++ (NSString *)unadornedString:(NSString *)string decimalSeparator:(NSString *)columnDecimal;
++ (NSString *)bareNumberString:(NSString *)string;
++ (NSString *)decimalSeparatorImpliedByNumber:(NSString *)string ambiguous:(BOOL *)ambiguous;
 + (NSString *)thousandsSeparator;
 + (NSDictionary *)noDataDetectedMessage;
 @end
@@ -86,6 +90,12 @@ static BOOL transposeInput;
                       "+ (BOOL)getDoubleValue:", "+ (NSString *)unadornedString:",
                       "+ (NSString *)thousandsSeparator;"]:
         code += method(importer, signature) + "\n"
+    # The cell reader's helpers (#55), when the importer has them: the first signatures above are their wrappers.
+    for signature in ["static BOOL RSIsDigitGroup(", "+ (NSString *)decimalSeparatorImpliedByNumber:",
+                      "+ (NSString *)bareNumberString:", "+ (NSString *)unadornedString:(NSString *)string decimalSeparator:",
+                      "+ (BOOL)getDoubleValue:(double *)doubleVal forString:(NSString *)string decimalSeparator:"]:
+        if signature in importer:
+            code += method(importer, signature) + "\n"
     # The missing dealloc is the baseline defect, so leave its absence intact.
     if "- (void)dealloc" in importer:
         code += method(importer, "- (void)dealloc")

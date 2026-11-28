@@ -36,3 +36,18 @@
 
 /* Current parameterized Mac diagnostic; retain historical localization keys above. */
 "GraphSketcher performs very slowly with more than %1$d data points.  So if you really want to import this much data, you must copy and paste in batches of no more than %1$d points.  Alternatively, you could try importing only a random subset of your data." = "Graphink performs very slowly with more than %1$d data points.  So if you really want to import this much data, you must copy and paste in batches of no more than %1$d points.  Alternatively, you could try importing only a random subset of your data.";
+
+/* Pasted numbers note: a column without a header, by number */
+"column %lu" = "column %lu";
+
+/* Pasted numbers note: a column mixes both decimal separators; an undecided number was read the Mac's way */
+"In %1$@, which mixes “%2$@” and “%3$@”, “%4$@” was read %5$@, as your Mac writes numbers. Check those values." = "In %1$@, which mixes “%2$@” and “%3$@”, “%4$@” was read %5$@, as your Mac writes numbers. Check those values.";
+
+/* Pasted numbers note: an undecided number was read with the column's own decimal separator, not the Mac's */
+"In %1$@, “%2$@” was read %3$@, because the column writes decimals with “%4$@”." = "In %1$@, “%2$@” was read %3$@, because the column writes decimals with “%4$@”.";
+
+/* Pasted numbers note: how a separator was read */
+"with “%@” as the decimal separator" = "with “%@” as the decimal separator";
+
+/* Pasted numbers note: how a separator was read */
+"with “%@” separating thousands" = "with “%@” separating thousands";

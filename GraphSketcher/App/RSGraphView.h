@@ -124,6 +124,7 @@
 - (IBAction)copy:(id)sender;
 - (IBAction)paste:(id)sender;
 - (void)pasteAndReplace:(BOOL)replace;
+- (void)pasteFromPasteboard:(NSPasteboard *)pb replace:(BOOL)replace;  // pasteAndReplace: from any pasteboard
 - (IBAction)pasteAndConnect:(id)sender;
 - (RSGraphElement *)duplicateElement:(RSGraphElement *)GE;
 - (IBAction)duplicate:(id)sender;

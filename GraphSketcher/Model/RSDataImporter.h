@@ -37,10 +37,15 @@ extern NSString * const RSDataImporterWarningDescription;
     NSUInteger _skippedRows;
     
     NSDictionary *_warning;
+    NSString *_numberFormatNote;
+    NSMutableArray *_columnDecimalSeparators;  // per column of the last import: @"." or @","
 }
 
 @property (assign) id delegate;
 @property (retain) NSDictionary *warning;
+// One line on how the last import read numbers whose form doesn't decide it ("1.234" in a column
+// that writes "12,5"), for the window's status bar; nil when there is nothing to say.
+@property (retain) NSString *numberFormatNote;
 
 
 // Shared importer object
@@ -55,8 +60,13 @@ extern NSString * const RSDataImporterWarningDescription;
 // cells:
 + (BOOL)isABlank:(NSString *)string;
 + (NSString *)unadornedString:(NSString *)string;
++ (NSString *)unadornedString:(NSString *)string decimalSeparator:(NSString *)columnDecimal;
++ (NSString *)decimalSeparatorImpliedByNumber:(NSString *)string ambiguous:(BOOL *)ambiguous;
++ (NSString *)thousandsSeparator;
++ (NSString *)decimalSeparator;
 + (BOOL)isAFloat:(NSString *)string;
 + (BOOL)getDoubleValue:(double *)doubleVal forString:(NSString *)string;
++ (BOOL)getDoubleValue:(double *)doubleVal forString:(NSString *)string decimalSeparator:(NSString *)columnDecimal;
 + (BOOL)cell:(NSString *)cell matchesType:(int)type;
 + (double)doubleValueOfCell:(NSString *)cell withType:(int)type;
 + (BOOL)isNumberType:(NSInteger)type;

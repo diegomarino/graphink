@@ -1856,10 +1856,23 @@ BOOL showWhaBam = NO;
     [self pasteAndReplace:NO];  // don't replace
 }
 
-// OBFinishPorting: Most of this should be in the model.
 - (void)pasteAndReplace:(BOOL)replace;
 {
-    NSPasteboard *pb = [NSPasteboard generalPasteboard];
+    [self pasteFromPasteboard:[NSPasteboard generalPasteboard] replace:replace];
+}
+
+- (void)showNumberFormatNoteOfLastImport;
+// The status bar says how pasted numbers were read when their form didn't decide it (#55): a note,
+// not a sheet, since the paste itself went through.
+{
+    NSString *note = [[RSDataImporter sharedDataImporter] numberFormatNote];
+    if (note)
+        [_s setStatusMessage:note];
+}
+
+// OBFinishPorting: Most of this should be in the model.
+- (void)pasteFromPasteboard:(NSPasteboard *)pb replace:(BOOL)replace;
+{
     RSGraphElement *object;
     
     Log1(@"paste:");
@@ -1963,6 +1976,7 @@ BOOL showWhaBam = NO;
         [_editor.mapper scaleAxesToShrinkIfNecessary];
     }
     
+    BOOL importedData = _importingData;
     if (_importingData) {
 	[RSDataImporter finishInterpretingStringDataForGraph:graph];
     }
@@ -1975,6 +1989,9 @@ BOOL showWhaBam = NO;
     
     [_editor.undoer setActionName:NSLocalizedStringFromTable(@"Paste", @"UndoActions", @"Undo action name")];
     [_editor.undoer endRepetitiveUndo];
+    
+    if (importedData)
+        [self showNumberFormatNoteOfLastImport];
 }
 
 - (IBAction)pasteAndConnect:(id)sender;
@@ -3057,6 +3074,7 @@ static ErrorBarSheet *errorBarSheet = nil;
     
     [_editor.undoer setActionName:NSLocalizedStringFromTable(@"Import and Replace", @"UndoActions", @"Undo action name")];
     [_editor.undoer endRepetitiveUndo];
+    [self showNumberFormatNoteOfLastImport];
 
 }
 

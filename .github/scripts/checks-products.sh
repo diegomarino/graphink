@@ -38,6 +38,10 @@ run_check experimental-menu "$logs" python3 Checks/check-experimental-menu.py --
 run_check experimental-actions "$logs" python3 Checks/check-experimental-actions.py --products "$products" \
   --objects "$build_root/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/$APP_NAME.LinkFileList" \
   --output "$evidence/experimental-actions"
+# Windowless: pasted numbers under es_ES and en_US (the fixture's own locale, never the Mac's).
+run_check paste-numbers "$logs" python3 Checks/check-paste-numbers.py --products "$products" \
+  --objects "$build_root/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/$APP_NAME.LinkFileList" \
+  --output "$evidence/paste-numbers"
 # Windowless: fonts that aren't installed keep their names, are reported by graphink render and replaced in one undo step.
 run_check missing-fonts "$logs" python3 Checks/check-missing-fonts.py --products "$products" \
   --objects "$build_root/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/$APP_NAME.LinkFileList" \
