@@ -1595,13 +1595,10 @@ RSScientificNotationSetting scientificNotationSettingFromName(NSString *name)
     }
 }
 
-- (data_p)_baseTickSpacing;
-// Only use for linear axes
+- (data_p)_baseTickSpacingForRange:(data_p)range;
+// Only use for linear axes. Takes the range rather than reading the axis's own, because the range
+// being fitted is not yet the axis's range while its ends are chosen (#57).
 {
-    data_p max = [self max];
-    data_p min = [self min];
-    data_p range = max - min;
-    
     data_p order = floor(log10(range) - log10(2.5));
     return pow(10, order);
 }
@@ -1637,7 +1634,7 @@ RSScientificNotationSetting scientificNotationSettingFromName(NSString *name)
     
     // if got this far, the system has to choose good spacing.
     else {
-        spacing = [self _baseTickSpacing];
+        spacing = [self _baseTickSpacingForRange:range];
         ticks = range/spacing;
         
         if( ticks < 6.67 )  spacing /= 2;
@@ -1652,7 +1649,7 @@ RSScientificNotationSetting scientificNotationSettingFromName(NSString *name)
 
 - (data_p)snapTickSpacing:(data_p)spacing;
 {
-    data_p base = [self _baseTickSpacing]/10;  // start out with an order of magnitude less than the base for autospacing
+    data_p base = [self _baseTickSpacingForRange:[self max] - [self min]]/10;  // start out with an order of magnitude less than the base for autospacing
     //NSLog(@"base: %f", base);
     
     // Don't snap to any tick spacing smaller than this base amount.
