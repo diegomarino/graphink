@@ -8,7 +8,8 @@ no Omni framework) and runs it against the given products' frameworks:
 
 - launch, --runs fresh processes: threads create NSErrors and call +[NSBundle bundleForClass:],
   +[NSBundle bundleWithIdentifier:], -[NSConditionLock lockWhenCondition:beforeDate:] and -[NSColor set]
-  from before the frameworks are dlopened until after the load actions ran. Every process must exit 0;
+  from before the frameworks are dlopened until after the load actions ran. Every process must exit 0
+  and record calls while +[OBObject initialize] installed the replacements (else it sampled nothing);
   afterwards NSError's initializer must come from Foundation (the replacement is gone) and the others
   from Omni (they were replaced while being called).
 - control, one process: a fresh class per cycle is replaced with OmniBase's OBReplaceMethodImplementation
@@ -88,6 +89,7 @@ if receipt["launch"] and receipt["launch"][0]["result"]:
     for label, image in sorted(receipt["launch"][0]["result"]["implementations"].items()):
         print(f"  {label}: {image}")
     print("  calls while the frameworks loaded, per process: " + ", ".join(str((entry["result"] or {}).get("calls_while_loading")) for entry in receipt["launch"]))
+    print("  calls while the load actions installed the replacements, per process: " + ", ".join(str((entry["result"] or {}).get("calls_while_installing")) for entry in receipt["launch"]))
 
 control = subprocess.run([str(fixture), "control", str(frameworks), str(args.threads), str(args.cycles)], capture_output=True, text=True, timeout=600)
 log = control.stdout + control.stderr

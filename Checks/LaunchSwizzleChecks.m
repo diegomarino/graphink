@@ -127,6 +127,7 @@ static int launchMode(NSString *frameworks, int threadCount)
         fprintf(stderr, "FAIL OBObject missing after loading OmniBase\n");
         return 1;
     }
+    long beforeInstall = atomic_load(&launchCalls);
     [obObject class]; // +[OBObject initialize] runs the load actions, as at app and helper launch.
     long afterInstall = atomic_load(&launchCalls);
     waitForCalls(&launchCalls, threadCount * 4);
@@ -156,10 +157,13 @@ static int launchMode(NSString *frameworks, int threadCount)
             images[[NSString stringWithFormat:@"-[%@ set]", name]] = @"(class absent)";
     }
     NSDictionary *result = @{@"mode": @"launch", @"threads": @(threadCount), @"calls_before_load": @(beforeLoad),
-                             @"calls_while_loading": @(afterInstall - beforeLoad), @"calls_after_install": @(total - afterInstall), @"implementations": images};
+                             @"calls_while_loading": @(beforeInstall - beforeLoad), @"calls_while_installing": @(afterInstall - beforeInstall), @"calls_after_install": @(total - afterInstall), @"implementations": images};
     NSData *json = [NSJSONSerialization dataWithJSONObject:result options:NSJSONWritingSortedKeys error:NULL];
     printf("RESULT %s\n", [[[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding] autorelease].UTF8String);
-    if (!ok || beforeLoad <= 0 || total <= afterInstall)
+    // Calls must land in each interval, or the run sampled nothing while the replacements went in.
+    if (afterInstall <= beforeInstall)
+        fprintf(stderr, "FAIL no calls while the load actions installed the replacements\n");
+    if (!ok || beforeLoad <= 0 || afterInstall <= beforeInstall || total <= afterInstall)
         return 1;
     printf("PASS launch threads=%d\n", threadCount);
     return 0;
