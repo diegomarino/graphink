@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Importing Data</title>
+<meta name="description" content="Paste columns from a spreadsheet, a web page or a text file to plot them.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<div class="Destination">
+<a name="importdata"></a>
+<h2>Importing Data</h2>
+<figure><img src="images/paste.png" width="520" height="420" alt="Points from a pasted table of hours studied and test scores; the column headers became the axis titles."></figure>
+<p>To plot data, copy it from a spreadsheet, a table on a web page or a text file, and paste it into
+a graph (⌘V). It has to be in columns, separated by tabs or commas. <span class="UI">File ▸
+Import…</span> only reminds you of this.</p>
+<p>Graphink reads the columns like this:</p>
+<ul>
+<li><span class="UI">One column of numbers:</span> each row is a point, with the number as its
+<span class="Variable">y</span> value and 1, 2, 3… as its <span class="Variable">x</span>.</li>
+<li><span class="UI">Two columns:</span> the first is <span class="Variable">x</span>, the second
+<span class="Variable">y</span>.</li>
+<li><span class="UI">More columns:</span> the first is <span class="Variable">x</span> and each of the
+others is a data set of its own, with its own color and point shape. Three
+<span class="Variable">y</span> columns (a value, a low and a high) can become
+<a href="ErrorBars.html">error bars</a>.</li>
+<li><span class="UI">Column headers</span> become the axis titles.</li>
+<li><span class="UI">A column of text:</span> with one column of numbers, the text labels the
+<span class="Variable">x</span>-axis; with two, it labels the points; with more, it is left out.</li>
+</ul>
+<p>Pasted data arrives as points. To join them, choose <span class="UI">Edit ▸ Paste as Line</span>
+(⌃⌥⌘V) instead of Paste, or select them and choose a line type in <span class="UI">Edit ▸
+Line</span>. The axes grow to fit the new data.</p>
+<h3>Things to watch for</h3>
+<ul>
+<li>Numbers are read in the format set in System Settings ▸ General ▸ Language &amp; Region. To paste
+data in another format, change the setting, quit and reopen Graphink, paste, then change it back.</li>
+<li>Leave out thousands separators (write 123456, not 123,456): a comma could also separate two
+numbers.</li>
+<li>Dates are read as text. Evenly spaced labels such as January, February, March… are placed at 1,
+2, 3…; for uneven dates, turn them into numbers first, for example a count of days.</li>
+</ul>
+</div>
+<div class="bottom-nav"><span class="left-nav"><a href="AdjustingtheAxes.html">← Adjusting the Axes</a></span><span class="right-nav"><a href="WorkingwithDataSets.html">Working with Data Sets →</a></span></div>
+</body>
+</html>

@@ -5,7 +5,7 @@
 "FillTool" = "Fill";
 "FillTool.toolTip" = "Fill Tool (hold F key): Create colored areas.";
 "TextTool" = "Text";
-"TextTool.toolTip" = "Text Tool (double-click the canvas): Add labels.";
+"TextTool.toolTip" = "Text Tool: Click to add a label, or to label a line, point or fill.";
 "LockUnlock" = "Lock";
 "GroupUngroup" = "Group";
 "Detach" = "Detach";

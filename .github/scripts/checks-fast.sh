@@ -11,6 +11,9 @@ run_check app-version "$logs" .github/scripts/version.sh check
 run_check release-scripts "$logs" env PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/release/tests -v
 # The agent skill's find-graphink.sh and make-graph.sh, with a simulated uname and a stand-in tool.
 run_check skill-scripts "$logs" env PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/skills -v
+# The web manual (site/manual/) is generated from Graphink Help; fail if it is out of date or the
+# help book's pages, links, images or navigation are inconsistent.
+run_check web-manual "$logs" env PYTHONDONTWRITEBYTECODE=1 python3 tools/site/manual/build.py --check
 
 # The Examples catalog checker lands with the example-models work; check its
 # manifest whenever the tool is present (default mode only verifies).

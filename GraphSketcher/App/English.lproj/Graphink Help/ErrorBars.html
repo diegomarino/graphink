@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error Bars</title>
+<meta name="description" content="Add error bars with fixed offsets, or from columns of low and high values.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<div class="Destination">
+<a name="errorbars"></a>
+<h2>Error Bars</h2>
+<p>Error bars show how far the true value of a measured point could be above or below it.</p>
+<h3>The same offsets for every point</h3>
+<ol>
+<li>Select the points.</li>
+<li>Choose <span class="UI">Arrange ▸ Make Error Bars</span> (⇧⌘E).</li>
+<li>Type the positive and negative offsets in the sheet that opens.</li>
+</ol>
+<p>For different offsets, select one point at a time and repeat.</p>
+<h3>From columns of data</h3>
+<p>With many points, give the low and high values in the data:</p>
+<ol>
+<li>Arrange the data as an <span class="Variable">x</span> column followed by three columns: the
+value, the low end and the high end.
+<pre>year	median	high	low
+1940	52.4	59.8	43.2
+1941	62.6	66.2	49.6
+1942	54.9	66.5	51.6
+1943	79.1	88.9	68.8
+1944	97.6	104.6	90.6</pre></li>
+<li>Copy it and paste it into the graph: you get three data sets.</li>
+<li>Select all the points and choose <span class="UI">Arrange ▸ Make Error Bars</span>. At each
+<span class="Variable">x</span>, the highest and lowest points become the ends of an error bar around
+the middle one.</li>
+</ol>
+<figure><img src="images/error-bars.png" width="520" height="420" alt="Five points with vertical error bars, made from the pasted median, high and low columns."></figure>
+<p>If your data gives offsets from the value rather than low and high values, add and subtract them in
+your spreadsheet first, in new columns.</p>
+</div>
+<div class="bottom-nav"><span class="left-nav"><a href="Bestfitlines.html">← Best-Fit Lines</a></span><span class="right-nav"><a href="CommandLineTool.html">Command-Line Tool →</a></span></div>
+</body>
+</html>

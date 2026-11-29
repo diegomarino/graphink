@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fonts That Aren't Installed</title>
+<meta name="description" content="Documents that use fonts this Mac doesn't have keep them; replace them with Replace Fonts.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<div class="Destination">
+<a name="missingfonts"></a>
+<h2>Fonts That Aren't Installed</h2>
+<p>A document made on another Mac may use a font that isn't installed on yours. Graphink then shows the
+text in a similar installed font, but the document keeps the original font: saving never replaces
+it, so the text looks right again on a Mac that has the font.</p>
+<figure><img src="images/missing-fonts.png" width="479" height="58" alt="The bar above the canvas: This document uses fonts that aren't installed, followed by their names and the font shown instead, with Replace Fonts… and Dismiss buttons."></figure>
+<p>When such a document opens, a bar above the canvas names every missing font and the font shown
+instead. It has two buttons:</p>
+<ul>
+<li><span class="UI">Replace Fonts…</span> asks you to choose an installed font for each missing one.
+Text keeps its size, and its bold and italic where the new font has them. The change is one step
+you can undo.</li>
+<li><span class="UI">Dismiss</span> hides the bar. The document keeps its fonts.</li>
+</ul>
+<p><span class="UI">Edit ▸ Font ▸ Replace Fonts…</span> does the same as the bar's button, also after
+you dismiss the bar.</p>
+<p>In the <a href="TheStyleInspector.html">Style inspector</a>, the font of selected text in a missing
+font reads "(missing)" after its name; its help tag names the font used instead. Choosing a new font
+there replaces it for that text only.</p>
+<p>Nothing about missing fonts is drawn on the canvas or in exports: they show the substitute font,
+as the window does. The <a href="CommandLineTool.html">command-line tool</a> draws the same way and
+lists the missing fonts in one warning line.</p>
+</div>
+<div class="bottom-nav"><span class="left-nav"><a href="Exporting.html">← Exporting Graphs</a></span><span class="right-nav"><a href="TheStyleInspector.html">The Style Inspector →</a></span></div>
+</body>
+</html>
