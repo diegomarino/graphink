@@ -43,6 +43,8 @@ run_check missing-fonts "$logs" python3 Checks/check-missing-fonts.py --products
   --objects "$build_root/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/$APP_NAME.LinkFileList" \
   --output "$evidence/missing-fonts"
 run_check app-bundle "$logs" python3 Checks/check-app-bundle.py --products "$products" --output "$evidence/app-bundle"
+# Windowless: threads call the methods Omni replaces at launch while its frameworks load (#31).
+run_check launch-swizzles "$logs" python3 Checks/check-launch-swizzles.py --products "$products" --output "$evidence/launch-swizzles"
 run_check help-book "$logs" python3 Checks/check-help-book.py --products "$products"
 run_check data-import "$logs" python3 Checks/check-data-import.py --products "$products" --output "$evidence/data-import"
 # Windowless: Help ▸ Keyboard Shortcuts lists exactly the menus' key equivalents and the canvas keys.
@@ -54,6 +56,7 @@ release_products="$build_root/Release/Products/Release"
 if [[ -d "$release_products/$APP_NAME.app" ]]; then
   run_check experimental-menu-release "$logs" python3 Checks/check-experimental-menu.py --products "$release_products" --configuration Release --output "$evidence/experimental-menu-release"
   run_check app-bundle-release "$logs" python3 Checks/check-app-bundle.py --products "$release_products" --output "$evidence/app-bundle-release"
+  run_check launch-swizzles-release "$logs" python3 Checks/check-launch-swizzles.py --products "$release_products" --output "$evidence/launch-swizzles-release"
 fi
 
 if [[ "${GUI_CHECKS:-0}" == 1 ]]; then

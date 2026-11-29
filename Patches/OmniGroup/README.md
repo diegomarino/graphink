@@ -28,7 +28,8 @@ bash <<'BOOTSTRAP'
   patch5=Patches/OmniGroup/0005-flatten-compiled-nibs.patch
   patch6=Patches/OmniGroup/0006-deployment-target-macos-26.patch
   patch7=Patches/OmniGroup/0007-remove-unused-statfs-helpers.patch
-  patches=("$patch1" "$patch2" "$patch3" "$patch4" "$patch5" "$patch6" "$patch7")
+  patch8=Patches/OmniGroup/0008-race-free-launch-swizzles.patch
+  patches=("$patch1" "$patch2" "$patch3" "$patch4" "$patch5" "$patch6" "$patch7" "$patch8")
   # The patch files touch disjoint paths; compare in Git's path order.
   patch_diff() {
     python3 -c 'import pathlib, sys
@@ -42,7 +43,7 @@ print("".join(sorted(blocks)), end="")' "$@"
   actual="$(git -C OmniGroup diff --no-ext-diff --no-color --binary --no-renames --abbrev=8)"
   actual="$(printf '%s\n' "$actual" | strip_hunk_context)"
   reviewed=0
-  for count in 0 1 2 3 4 5 6 7; do
+  for count in 0 1 2 3 4 5 6 7 8; do
     expected="$(patch_diff "${patches[@]:0:count}")"
     expected="$(printf '%s\n' "$expected" | strip_hunk_context)"
     if test "$actual" = "$expected"; then reviewed=1; break; fi
@@ -108,13 +109,24 @@ The seventh patch removes OmniFoundation's `-[NSFileManager networkMountPointFor
 Graphink calls them, and they were the only `statfs` use in the bundle, a disk-space required-reason
 API that Graphink would otherwise have to declare in its privacy manifest.
 
-The block accepts a clean dependency or an exact prefix of the seven-patch series.
+The eighth patch fixes a launch crash (#31). Omni's load actions replace methods late, from
+`+[OBObject initialize]`, while system frameworks already run on other threads, and each stored the
+original implementation only after the replacement was installed: a thread that reached the replacement
+in between called a NULL pointer. It removes OmniBase's `-[NSError initWithDomain:code:userInfo:]`
+replacement, which only recorded a backtrace and logged under the `OBLogErrorCreations` default and which
+nothing in OmniGroup or Graphink reads, together with its compiled-out backtrace-in-errors code. It adds
+`OBOriginalImplementation` and `OBSetOriginalImplementation` to `OBUtilities.h`, and the replacements other
+threads can call in Release (`+[NSBundle bundleForClass:]`, `+[NSBundle bundleWithIdentifier:]`,
+`-[NSConditionLock lockWhenCondition:beforeDate:]` and OmniAppKit's ColorSync `-[NSColor set]` overrides)
+store their original before installing. `Checks/check-launch-swizzles.py` checks it in the built products.
+
+The block accepts a clean dependency or an exact prefix of the eight-patch series.
 It rejects staged/untracked files and every other tracked change, including extra
 edits inside patched files. Repeating the block preserves an already applied
 series. Existing shorter-series checkouts upgrade by applying only the missing patches.
 It does not reset, stash, or overwrite incompatible work. Parent tracked source,
 staged and untracked patch changes are also rejected.
-`Checks/check-documents.sh` requires the exact complete seven-patch series;
+`Checks/check-documents.sh` requires the exact complete eight-patch series;
 its `sources_match_head` guard rejects incomplete prefixes and unrelated edits.
 The earlier patches and the public pin are unchanged.
 
