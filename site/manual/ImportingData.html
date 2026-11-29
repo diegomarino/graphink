@@ -42,7 +42,8 @@
 <h1 id="importdata">Importing Data</h1>
 <figure><img src="images/paste.png" width="520" height="420" alt="Points from a pasted table of hours studied and test scores; the column headers became the axis titles." loading="lazy" decoding="async"></figure>
 <p>To plot data, copy it from a spreadsheet, a table on a web page or a text file, and paste it into
-a graph (⌘V). It has to be in columns, separated by tabs or commas. <span class="UI">File ▸
+a graph (⌘V). It has to be in columns, separated by tabs, semicolons or, where your Mac writes
+decimals with a point, commas. <span class="UI">File ▸
 Import…</span> only reminds you of this.</p>
 <p>Graphink reads the columns like this:</p>
 <ul>
@@ -63,10 +64,17 @@ others is a data set of its own, with its own color and point shape. Three
 Line</span>. The axes grow to fit the new data.</p>
 <h2>Things to watch for</h2>
 <ul>
-<li>Numbers are read in the format set in System Settings ▸ General ▸ Language &amp; Region. To paste
-data in another format, change the setting, quit and reopen Graphink, paste, then change it back.</li>
-<li>Leave out thousands separators (write 123456, not 123,456): a comma could also separate two
-numbers.</li>
+<li>12.5 and 12,5 are both read as twelve and a half, whatever your Mac's region. A point or comma
+before groups of exactly three digits separates thousands: 1.234.567, 1,234,567, 1,234.5 and
+1.234,5 are read the same on any Mac.</li>
+<li>A number such as 1.234 or 1,234 could be either. Graphink follows the rest of its column: in a
+column that writes decimals as 12,5, 1.234 is one thousand two hundred thirty-four. Otherwise it
+reads it as your Mac writes numbers (System Settings ▸ General ▸ Language &amp; Region). When it reads
+such a number differently from your Mac's format, or a column mixes 12.5 and 12,5, the
+<a href="IntroductiontotheCanvas.html">status bar</a> says how it read the column; check those
+values.</li>
+<li>A comma between values splits columns where your Mac writes decimals with a point. Where it
+writes them with a comma, separate the values with tabs or semicolons.</li>
 <li>Dates are read as text. Evenly spaced labels such as January, February, March… are placed at 1,
 2, 3…; for uneven dates, turn them into numbers first, for example a count of days.</li>
 </ul>

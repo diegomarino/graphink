@@ -59,7 +59,7 @@ Every image below is a document from File ▸ New From, exported by Graphink.
 The `graphink` command creates and exports documents without opening the app:
 
 ```bash
-graphink render lesson.graphink -o lesson.pdf          # or .png/.jpg/.tiff, --scale 2, --dpi 300
+graphink render lesson.graphink -o lesson.pdf          # or .png/.jpg/.tiff/.svg, --scale 2, --dpi 300
 graphink create plot.json -o plot.graphink             # a JSON spec, built with Graphink's own model
 ```
 
