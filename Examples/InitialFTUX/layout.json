@@ -33,7 +33,7 @@
     {"id": "C4", "kind": "label", "at": [10.6, 5.41], "size": 12, "bold": true, "color": "ink", "text": "PASTE DATA"},
     {"id": "C4B", "kind": "label", "at": [10.6, 4.65], "size": 12, "color": "ink", "text": "Copy tab-separated columns from a spreadsheet\nand paste (⌘V) here to plot them as points."},
     {"id": "C5", "kind": "label", "at": [10.6, 4.03], "size": 12, "bold": true, "color": "purple", "text": "TEXT  ⌥⌘4"},
-    {"id": "C5B", "kind": "label", "at": [10.6, 3.27], "size": 12, "color": "ink", "text": "Click the canvas, or double-click anything,\nto add a label. Press Return when done."},
+    {"id": "C5B", "kind": "label", "at": [10.6, 3.27], "size": 12, "color": "ink", "text": "Click the canvas, a line, a point or a fill\nto add a label. Press Return when done."},
     {"id": "A5", "kind": "arrow", "from": [10.4, 3.6], "to": [9.7, 0.95]},
     {"id": "C6", "kind": "label", "at": [10.6, 2.65], "size": 12, "bold": true, "color": "ink", "text": "AXES"},
     {"id": "C6B", "kind": "label", "at": [10.6, 1.89], "size": 12, "color": "ink", "text": "Drag an axis to move it. Drag a tick number near\nthe end to rescale, or double-click it to type one."},

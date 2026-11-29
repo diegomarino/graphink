@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Command-Line Tool</title>
+<meta name="description" content="graphink render and graphink create: export and build Graphink documents from Terminal, scripts and coding agents.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<div class="Destination">
+<a name="commandline"></a>
+<h2>The Command-Line Tool</h2>
+<!-- This page is about the graphink helper inside the Developer ID build. A Mac App Store build has
+     no helper and no Install Command-Line Tool… command: leave this file and its line in top.html
+     (and the previous/next links that point to it) out of that build's help. -->
+<p>Graphink comes with <code>graphink</code>, a command for Terminal and scripts that exports and
+builds Graphink documents without opening the app. It uses the app's own drawing, so its output is
+the same as <span class="UI">File ▸ Export</span>.</p>
+<h3>Installing it</h3>
+<p>Choose <span class="UI">Graphink ▸ Install Command-Line Tool…</span>. The window shows one command;
+copy it, paste it into Terminal and enter your administrator password. It links
+<code>/usr/local/bin/graphink</code> to the tool inside Graphink. Graphink can't run the command for
+you, because it is sandboxed. If you move Graphink, run the command again; to remove the tool, run
+<code>sudo rm /usr/local/bin/graphink</code>.</p>
+<figure><img src="images/cli-install.png" width="560" height="200" alt="The Install Command-Line Tool window: an explanation, the install command, a note on removing the tool, and Done and Copy buttons."></figure>
+<h3>Exporting: graphink render</h3>
+<pre>graphink render lesson.graphink -o lesson.pdf
+graphink render lesson.graphink -o lesson.png --dpi 300</pre>
+<p>Writes PDF, PNG, JPEG, TIFF or SVG, chosen by the output's extension. <code>--dpi</code> or
+<code>--scale</code> sets the resolution of images. It reads <code>.graphink</code> documents and
+GraphSketcher's <code>.ograph</code> files and never changes them. SVG output is experimental: its text
+stays editable, and it names fonts rather than embedding them.</p>
+<h3>Building a document: graphink create</h3>
+<pre>graphink create plot.json -o plot.graphink</pre>
+<p>Builds a document from a short JSON description of its axes, lines, points, fills, labels and
+best-fit lines, then reopens it to check it before it reports success. The result is an ordinary
+document you can open and edit in Graphink.</p>
+<p>Run <code>graphink help</code> for every option. An existing output file is only replaced with
+<code>--force</code>.</p>
+<h3>The agent skill</h3>
+<p>The graphink agent skill teaches coding agents such as Claude Code to plan a graph, write its
+description, create it, render it and look at the image before handing it over. Install it with
+<code>npx skills add diegomarino/graphink</code>.</p>
+<p>The full reference for the tool and the description format is in
+<a href="https://github.com/diegomarino/graphink/tree/main/tools/cli">tools/cli</a> on GitHub.</p>
+</div>
+<div class="bottom-nav"><span class="left-nav"><a href="ErrorBars.html">← Error Bars</a></span><span class="right-nav"><a href="Menucommands.html">Menu Commands →</a></span></div>
+</body>
+</html>

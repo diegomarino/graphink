@@ -31,6 +31,7 @@
         B20000000000000000000006 /* RSInspectorSidebar.m in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* RSInspectorSidebar.m */; };
         F20000000000000000000001 /* RSLabelFinder.m in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* RSLabelFinder.m */; };
         F30000000000000000000001 /* RSMissingFonts.m in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000002 /* RSMissingFonts.m */; };
+        F30000000000000000000004 /* RSKeyboardShortcuts.m in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000005 /* RSKeyboardShortcuts.m */; };
         B20000000000000000000001 /* RSModernImages.m in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* RSModernImages.m */; };
         C30000000000000000000001 /* RSDocumentController.m in Sources */ = {isa = PBXBuildFile; fileRef = C30000000000000000000002 /* RSDocumentController.m */; };
         E50000000000000000000001 /* RSNewFromCatalog.m in Sources */ = {isa = PBXBuildFile; fileRef = E50000000000000000000002 /* RSNewFromCatalog.m */; };
@@ -139,7 +140,6 @@
 		00C3CD9C0EBB8C6F001E4498 /* RSDrawTool.m in Sources */ = {isa = PBXBuildFile; fileRef = 00C3CD9B0EBB8C6F001E4498 /* RSDrawTool.m */; };
 		00CA6C400EDB342B002695A2 /* RSModifyTool.m in Sources */ = {isa = PBXBuildFile; fileRef = 00CA6C3F0EDB342B002695A2 /* RSModifyTool.m */; };
 		00CA6C460EDB34F7002695A2 /* RSTextTool.m in Sources */ = {isa = PBXBuildFile; fileRef = 00CA6C450EDB34F7002695A2 /* RSTextTool.m */; };
-		00CCE737106804BD008F6101 /* GraphSketcher Keyboard Shortcuts.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 00CCE735106804BD008F6101 /* GraphSketcher Keyboard Shortcuts.pdf */; };
 		00D0ED20140D94DC008AC312 /* DataImportOptionsSheet.xib in Resources */ = {isa = PBXBuildFile; fileRef = 00D0ED1F140D94DC008AC312 /* DataImportOptionsSheet.xib */; };
 		00D0ED24140D95D3008AC312 /* DataImportOptionsSheet.m in Sources */ = {isa = PBXBuildFile; fileRef = 00D0ED23140D95D3008AC312 /* DataImportOptionsSheet.m */; };
 		00D6B4330D4D399300DD5CFA /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00D6B4320D4D399300DD5CFA /* SystemConfiguration.framework */; };
@@ -157,8 +157,7 @@
 		34874C260EA7D5380012BB56 /* OmniAppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 34874C210EA7D5380012BB56 /* OmniAppKit.framework */; };
 		34874C270EA7D5380012BB56 /* OmniBase.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 34874C220EA7D5380012BB56 /* OmniBase.framework */; };
 		34874C290EA7D5380012BB56 /* OmniFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 34874C240EA7D5380012BB56 /* OmniFoundation.framework */; };
-		4A09E5BA0F785DB100C2301B /* GraphSketcher Help in Resources */ = {isa = PBXBuildFile; fileRef = 4A09E5B50F785DB100C2301B /* GraphSketcher Help */; };
-		4A09E6050F78607F00C2301B /* HelpImages in Resources */ = {isa = PBXBuildFile; fileRef = 4A09E6020F78607F00C2301B /* HelpImages */; };
+		4A09E5BA0F785DB100C2301B /* Graphink Help in Resources */ = {isa = PBXBuildFile; fileRef = 4A09E5B50F785DB100C2301B /* Graphink Help */; };
 		4AAD543C1743FE7F001441F2 /* inspectorAxes@2x.tiff in Resources */ = {isa = PBXBuildFile; fileRef = 4AAD54381743FE7F001441F2 /* inspectorAxes@2x.tiff */; };
 		4AAD543D1743FE7F001441F2 /* inspectorCanvas@2x.tiff in Resources */ = {isa = PBXBuildFile; fileRef = 4AAD54391743FE7F001441F2 /* inspectorCanvas@2x.tiff */; };
 		4AAD543E1743FE7F001441F2 /* inspectorData@2x.tiff in Resources */ = {isa = PBXBuildFile; fileRef = 4AAD543A1743FE7F001441F2 /* inspectorData@2x.tiff */; };
@@ -290,6 +289,8 @@
         F20000000000000000000003 /* RSLabelFinder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RSLabelFinder.h; sourceTree = "<group>"; };
         F30000000000000000000002 /* RSMissingFonts.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RSMissingFonts.m; sourceTree = "<group>"; };
         F30000000000000000000003 /* RSMissingFonts.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RSMissingFonts.h; sourceTree = "<group>"; };
+        F30000000000000000000005 /* RSKeyboardShortcuts.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RSKeyboardShortcuts.m; sourceTree = "<group>"; };
+        F30000000000000000000006 /* RSKeyboardShortcuts.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RSKeyboardShortcuts.h; sourceTree = "<group>"; };
         B20000000000000000000002 /* RSModernImages.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RSModernImages.m; sourceTree = "<group>"; };
         C30000000000000000000002 /* RSDocumentController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RSDocumentController.m; sourceTree = "<group>"; };
         B20000000000000000000003 /* RSModernImages.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RSModernImages.h; sourceTree = "<group>"; };
@@ -452,7 +453,6 @@
 		00CA6C3F0EDB342B002695A2 /* RSModifyTool.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = RSModifyTool.m; sourceTree = "<group>"; wrapsLines = 1; };
 		00CA6C440EDB34F7002695A2 /* RSTextTool.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = RSTextTool.h; sourceTree = "<group>"; };
 		00CA6C450EDB34F7002695A2 /* RSTextTool.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = RSTextTool.m; sourceTree = "<group>"; };
-		00CCE736106804BD008F6101 /* English */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; name = English; path = "English.lproj/GraphSketcher Keyboard Shortcuts.pdf"; sourceTree = "<group>"; };
 		00D0ED1F140D94DC008AC312 /* DataImportOptionsSheet.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; name = DataImportOptionsSheet.xib; path = English.lproj/DataImportOptionsSheet.xib; sourceTree = "<group>"; };
 		00D0ED22140D95D3008AC312 /* DataImportOptionsSheet.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DataImportOptionsSheet.h; sourceTree = "<group>"; };
 		00D0ED23140D95D3008AC312 /* DataImportOptionsSheet.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DataImportOptionsSheet.m; sourceTree = "<group>"; };
@@ -484,8 +484,7 @@
 		34874C210EA7D5380012BB56 /* OmniAppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = OmniAppKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		34874C220EA7D5380012BB56 /* OmniBase.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = OmniBase.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		34874C240EA7D5380012BB56 /* OmniFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = OmniFoundation.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		4A09E5B60F785DB100C2301B /* English */ = {isa = PBXFileReference; lastKnownFileType = folder; name = English; path = "English.lproj/GraphSketcher Help"; sourceTree = "<group>"; };
-		4A09E6020F78607F00C2301B /* HelpImages */ = {isa = PBXFileReference; lastKnownFileType = folder; path = HelpImages; sourceTree = "<group>"; };
+		4A09E5B60F785DB100C2301B /* English */ = {isa = PBXFileReference; lastKnownFileType = folder; name = English; path = "English.lproj/Graphink Help"; sourceTree = "<group>"; };
 		4A16916A17403D2500EBFE93 /* com.diegomarino.Graphink.entitlements */ = {isa = PBXFileReference; explicitFileType = text.xml; indentWidth = 8; path = com.diegomarino.Graphink.entitlements; sourceTree = "<group>"; usesTabs = 1; };
 		4AAD54381743FE7F001441F2 /* inspectorAxes@2x.tiff */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = "inspectorAxes@2x.tiff"; sourceTree = "<group>"; };
 		4AAD54391743FE7F001441F2 /* inspectorCanvas@2x.tiff */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = "inspectorCanvas@2x.tiff"; sourceTree = "<group>"; };
@@ -929,6 +928,8 @@
 				F20000000000000000000003 /* RSLabelFinder.h */,
 				F30000000000000000000002 /* RSMissingFonts.m */,
 				F30000000000000000000003 /* RSMissingFonts.h */,
+				F30000000000000000000005 /* RSKeyboardShortcuts.m */,
+				F30000000000000000000006 /* RSKeyboardShortcuts.h */,
 				B20000000000000000000003 /* RSModernImages.h */,
 				C30000000000000000000003 /* RSDocumentController.h */,
 				E50000000000000000000002 /* RSNewFromCatalog.m */,
@@ -961,15 +962,13 @@
 				347A99320FCF3B0E00599384 /* GSSpotlightPlugin.mdimporter */,
 				00DD9B890FCCA2E100CAC55C /* GSQuickLookPlugin.qlgenerator */,
 				0047D7720FCCA4C500659F6D /* LegacyImporters */,
-				4A09E5B50F785DB100C2301B /* GraphSketcher Help */,
-				4A09E6020F78607F00C2301B /* HelpImages */,
+				4A09E5B50F785DB100C2301B /* Graphink Help */,
 				0097A9DD0ED4C88200413A12 /* MessageOfTheDay.html */,
 				000F12600F6AD171001BBCEB /* Credits.html */,
 				590000000000000000000002 /* ThirdPartyNotices.html */,
 				590000000000000000000005 /* OmniSourceLicense.html */,
 				5A0000000000000000000002 /* PrivacyInfo.xcprivacy */,
 				00AEE1C60F703E0C00393926 /* Getting Started.ograph */,
-				00CCE735106804BD008F6101 /* GraphSketcher Keyboard Shortcuts.pdf */,
 				0085276210C703F400CD8FCD /* Localizable.strings */,
 				0085278210C71B5B00CD8FCD /* UndoActions.strings */,
 				00EB9A410C23599B009FF4E1 /* Images */,
@@ -1200,8 +1199,7 @@
 				00C1421C0F72B24800B18CC2 /* checkboxFancySelected.png in Resources */,
 				00C142510F73445000B18CC2 /* GSDocIcon.icns in Resources */,
 				00F3E5390F7810A600862B12 /* GSAppIcon.icns in Resources */,
-				4A09E5BA0F785DB100C2301B /* GraphSketcher Help in Resources */,
-				4A09E6050F78607F00C2301B /* HelpImages in Resources */,
+				4A09E5BA0F785DB100C2301B /* Graphink Help in Resources */,
 				00F87A470F979E1600773BCC /* canvasHeight.tiff in Resources */,
 				00F87A480F979E1600773BCC /* canvasWidth.tiff in Resources */,
 				0007DF8F0F990C770074EDCD /* copyAsImageIcon.tiff in Resources */,
@@ -1219,7 +1217,6 @@
 				00A7DF200FE3171E007547F5 /* MainMenu.xib in Resources */,
 				00A29BA51051C21C0082356A /* errorbar-for-sheet.pdf in Resources */,
 				00A29BCB1051C2F10082356A /* ErrorBarSheet.xib in Resources */,
-				00CCE737106804BD008F6101 /* GraphSketcher Keyboard Shortcuts.pdf in Resources */,
 				00EDDAA8106D895F006253B3 /* errorBarsIcon.tiff in Resources */,
 				009C8A1010B1D82300393DFA /* opaqueWindowIcon.tiff in Resources */,
 				009C8A1110B1D82300393DFA /* transparentWindowIcon.tiff in Resources */,
@@ -1337,6 +1334,7 @@
 				B20000000000000000000006 /* RSInspectorSidebar.m in Sources */,
 				F20000000000000000000001 /* RSLabelFinder.m in Sources */,
 				F30000000000000000000001 /* RSMissingFonts.m in Sources */,
+				F30000000000000000000004 /* RSKeyboardShortcuts.m in Sources */,
 				00AD9B4A0A599E8D00C1434A /* AppController.m in Sources */,
 				A10000000000000000000001 /* RSAboutPanelController.m in Sources */,
 				00AD9B4B0A599E8D00C1434A /* GraphDocument.m in Sources */,
@@ -1484,20 +1482,12 @@
 			name = "Getting Started.ograph";
 			sourceTree = "<group>";
 		};
-		00CCE735106804BD008F6101 /* GraphSketcher Keyboard Shortcuts.pdf */ = {
-			isa = PBXVariantGroup;
-			children = (
-				00CCE736106804BD008F6101 /* English */,
-			);
-			name = "GraphSketcher Keyboard Shortcuts.pdf";
-			sourceTree = "<group>";
-		};
-		4A09E5B50F785DB100C2301B /* GraphSketcher Help */ = {
+		4A09E5B50F785DB100C2301B /* Graphink Help */ = {
 			isa = PBXVariantGroup;
 			children = (
 				4A09E5B60F785DB100C2301B /* English */,
 			);
-			name = "GraphSketcher Help";
+			name = "Graphink Help";
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

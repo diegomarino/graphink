@@ -45,6 +45,12 @@ run_check missing-fonts "$logs" python3 Checks/check-missing-fonts.py --products
 run_check app-bundle "$logs" python3 Checks/check-app-bundle.py --products "$products" --output "$evidence/app-bundle"
 # Windowless: threads call the methods Omni replaces at launch while its frameworks load (#31).
 run_check launch-swizzles "$logs" python3 Checks/check-launch-swizzles.py --products "$products" --output "$evidence/launch-swizzles"
+run_check help-book "$logs" python3 Checks/check-help-book.py --products "$products"
+run_check data-import "$logs" python3 Checks/check-data-import.py --products "$products" --output "$evidence/data-import"
+# Windowless: Help ▸ Keyboard Shortcuts lists exactly the menus' key equivalents and the canvas keys.
+run_check keyboard-shortcuts "$logs" python3 Checks/check-keyboard-shortcuts.py --products "$products" \
+  --objects "$build_root/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/$APP_NAME.LinkFileList" \
+  --output "$evidence/keyboard-shortcuts"
 # A Release build in the same root (build.sh Release BUILD_ROOT) must carry no trace of that menu.
 release_products="$build_root/Release/Products/Release"
 if [[ -d "$release_products/$APP_NAME.app" ]]; then
@@ -90,8 +96,11 @@ if [[ "${GUI_CHECKS:-0}" == 1 ]]; then
   run_check missing-fonts-windows "$logs" python3 Checks/check-missing-fonts.py --windows --products "$products" \
     --objects "$build_root/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/$APP_NAME.LinkFileList" \
     --output "$evidence/missing-fonts-windows"
+  run_check keyboard-shortcuts-windows "$logs" python3 Checks/check-keyboard-shortcuts.py --windows --products "$products" \
+    --objects "$build_root/Debug/Intermediates/GraphSketcher.build/Debug/GraphSketcher.build/Objects-normal/arm64/$APP_NAME.LinkFileList" \
+    --output "$evidence/keyboard-shortcuts-windows"
 else
-  echo "Window-creating checks (sidebar, viewport, page-size, zoom-accessibility, assertion-policy, key-loop, snap-distance, native-qualification, find, cli-app, export-paths, svg-export, missing-fonts-windows) skipped; set GUI_CHECKS=1 in a GUI session"
+  echo "Window-creating checks (sidebar, viewport, page-size, zoom-accessibility, assertion-policy, key-loop, snap-distance, native-qualification, find, cli-app, export-paths, svg-export, missing-fonts-windows, keyboard-shortcuts-windows) skipped; set GUI_CHECKS=1 in a GUI session"
 fi
 # Last: every fixture the checks above wrote must not claim Graphink documents, and nothing but
 # Graphink.app may sit in the products directory that is zipped and delivered.
