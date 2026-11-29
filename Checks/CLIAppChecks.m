@@ -1,6 +1,6 @@
 // Offscreen production checks for the app side of the graphink command-line tool: File ▸ Export's data for
-// each document (to compare with `graphink render`), and the Install Command-Line Tool window. No application
-// delegate or launch loop.
+// each document (PNG, PDF, TIFF and SVG, to compare with `graphink render`; SVG's refusal of shadows), and the
+// Install Command-Line Tool window. No application delegate or launch loop.
 #import "GraphDocument.h"
 #import "RSGraphView.h"
 #import "RSSelector.h"
@@ -58,6 +58,23 @@ int main(int argc, const char *argv[]) {
             Write([view exportDataOfType:@"png" resolution:72], [base stringByAppendingString:@".png"]);
             Write([view exportDataOfType:@"png" resolution:144], [base stringByAppendingString:@"@144.png"]);
             Write([view exportDataOfType:@"pdf" resolution:72], [base stringByAppendingString:@".pdf"]);
+            Write([view exportDataOfType:@"tiff" resolution:72], [base stringByAppendingString:@".tiff"]);
+            Write([view exportDataOfType:@"tiff" resolution:144], [base stringByAppendingString:@"@144.tiff"]);
+            Check([view svgExportRefusal] == nil, [NSString stringWithFormat:@"%@: SVG refused without shadows", path]);
+            NSError *svgError = nil;
+            Write([view exportDataOfType:@"svg" resolution:72 error:&svgError], [base stringByAppendingString:@".svg"]);
+            Check(svgError == nil, [NSString stringWithFormat:@"%@: SVG export error %@", path, svgError]);
+            // With shadows, File ▸ Export ▸ SVG says why (before its save panel) and writes nothing.
+            if (exported.count == 0) {
+                CGFloat shadows = document.graph.shadowStrength;
+                document.graph.shadowStrength = 0.5;
+                NSError *refusal = [view svgExportRefusal];
+                NSData *refused = [view exportDataOfType:@"svg" resolution:72 error:&svgError];
+                document.graph.shadowStrength = shadows;
+                Check(refused == nil && [svgError isEqual:refusal] && [svgError.localizedDescription isEqual:@"Graphink can’t export this graph as SVG because it has shadows."]
+                      && [svgError.localizedRecoverySuggestion containsString:@"Shadows slider in the Canvas inspector"], [NSString stringWithFormat:@"SVG with shadows: %@, %@", refused, svgError]);
+                report[@"svgRefusal"] = @[svgError.localizedDescription, svgError.localizedRecoverySuggestion];
+            }
             [exported addObject:@{@"document": path, @"export": base}];
             view.editor = nil;
             [view setRSSelector:nil];
@@ -97,7 +114,7 @@ int main(int argc, const char *argv[]) {
         [lifecycle willTerminate];
         NSData *json = [NSJSONSerialization dataWithJSONObject:report options:NSJSONWritingPrettyPrinted error:NULL];
         Write(json, [output stringByAppendingPathComponent:@"fixture-report.json"]);
-        NSLog(@"PASS File ▸ Export data for %lu documents; install window command and Copy", (unsigned long)exported.count);
+        NSLog(@"PASS File ▸ Export data for %lu documents (PNG, PDF, TIFF, SVG; SVG refused with shadows); install window command and Copy", (unsigned long)exported.count);
     } @catch (NSException *exception) {
         NSLog(@"FAIL exception %@", exception);
         return 1;

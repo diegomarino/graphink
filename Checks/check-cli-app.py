@@ -2,9 +2,12 @@
 """Link exact production app objects into an offscreen fixture that checks the app side of `graphink`.
 
 - File ▸ Export and `graphink render` produce the same output: for every example, the fixture opens the
-  document the app's way, draws it in an offscreen window and takes the export panel's data (PNG at 72 and
-  144 DPI, PDF); the tool in Graphink.app/Contents/Helpers renders the same document. The PNGs must be
-  byte-identical and the PDFs, rasterized, identical pixel for pixel.
+  document the app's way, draws it in an offscreen window and takes the export panel's data (PNG and TIFF at
+  72 and 144 DPI, PDF, SVG); the tool in Graphink.app/Contents/Helpers renders the same document. The PNGs,
+  TIFFs and SVGs must be byte-identical and the PDFs, rasterized, identical pixel for pixel. With shadows,
+  SVG export is refused with the reason (the sheet File ▸ Export ▸ SVG shows) and no data.
+- File ▸ Export in MainMenu.xib offers PDF, PNG, JPEG, TIFF, EPS and SVG, each sending its action to
+  AppController.
 - Graphink ▸ Install Command-Line Tool…: the menu item exists in MainMenu.xib, the window's command names
   the running bundle's own helper, Copy puts exactly that command on a (private) pasteboard, and a bundle
   path with shell-special characters is quoted so the shell reads it back unchanged.
@@ -58,6 +61,16 @@ if not item or 'selector="showCommandLineToolInstaller:" target="205"' not in it
     fail("MainMenu.xib has no Install Command-Line Tool… item sending showCommandLineToolInstaller: to AppController")
 if xib.index(item.group(0)) > xib.index('<menuItem title="Services"'):
     fail("Install Command-Line Tool… is not in the Graphink menu before Services")
+
+# File ▸ Export: every format the export code writes is offered, in the source of the app's MainMenu.nib.
+export_menu = re.search(r'<menuItem title="Export" id="[^"]+">\s*<menu key="submenu" title="Export".*?</menu>', xib, re.S)
+if not export_menu:
+    fail("MainMenu.xib has no File > Export submenu")
+items = export_menu.group(0).split("<items>", 1)[1]
+offered = re.findall(r'<menuItem title="([^"]+)"[^>]*>.*?<action selector="(export[A-Z]+):" target="205"', items, re.S)
+expected_formats = [("PDF (Best for Print)", "exportPDF"), ("PNG (Best for Web)", "exportPNG"), ("JPEG", "exportJPG"), ("TIFF", "exportTIFF"), ("EPS", "exportEPS"), ("SVG", "exportSVG")]
+if offered != expected_formats:
+    fail(f"File > Export offers {offered}, expected {expected_formats}")
 
 contents = output / "CLIAppChecks.app/Contents"
 (contents / "MacOS").mkdir(parents=True)
@@ -124,15 +137,17 @@ for bundle, command_line in ((contents.parent, report["installCommand"]), (Path(
         if Path(target).resolve() != (bundle / "Contents/Helpers/graphink").resolve():
             fail(f"{command_line} read by {shell[0]} links {target}, not {bundle}/Contents/Helpers/graphink")
 
-# File ▸ Export and graphink render: same PNG bytes, same PDF pixels.
+# File ▸ Export and graphink render: same PNG, TIFF and SVG bytes, same PDF pixels.
 renders = output / "renders"
 renders.mkdir()
+if not report.get("svgRefusal"):
+    fail("the fixture did not check SVG's refusal of shadows")
 for entry in report["exports"]:
     document, base = Path(entry["document"]), Path(entry["export"])
     name = base.name
-    for suffix, options in ((".png", []), ("@144.png", ["--dpi", "144"]), (".pdf", [])):
+    for suffix, options in ((".png", []), ("@144.png", ["--dpi", "144"]), (".pdf", []), (".tiff", []), ("@144.tiff", ["--dpi", "144"]), (".svg", [])):
         run([helper, "render", document, "-o", renders / (name + suffix), *options], output / f"render-{name}{suffix}.log")
-    for suffix in (".png", "@144.png"):
+    for suffix in (".png", "@144.png", ".tiff", "@144.tiff", ".svg"):
         if (renders / (name + suffix)).read_bytes() != Path(str(base) + suffix).read_bytes():
             fail(f"{document}: graphink render {suffix} differs from File > Export")
     for which, pdf in (("app", Path(str(base) + ".pdf")), ("cli", renders / (name + ".pdf"))):
@@ -143,5 +158,6 @@ for entry in report["exports"]:
 after = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in examples}
 if after != before:
     fail("an example changed")
-print(f"PASS File > Export and graphink render agree for {len(report['exports'])} documents (PNG at 72 and 144 DPI byte for byte, "
-      f"PDF pixel for pixel); Install Command-Line Tool… names {contents.parent}")
+print(f"PASS File > Export and graphink render agree for {len(report['exports'])} documents (PNG and TIFF at 72 and 144 DPI and SVG "
+      f"byte for byte, PDF pixel for pixel); SVG with shadows refused ({report['svgRefusal'][0]!r}); File > Export offers "
+      f"{', '.join(title for title, _ in expected_formats)}; Install Command-Line Tool… names {contents.parent}")

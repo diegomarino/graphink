@@ -124,6 +124,7 @@
 - (IBAction)copy:(id)sender;
 - (IBAction)paste:(id)sender;
 - (void)pasteAndReplace:(BOOL)replace;
+- (void)pasteFromPasteboard:(NSPasteboard *)pb replace:(BOOL)replace;  // pasteAndReplace: from any pasteboard
 - (IBAction)pasteAndConnect:(id)sender;
 - (RSGraphElement *)duplicateElement:(RSGraphElement *)GE;
 - (IBAction)duplicate:(id)sender;
@@ -166,8 +167,10 @@
 - (NSData *)dataWithTIFFInsideRect:(NSRect)r;
 - (NSBitmapImageRep *)bitmapImageRepWithResolution:(CGFloat)dpi;
 - (NSData *)rasterDataOfType:(NSBitmapImageFileType)type resolution:(CGFloat)dpi;
-// png, jpg, tiff (at dpi), pdf or eps: the data File > Export writes; nil for any other type.
+// png, jpg, tiff (at dpi), pdf, eps or svg: the data File > Export writes; nil for any other type.
 - (NSData *)exportDataOfType:(NSString *)fileType resolution:(CGFloat)dpi;
+- (NSData *)exportDataOfType:(NSString *)fileType resolution:(CGFloat)dpi error:(NSError **)outError;
+- (NSError *)svgExportRefusal;  // why SVG can't export this graph (shadows), or nil
 
 
 // Programmatic refreshes may omit a mouse event; tools then query the window.

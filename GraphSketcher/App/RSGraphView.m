@@ -1856,10 +1856,23 @@ BOOL showWhaBam = NO;
     [self pasteAndReplace:NO];  // don't replace
 }
 
-// OBFinishPorting: Most of this should be in the model.
 - (void)pasteAndReplace:(BOOL)replace;
 {
-    NSPasteboard *pb = [NSPasteboard generalPasteboard];
+    [self pasteFromPasteboard:[NSPasteboard generalPasteboard] replace:replace];
+}
+
+- (void)showNumberFormatNoteOfLastImport;
+// The status bar says how pasted numbers were read when their form didn't decide it (#55): a note,
+// not a sheet, since the paste itself went through.
+{
+    NSString *note = [[RSDataImporter sharedDataImporter] numberFormatNote];
+    if (note)
+        [_s setStatusMessage:note];
+}
+
+// OBFinishPorting: Most of this should be in the model.
+- (void)pasteFromPasteboard:(NSPasteboard *)pb replace:(BOOL)replace;
+{
     RSGraphElement *object;
     
     Log1(@"paste:");
@@ -1963,6 +1976,7 @@ BOOL showWhaBam = NO;
         [_editor.mapper scaleAxesToShrinkIfNecessary];
     }
     
+    BOOL importedData = _importingData;
     if (_importingData) {
 	[RSDataImporter finishInterpretingStringDataForGraph:graph];
     }
@@ -1975,6 +1989,9 @@ BOOL showWhaBam = NO;
     
     [_editor.undoer setActionName:NSLocalizedStringFromTable(@"Paste", @"UndoActions", @"Undo action name")];
     [_editor.undoer endRepetitiveUndo];
+    
+    if (importedData)
+        [self showNumberFormatNoteOfLastImport];
 }
 
 - (IBAction)pasteAndConnect:(id)sender;
@@ -2444,6 +2461,10 @@ BOOL showWhaBam = NO;
     }
     else if ( menuAction == @selector(exportEPS:) ) {
         [self runExportPanelWithFileType:@"eps" fileTypeName:@"EPS"];
+        return;  // no undo
+    }
+    else if ( menuAction == @selector(exportSVG:) ) {
+        [self runExportPanelWithFileType:@"svg" fileTypeName:@"SVG"];
         return;  // no undo
     }
     else if ( menuAction == @selector(cut:) ) {
@@ -3057,6 +3078,7 @@ static ErrorBarSheet *errorBarSheet = nil;
     
     [_editor.undoer setActionName:NSLocalizedStringFromTable(@"Import and Replace", @"UndoActions", @"Undo action name")];
     [_editor.undoer endRepetitiveUndo];
+    [self showNumberFormatNoteOfLastImport];
 
 }
 
@@ -3212,8 +3234,25 @@ static ErrorBarSheet *errorBarSheet = nil;
 #pragma mark -
 #pragma mark Exporting
 //////////////////////////////////////////
+- (NSError *)svgExportRefusal;
+// Why File ▸ Export ▸ SVG can't export this graph, or nil: SVG doesn't draw shadows yet (RSGraphSVGData).
+{
+    if ([_editor.graph shadowStrength] == 0)
+        return nil;
+    NSDictionary *info = @{NSLocalizedDescriptionKey: NSLocalizedString(@"Graphink can’t export this graph as SVG because it has shadows.", @"SVG export refused: title"),
+                           NSLocalizedRecoverySuggestionErrorKey: NSLocalizedString(@"SVG export doesn’t draw shadows yet. To export as SVG, drag the Shadows slider in the Canvas inspector all the way to the left, or export as PDF, which keeps them.", @"SVG export refused: reason and what to do")};
+    return [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileWriteUnsupportedSchemeError userInfo:info];
+}
+
 - (void)runExportPanelWithFileType:(NSString *)fileType fileTypeName:(NSString *)fileTypeName;
 {
+    // Say why before asking where to save, rather than failing after.
+    NSError *refusal = [fileType isEqual:@"svg"] ? [self svgExportRefusal] : nil;
+    if (refusal) {
+        [self presentError:refusal modalForWindow:[self window] delegate:nil didPresentSelector:NULL contextInfo:NULL];
+        return;
+    }
+    
     NSSavePanel *savePanel = [NSSavePanel savePanel];
     [savePanel setAllowedFileTypes:[NSArray arrayWithObject:fileType]];
     [savePanel setCanSelectHiddenExtension:YES];
@@ -3229,7 +3268,7 @@ static ErrorBarSheet *errorBarSheet = nil;
     }
     [savePanel setNameFieldStringValue:suggestedFileName];
     
-    // Raster resolution belongs to PNG/JPEG/TIFF output only; PDF/EPS are vector pages at the canvas size.
+    // Raster resolution belongs to PNG/JPEG/TIFF output only; PDF/EPS/SVG are vector pages at the canvas size.
     BOOL isRaster = [@[@"png", @"jpg", @"tiff"] containsObject:fileType];
 
     RSRasterExportAccessory *accessory = nil;
@@ -3243,13 +3282,13 @@ static ErrorBarSheet *errorBarSheet = nil;
         if (result != NSModalResponseOK)
             return;
         
-        if (![@[@"png", @"jpg", @"tiff", @"pdf", @"eps"] containsObject:fileType]) {
+        if (![@[@"png", @"jpg", @"tiff", @"pdf", @"eps", @"svg"] containsObject:fileType]) {
             NSLog(@"Export failed; export type was not supported!");
             return;
         }
-        NSData *data = [self exportDataOfType:fileType resolution:isRaster ? accessory.resolution : 72];
-
         NSError *error = nil;
+        NSData *data = [self exportDataOfType:fileType resolution:isRaster ? accessory.resolution : 72 error:&error];
+
         if (!data || ![data writeToURL:[savePanel URL] options:NSDataWritingAtomic error:&error]) {
             if (!error)
                 error = [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileWriteUnknownError userInfo:nil];
@@ -3260,8 +3299,22 @@ static ErrorBarSheet *errorBarSheet = nil;
 }
 
 - (NSData *)exportDataOfType:(NSString *)fileType resolution:(CGFloat)dpi;
-// What File > Export writes: the whole canvas through RSGraphExport, as `graphink render` does (EPS is app-only).
 {
+    return [self exportDataOfType:fileType resolution:dpi error:NULL];
+}
+
+- (NSData *)exportDataOfType:(NSString *)fileType resolution:(CGFloat)dpi error:(NSError **)outError;
+// What File > Export writes: the whole canvas through RSGraphExport, as `graphink render` does (EPS is app-only).
+// nil, with the reason in *outError, when the graph can't be exported as that type (SVG with shadows).
+{
+    if ([fileType isEqual:@"svg"]) {
+        NSError *refusal = [self svgExportRefusal];
+        if (refusal) {
+            if (outError)
+                *outError = refusal;
+            return nil;
+        }
+    }
     [self commitEditing];
     [self setDrawingToScreen:NO];
 
@@ -3275,6 +3328,19 @@ static ErrorBarSheet *errorBarSheet = nil;
         data = [self rasterDataOfType:NSBitmapImageFileTypeTIFF resolution:dpi];
     else if ([fileType isEqual:@"pdf"])
         data = RSGraphPDFData(_editor, r);
+    else if ([fileType isEqual:@"svg"]) {
+        @try {
+            data = RSGraphSVGData(_editor, r);
+        } @catch (NSException *exception) {
+            // The recorder refuses what it can't write yet; say so rather than end the export silently.
+            if (![[exception name] isEqual:NSInvalidArgumentException])
+                @throw;
+            if (outError)
+                *outError = [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileWriteUnknownError userInfo:@{NSLocalizedDescriptionKey: NSLocalizedString(@"Graphink can’t export this graph as SVG.", @"SVG export failed: title"), NSLocalizedRecoverySuggestionErrorKey: [exception reason]}];
+            [self setDrawingToScreen:YES];
+            return nil;
+        }
+    }
     else if ([fileType isEqual:@"eps"])
         data = [self dataWithEPSInsideRect:r];
 

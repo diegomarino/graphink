@@ -68,10 +68,13 @@ static RSDataImporter *sharedDataImporter;
 
 @synthesize delegate;
 @synthesize warning = _warning;
+@synthesize numberFormatNote = _numberFormatNote;
 
 - (void)dealloc
 {
     [_warning release];
+    [_numberFormatNote release];
+    [_columnDecimalSeparators release];
     [super dealloc];
 }
 
@@ -165,11 +168,22 @@ static NSString *_cachedThousandsSeparator = nil;
     return _cachedThousandsSeparator;
 }
 
++ (NSString *)decimalSeparator;
+// The Mac's decimal separator, "," or "." (the one +thousandsSeparator is not).
+{
+    return [[RSDataImporter thousandsSeparator] isEqualToString:@"."] ? @"," : @".";
+}
+
 + (NSArray *)valueSeparators;
 {
     NSArray *defaultSeparators = [[OFPreferenceWrapper sharedPreferenceWrapper] arrayForKey:@"DataFieldSeparators"];
     
-    return [defaultSeparators arrayByAddingObject:[RSDataImporter thousandsSeparator]];
+    // Comma-separated values are a convention where "." is the decimal separator. A "." never
+    // separates values: on a decimal-comma Mac it used to split "12.5" into 12 and 5 (#55).
+    NSString *thousandsSeparator = [RSDataImporter thousandsSeparator];
+    if (![thousandsSeparator isEqualToString:@","])
+        return defaultSeparators;
+    return [defaultSeparators arrayByAddingObject:thousandsSeparator];
 }
 
 
@@ -203,16 +217,92 @@ static NSString *_cachedThousandsSeparator = nil;
     else  return NO;
 }
 
+static BOOL RSIsDigitGroup(NSString *string, NSUInteger minimum, NSUInteger maximum, BOOL leadingZero) {
+    // YES when string is minimum...maximum ASCII digits (not starting with 0 unless leadingZero).
+    NSUInteger length = [string length];
+    if (length < minimum || length > maximum)
+        return NO;
+    for (NSUInteger i = 0; i < length; i++) {
+        unichar c = [string characterAtIndex:i];
+        if (c < '0' || c > '9')
+            return NO;
+    }
+    return leadingZero || [string characterAtIndex:0] != '0';
+}
+
++ (NSString *)decimalSeparatorImpliedByNumber:(NSString *)string ambiguous:(BOOL *)ambiguous;
+// The decimal separator, @"." or @",", that a number's own form requires, from where its "." and ","
+// fall (#55): a separator groups thousands only before groups of exactly three digits, after a lead
+// group of one to three digits that doesn't start with 0; with both, the last one is the decimal.
+// Returns nil when the form doesn't decide: no separator, a single one before exactly three digits
+// ("1.234", "1,234": *ambiguous is set to YES), or no grouped number at all ("1.23.4", "v1.2,3").
+// `string` has no adornments or whitespace (+unadornedString:decimalSeparator: removes them first).
+{
+    if (ambiguous)
+        *ambiguous = NO;
+    NSUInteger length = [string length];
+    NSUInteger start = 0;
+    if (length && ([string characterAtIndex:0] == '-' || [string characterAtIndex:0] == '+'))
+        start = 1;
+    NSUInteger dots = 0, commas = 0, lastDot = 0, lastComma = 0;
+    for (NSUInteger i = start; i < length; i++) {
+        unichar c = [string characterAtIndex:i];
+        if (c == '.') { dots++; lastDot = i; }
+        else if (c == ',') { commas++; lastComma = i; }
+    }
+    if (!dots && !commas)
+        return nil;
+    
+    NSString *decimal, *grouping;
+    NSUInteger groupedEnd = length;  // the grouped digits end here (at the decimal separator, if any)
+    if (dots && commas) {
+        BOOL dotLast = lastDot > lastComma;
+        if ((dotLast ? dots : commas) != 1)
+            return nil;  // "1.234.5,6": two decimal separators
+        decimal = dotLast ? @"." : @",";
+        grouping = dotLast ? @"," : @".";
+        groupedEnd = dotLast ? lastDot : lastComma;
+    }
+    else {
+        NSString *separator = dots ? @"." : @",";
+        if ((dots ? dots : commas) == 1) {
+            NSUInteger at = dots ? lastDot : lastComma;
+            NSString *lead = [string substringWithRange:NSMakeRange(start, at - start)];
+            NSString *tail = [string substringFromIndex:at + 1];
+            if (RSIsDigitGroup(lead, 1, 3, NO) && RSIsDigitGroup(tail, 3, 3, YES)) {
+                if (ambiguous)
+                    *ambiguous = YES;  // "1.234": a thousand and some, or one and a fraction
+                return nil;
+            }
+            return separator;  // "12.5", "0.250", "1234.567", ".5": a decimal
+        }
+        grouping = separator;  // "1.234.567": thousands, so the other one is the decimal
+        decimal = dots ? @"," : @".";
+    }
+    NSArray *groups = [[string substringWithRange:NSMakeRange(start, groupedEnd - start)] componentsSeparatedByString:grouping];
+    if (!RSIsDigitGroup([groups objectAtIndex:0], 1, 3, NO))
+        return nil;
+    for (NSUInteger i = 1; i < [groups count]; i++) {
+        if (!RSIsDigitGroup([groups objectAtIndex:i], 3, 3, YES))
+            return nil;
+    }
+    return decimal;
+}
+
 static NSCharacterSet *numberAdornmentCharacterSet = nil;
 + (NSString *)unadornedString:(NSString *)string;
-// Removes common adornments that confuse the localized float scanner.
+{
+    return [RSDataImporter unadornedString:string decimalSeparator:nil];
+}
+
++ (NSString *)bareNumberString:(NSString *)string;
+// Removes common adornments that confuse the localized float scanner, and whitespace.
 // Chart of unicode currency symbols: http://unicode.org/charts/PDF/U20A0.pdf
 //
-// Also handles negative numbers indicated by "-45" or "(45)".
-// Also removes thousands-separators ("," or "." depending on locale).
+// Also handles negative numbers indicated by "-45" or "(45)": " ($1.234,5)" is "-1.234,5".
 {
     if (!numberAdornmentCharacterSet) {
-	NSString *currencyChars = @"$¢£¤¥ƒ৲৳૱௹􏰂¤ℳ元円圆圓﷼₠₡₢₣₤₥₦₧₨₩₪₫€₭₮₯􏰀􏰁₲₳₴₵ȻGRs";
+	NSString *currencyChars = @"$¢£¤¥ƒ৲৳૱௹􏰂¤ℳ元円圆圓﷼₠₡₢₣₤₥₦₧₨₩₪₫€₭₮₯􏰀􏰁₲₳₴₵ȻGRs";
 	NSString *otherChars = @"%~ ";
 	NSString *adornments = [[NSString stringWithString:currencyChars] stringByAppendingString:otherChars];
 	numberAdornmentCharacterSet = [[NSCharacterSet characterSetWithCharactersInString:adornments] retain];
@@ -240,11 +330,30 @@ static NSCharacterSet *numberAdornmentCharacterSet = nil;
         newString = [NSString stringWithFormat:@"-%@", newString];
     }
     
-    // remove thousands separators so as not to confuse the NSScanner
-    newString = [[newString componentsSeparatedByString:[RSDataImporter thousandsSeparator]] componentsJoinedByString:@""];
-    newString = [[newString componentsSeparatedByCharactersInSet:[NSCharacterSet whitespaceCharacterSet]] componentsJoinedByString:@""];  // some locales use a space as a thousands separator (e.g. French/France)
-    
-    return newString;
+    return [[newString componentsSeparatedByCharactersInSet:[NSCharacterSet whitespaceCharacterSet]] componentsJoinedByString:@""];  // some locales use a space as a thousands separator (e.g. French/France)
+}
+
++ (NSString *)unadornedString:(NSString *)string decimalSeparator:(NSString *)columnDecimal;
+// +bareNumberString:, without thousands separators and with the decimal separator written as the Mac
+// does, so the localized scanner reads "12.5" and "12,5" alike (#55): the number's own form decides
+// which of "." and "," is the decimal (+decimalSeparatorImpliedByNumber:ambiguous:); when it can't
+// ("1.234"), columnDecimal does (the one the rest of its column uses), else the Mac's. A string that
+// isn't a grouped number loses the Mac's thousands separator, as before.
+{
+    NSString *newString = [RSDataImporter bareNumberString:string];
+    NSString *thousandsSeparator = [RSDataImporter thousandsSeparator];
+    NSString *macDecimal = [thousandsSeparator isEqualToString:@"."] ? @"," : @".";
+    BOOL ambiguous = NO;
+    NSString *decimal = [RSDataImporter decimalSeparatorImpliedByNumber:newString ambiguous:&ambiguous];
+    if (!decimal && ambiguous)
+        decimal = columnDecimal ? columnDecimal : macDecimal;
+    if (!decimal) {
+        // remove thousands separators so as not to confuse the NSScanner
+        return [[newString componentsSeparatedByString:thousandsSeparator] componentsJoinedByString:@""];
+    }
+    NSString *grouping = [decimal isEqualToString:@"."] ? @"," : @".";
+    newString = [[newString componentsSeparatedByString:grouping] componentsJoinedByString:@""];
+    return [newString stringByReplacingOccurrencesOfString:decimal withString:macDecimal];
 }
 
 + (BOOL)isAFloat:(NSString *)string
@@ -254,10 +363,16 @@ static NSCharacterSet *numberAdornmentCharacterSet = nil;
 }
 
 + (BOOL)getDoubleValue:(double *)doubleVal forString:(NSString *)string;
-// Converts a string to a float using the localized defaults (i.e. "." vs ",")
+{
+    return [RSDataImporter getDoubleValue:doubleVal forString:string decimalSeparator:nil];
+}
+
++ (BOOL)getDoubleValue:(double *)doubleVal forString:(NSString *)string decimalSeparator:(NSString *)columnDecimal;
+// Converts a string to a float using the localized defaults (i.e. "." vs ","), reading "12.5" and
+// "12,5" alike; columnDecimal decides numbers whose form doesn't (see +unadornedString:decimalSeparator:).
 // Converts (45) to -45
 {
-    NSString *unadorned = [RSDataImporter unadornedString:string];
+    NSString *unadorned = [RSDataImporter unadornedString:string decimalSeparator:columnDecimal];
     NSScanner *scanner = [NSScanner localizedScannerWithString:unadorned];
     
     BOOL scannedValue = [scanner scanDouble:doubleVal];
@@ -765,6 +880,84 @@ static NSUInteger columnTypeForCell(NSString *cell) {
 
 ////////////////////
 #pragma mark -
+#pragma mark Decimal separators of columns
+//////////////////
+
+- (NSString *)_decimalSeparatorForColumn:(NSUInteger)col;
+{
+    if (col < [_columnDecimalSeparators count])
+        return [_columnDecimalSeparators objectAtIndex:col];
+    return nil;
+}
+
+- (void)_decideDecimalSeparatorsForTable:(NSArray *)table numberOfColumns:(NSUInteger)nmofCols types:(NSInteger *)types startRow:(NSUInteger)startRow;
+// Each number column gets one decimal separator for the numbers whose own form doesn't decide it
+// ("1.234"): the one its other numbers use, if they all use the same one that isn't the Mac's;
+// otherwise the Mac's, as before (#55). A column with an undecided number is described in
+// numberFormatNote when that number was read differently from how the Mac would, or when the column
+// mixes "12.5" and "12,5". A mixed column without undecided numbers needs no note: each number's own
+// form decides it.
+{
+    NSString *macDecimal = [RSDataImporter decimalSeparator];
+    NSString *otherDecimal = [RSDataImporter thousandsSeparator];
+    NSMutableArray *decimals = [NSMutableArray arrayWithCapacity:nmofCols];
+    NSMutableArray *notes = [NSMutableArray array];
+    for (NSUInteger col = 0; col < nmofCols; col++) {
+        NSUInteger mac = 0, other = 0;
+        NSString *undecided = nil, *macExample = nil, *otherExample = nil;
+        if ([RSDataImporter isNumberType:types[col]]) {
+            for (NSUInteger r = startRow; r < [table count]; r++) {
+                NSArray *row = [table objectAtIndex:r];
+                if (col >= [row count])
+                    continue;
+                NSString *cell = [row objectAtIndex:col];
+                if (![RSDataImporter isAFloat:cell])
+                    continue;
+                BOOL ambiguous = NO;
+                NSString *trimmed = [cell stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+                NSString *decimal = [RSDataImporter decimalSeparatorImpliedByNumber:[RSDataImporter bareNumberString:cell] ambiguous:&ambiguous];
+                if (ambiguous && !undecided)
+                    undecided = trimmed;
+                if ([decimal isEqualToString:macDecimal]) {
+                    mac++;
+                    if (!macExample) macExample = trimmed;
+                }
+                else if ([decimal isEqualToString:otherDecimal]) {
+                    other++;
+                    if (!otherExample) otherExample = trimmed;
+                }
+            }
+        }
+        NSString *decimal = (other && !mac) ? otherDecimal : macDecimal;
+        [decimals addObject:decimal];
+        if (!undecided || !other)
+            continue;  // nothing read differently from how the Mac reads it
+        
+        NSString *name = nil;
+        if (startRow >= 1 && col < [[table objectAtIndex:startRow - 1] count])
+            name = [[[table objectAtIndex:startRow - 1] objectAtIndex:col] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        if (![name length])
+            name = [NSString stringWithFormat:NSLocalizedStringFromTableInBundle(@"column %lu", @"GraphSketcherModel-DataImporter", OMNI_BUNDLE, @"Pasted numbers note: a column without a header, by number"), (unsigned long)col + 1];
+        // Say what the separator was taken for, not the value: "1.234" reads differently in each region.
+        NSString *separator = [undecided rangeOfString:@"."].location != NSNotFound ? @"." : @",";
+        NSString *role = [separator isEqualToString:decimal]
+            ? [NSString stringWithFormat:NSLocalizedStringFromTableInBundle(@"with “%@” as the decimal separator", @"GraphSketcherModel-DataImporter", OMNI_BUNDLE, @"Pasted numbers note: how a separator was read"), separator]
+            : [NSString stringWithFormat:NSLocalizedStringFromTableInBundle(@"with “%@” separating thousands", @"GraphSketcherModel-DataImporter", OMNI_BUNDLE, @"Pasted numbers note: how a separator was read"), separator];
+        NSString *note;
+        if (mac)
+            note = [NSString stringWithFormat:NSLocalizedStringFromTableInBundle(@"In %1$@, which mixes “%2$@” and “%3$@”, “%4$@” was read %5$@, as your Mac writes numbers. Check those values.", @"GraphSketcherModel-DataImporter", OMNI_BUNDLE, @"Pasted numbers note: a column mixes both decimal separators; an undecided number was read the Mac's way"), name, macExample, otherExample, undecided, role];
+        else
+            note = [NSString stringWithFormat:NSLocalizedStringFromTableInBundle(@"In %1$@, “%2$@” was read %3$@, because the column writes decimals with “%4$@”.", @"GraphSketcherModel-DataImporter", OMNI_BUNDLE, @"Pasted numbers note: an undecided number was read with the column's own decimal separator, not the Mac's"), name, undecided, role, decimal];
+        [notes addObject:note];
+    }
+    [_columnDecimalSeparators release];
+    _columnDecimalSeparators = [decimals retain];
+    self.numberFormatNote = [notes count] ? [notes componentsJoinedByString:@" "] : nil;
+}
+
+
+////////////////////
+#pragma mark -
 #pragma mark Graph methods
 //////////////////
 
@@ -820,7 +1013,7 @@ static NSUInteger columnTypeForCell(NSString *cell) {
 	NSAutoreleasePool *subPool = [[NSAutoreleasePool alloc] init];
 	
 	data_p x, y;
-	if ( ![RSDataImporter getDoubleValue:&x forString:xCell] || ![RSDataImporter getDoubleValue:&y forString:yCell] ) {
+	if ( ![RSDataImporter getDoubleValue:&x forString:xCell decimalSeparator:[self _decimalSeparatorForColumn:xCol]] || ![RSDataImporter getDoubleValue:&y forString:yCell decimalSeparator:[self _decimalSeparatorForColumn:yCol]] ) {
 	    DEBUG_DATA_IMPORT(@"Skipping a row because one or more of the cells is not a number");
 	    skipped += 1;
 	    continue;
@@ -868,7 +1061,7 @@ static NSUInteger columnTypeForCell(NSString *cell) {
 	NSString *cell = [row objectAtIndex:col];
 	// get the value and check that it is actually a number
 	data_p y;
-	if (![RSDataImporter getDoubleValue:&y forString:cell]) {
+	if (![RSDataImporter getDoubleValue:&y forString:cell decimalSeparator:[self _decimalSeparatorForColumn:col]]) {
 	    DEBUG_DATA_IMPORT(@"Skipping a row because the cell is not a number");
 	    skipped += 1;
 	    continue;
@@ -981,6 +1174,9 @@ static RSAxis *_shouldHideEndLabels = nil;
     
     _skippedRows = 0;
     self.warning = nil;
+    self.numberFormatNote = nil;
+    [_columnDecimalSeparators release];
+    _columnDecimalSeparators = nil;
     
     //
     // parse the string into an array of arrays:
@@ -1116,6 +1312,8 @@ static RSAxis *_shouldHideEndLabels = nil;
     if (startRow >= 1) {
 	DEBUG_DATA_IMPORT(@"Skipping %ld header rows", startRow);
     }
+    
+    [self _decideDecimalSeparatorsForTable:table numberOfColumns:nmofCols types:types startRow:startRow];
     
     
     //

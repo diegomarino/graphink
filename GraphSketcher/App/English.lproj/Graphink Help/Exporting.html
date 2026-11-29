@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Exporting Graphs</title>
-<meta name="description" content="Export a graph as PDF, PNG, JPEG or EPS, copy it as an image, and get its data out.">
+<meta name="description" content="Export a graph as PDF, PNG, JPEG, TIFF, EPS or SVG, copy it as an image, and get its data out.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="help.css">
 </head>
@@ -25,14 +25,21 @@ and documents.</li>
 <li><span class="UI">PNG</span> (⌥⌘R): pixels, without loss. Good for web pages and apps that don't
 take PDF.</li>
 <li><span class="UI">JPEG</span>: pixels, smaller files with slight artifacts, for older apps.</li>
+<li><span class="UI">TIFF</span>: pixels, without loss, for print and publishing software.</li>
 <li><span class="UI">EPS</span>: vector, for older layout and illustration software.</li>
+<li><span class="UI">SVG</span>: vector, for web pages and for editing in illustration software. Its
+text stays editable, and it names fonts rather than embedding them, so they must be installed where
+it is opened.</li>
 </ul>
 <figure><img src="images/export.png" width="360" height="60" alt="The Resolution menu of the export panel set to 300 DPI, with the size of the image below it: 2479 × 3508 px at 300 DPI."></figure>
-<p>For PNG and JPEG, the export panel has a <span class="UI">Resolution</span> menu from 72 to 300
-DPI, and shows the exact size in pixels before you save: an A4 page at 300 DPI is 2479 × 3508
-pixels.</p>
-<p>The <code>graphink</code> <a href="CommandLineTool.html">command-line tool</a> also writes TIFF and
-SVG.</p>
+<p>For PNG, JPEG and TIFF, the export panel has a <span class="UI">Resolution</span> menu from 72 to
+300 DPI, and shows the exact size in pixels before you save: an A4 page at 300 DPI is 2479 × 3508
+pixels. PDF, EPS and SVG are vector and need no resolution: they keep the canvas size.</p>
+<p>SVG can't draw <a href="TheCanvasInspector.html">shadows</a> yet. If the graph has them, Graphink
+says so instead of showing the export panel: drag the <span class="UI">Shadows</span> slider in the
+Canvas inspector all the way to the left, or export as PDF, which keeps them.</p>
+<p>The <code>graphink</code> <a href="CommandLineTool.html">command-line tool</a> writes the same files
+from Terminal and scripts.</p>
 <h3>Printing</h3>
 <p><span class="UI">File ▸ Print…</span> (⌘P) prints the canvas. Use <span class="UI">File ▸ Page
 Setup…</span> (⇧⌘P) for the printer's paper settings.</p>

@@ -18,7 +18,7 @@ void RSDrawGraphForExport(RSGraphEditor *editor);
 NSData *RSGraphPDFData(RSGraphEditor *editor, NSRect bounds);
 
 // Native SVG paths and editable text. Fonts are referenced by family, not embedded.
-// Currently rejects nonzero document shadows; the app's Export menu does not expose SVG yet.
+// Currently rejects nonzero document shadows (File ▸ Export ▸ SVG says so before its save panel).
 NSData *RSGraphSVGData(RSGraphEditor *editor, NSRect bounds);
 
 // The whole canvas offscreen at `dpi`: 8-bit RGBA, calibrated RGB, RSRasterPixelSize pixels. The
