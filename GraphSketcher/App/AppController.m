@@ -21,6 +21,7 @@
 #import "RSGraphView.h"
 #import "RSNewFromCatalog.h"
 #import "RSCommandLineTool.h"
+#import "RSKeyboardShortcuts.h"
 #import <OmniAppKit/OAApplication.h>
 #import <OmniAppKit/OAWebPageViewer.h>
 #import <dlfcn.h>
@@ -649,9 +650,9 @@ static void RSHandleSystemFrameworkAssertion(NSString *location, NSString *descr
 }
 
 - (IBAction)openKeyboardShortcuts:(id)sender;
+// Help ▸ Keyboard Shortcuts: one window, listing the menus' key equivalents as they are now and the canvas keys.
 {
-    NSString *path = [[NSBundle mainBundle] pathForResource:@"GraphSketcher Keyboard Shortcuts" ofType:@"pdf"];
-    [[NSWorkspace sharedWorkspace] openFile:path];// withApplication:@"Preview"];
+    [[RSKeyboardShortcutsWindowController sharedController] showWindow:sender];
 }
 
 - (IBAction)importData:(id)sender;

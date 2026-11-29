@@ -1,0 +1,105 @@
+/* Graphink Help. The 2014 GraphSketcher look (a white page on a grey ground, square bullets,
+   a navigation bar at the bottom) with the system font and a dark appearance.
+   tools/site/manual/build.py does not use this file: the web manual has the site's look. */
+
+:root {
+    color-scheme: light dark;
+    --ground: #dddddd;
+    --page: #ffffff;
+    --text: #303030;
+    --muted: #5a5a5a;
+    --rule: #bdbdbd;
+    --box: #f2f2f2;
+    --link: #0057cb;
+    --link-visited: #3a2f9e;
+    --shot-edge: #b5b5b5;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ground: #1e1e1e;
+        --page: #2a2a2a;
+        --text: #e4e4e4;
+        --muted: #b0b0b0;
+        --rule: #444444;
+        --box: #333333;
+        --link: #6cb2ff;
+        --link-visited: #b4a7ff;
+        --shot-edge: #555555;
+    }
+}
+
+html { background-color: var(--ground); }
+
+body {
+    font: 13px/1.5 -apple-system, "Helvetica Neue", sans-serif;
+    background-color: var(--ground);
+    color: var(--text);
+    margin: 0;
+}
+
+a:link { color: var(--link); text-decoration: none; }
+a:visited { color: var(--link-visited); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1 { font-size: 20px; margin: 8px 0; }
+h2 { font-size: 17px; margin: 4px 0 12px; }
+h3 { font-size: 14px; margin: 18px 0 6px; }
+
+p { margin: 0 0 9px; }
+ul, ol { margin: 0 0 10px; padding-left: 22px; }
+ul { list-style-type: square; }
+li { margin: 0 0 5px; }
+
+code, kbd, pre { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+pre {
+    background-color: var(--box);
+    border: 1px solid var(--rule);
+    padding: 8px 10px;
+    overflow-x: auto;
+    white-space: pre;
+}
+
+.UI { font-weight: 600; }
+.Variable { font-style: italic; }
+
+.Destination, .top-all {
+    background-color: var(--page);
+    padding: 18px 24px 20px;
+    border-bottom: 1px solid var(--rule);
+    max-width: 760px;
+}
+
+.top-title img { float: left; margin: 0 18px 8px 0; }
+.top-title p { color: var(--muted); }
+.top-contents { clear: both; padding-top: 8px; }
+.top-contents ul { margin: 0; padding-left: 18px; }
+.top-contents li { margin-bottom: 6px; font-weight: 600; }
+
+.Box {
+    background-color: var(--box);
+    border-left: 3px solid var(--rule);
+    padding: 8px 12px;
+    margin: 0 0 10px;
+}
+
+table.Shortcuts { border-collapse: collapse; margin: 0 0 12px; }
+table.Shortcuts th, table.Shortcuts td { text-align: left; padding: 3px 14px 3px 0; vertical-align: top; border-bottom: 1px solid var(--rule); }
+
+figure { margin: 6px 0 14px; }
+figure img, img.screenshot {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--shot-edge);
+}
+figcaption { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+div.bottom-nav {
+    padding: 10px 24px;
+    background-color: var(--ground);
+    max-width: 760px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+.bottom-nav a { color: var(--text); }
