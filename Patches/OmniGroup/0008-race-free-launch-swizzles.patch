@@ -1,0 +1,208 @@
+diff --git a/Frameworks/OmniAppKit/ColorSync/NSColor-ColorSyncExtensions.m b/Frameworks/OmniAppKit/ColorSync/NSColor-ColorSyncExtensions.m
+index 67b66016..20810470 100644
+--- a/Frameworks/OmniAppKit/ColorSync/NSColor-ColorSyncExtensions.m
++++ b/Frameworks/OmniAppKit/ColorSync/NSColor-ColorSyncExtensions.m
+@@ -24,15 +24,25 @@ @implementation NSColor (ColorSyncExtensions)
+ static void (*originalDeviceGrayImp)(NSColor *color, SEL _cmd);
+ static void (*originalDeviceCMYKImp)(NSColor *color, SEL _cmd);
+ 
++// Any thread that draws can call -set, so store each original before its replacement is installed.
++#define REPLACE_SET(original, className, replacementSelector) do { \
++    Class cls = NSClassFromString(className); \
++    OBSetOriginalImplementation(original, cls, @selector(set)); \
++    IMP replaced = OBReplaceMethodImplementationWithSelectorOnClass(cls, @selector(set), self, replacementSelector); \
++    OBPOSTCONDITION(replaced == (IMP)original); \
++    (void)replaced; \
++} while (0)
++
+ OBPerformPosing(^{
+     Class self = objc_getClass("NSColor");
+-    originalPatternImp = (typeof(originalPatternImp))OBReplaceMethodImplementationWithSelectorOnClass(NSClassFromString(@"NSPatternColor"), @selector(set), self, @selector(_setPattern));
+-    originalCalibratedRGBImp = (typeof(originalCalibratedRGBImp))OBReplaceMethodImplementationWithSelectorOnClass(NSClassFromString(@"NSCalibratedRGBColor"), @selector(set), self, @selector(_setCalibratedRGB));
+-    originalCalibratedGrayImp = (typeof(originalCalibratedGrayImp))OBReplaceMethodImplementationWithSelectorOnClass(NSClassFromString(@"NSCalibratedWhiteColor"), @selector(set), self, @selector(_setCalibratedGray));
+-    originalDeviceRGBImp = (typeof(originalDeviceRGBImp))OBReplaceMethodImplementationWithSelectorOnClass(NSClassFromString(@"NSDeviceRGBColor"), @selector(set), self, @selector(_setDeviceRGB));
+-    originalDeviceGrayImp = (typeof(originalDeviceGrayImp))OBReplaceMethodImplementationWithSelectorOnClass(NSClassFromString(@"NSDeviceWhiteColor"), @selector(set), self, @selector(_setDeviceGray));
+-    originalDeviceCMYKImp = (typeof(originalDeviceCMYKImp))OBReplaceMethodImplementationWithSelectorOnClass(NSClassFromString(@"NSDeviceCMYKColor"), @selector(set), self, @selector(_setDeviceCMYK));
++    REPLACE_SET(originalPatternImp, @"NSPatternColor", @selector(_setPattern));
++    REPLACE_SET(originalCalibratedRGBImp, @"NSCalibratedRGBColor", @selector(_setCalibratedRGB));
++    REPLACE_SET(originalCalibratedGrayImp, @"NSCalibratedWhiteColor", @selector(_setCalibratedGray));
++    REPLACE_SET(originalDeviceRGBImp, @"NSDeviceRGBColor", @selector(_setDeviceRGB));
++    REPLACE_SET(originalDeviceGrayImp, @"NSDeviceWhiteColor", @selector(_setDeviceGray));
++    REPLACE_SET(originalDeviceCMYKImp, @"NSDeviceCMYKColor", @selector(_setDeviceCMYK));
+ });
++#undef REPLACE_SET
+ 
+ - (void)setCoreGraphicsRGBValues;
+ {
+diff --git a/Frameworks/OmniBase/NSError-OBExtensions.m b/Frameworks/OmniBase/NSError-OBExtensions.m
+index 54dd0a10..bb4389fe 100644
+--- a/Frameworks/OmniBase/NSError-OBExtensions.m
++++ b/Frameworks/OmniBase/NSError-OBExtensions.m
+@@ -11,7 +11,6 @@
+ #import <OmniBase/assertions.h>
+ #import <OmniBase/OBUtilities.h>
+ #import <OmniBase/OBObject.h>
+-#import <OmniBase/OBLoadAction.h>
+ 
+ #import <Foundation/NSUserDefaults.h>
+ #import <Foundation/FoundationErrors.h>
+@@ -23,61 +22,8 @@
+ 
+ RCS_ID("$Id$");
+ 
+-// This might be useful for non-debug builds too.  These are only included in our errors, not Cocoa's, but if we use OBChainError when our code fails due to a Mac OS X framework call failing, we'll get information there.
+-#if 0 && defined(DEBUG)
+-    #define INCLUDE_BACKTRACE_IN_ERRORS 1
+-#else
+-    #define INCLUDE_BACKTRACE_IN_ERRORS 0
+-#endif
+-
+-#if INCLUDE_BACKTRACE_IN_ERRORS
+-    #include <execinfo.h>  // For backtrace()
+-    static NSString * const OBBacktraceAddressesErrorKey = @"com.omnigroup.framework.OmniBase.ErrorDomain.BacktraceAddresses";
+-    static NSString * const OBBacktraceNamesErrorKey = @"com.omnigroup.framework.OmniBase.ErrorDomain.Backtrace";
+-#endif
+-
+-static BOOL OBLogErrorCreations = NO;
+-static id (*original_initWithDomainCodeUserInfo)(NSError *self, SEL _cmd, NSString *domain, NSInteger code, NSDictionary *dict) = NULL;
+-
+ @implementation NSError (OBExtensions)
+ 
+-static id _replacement_initWithDomain_code_userInfo(NSError *self, SEL _cmd, NSString *domain, NSInteger code, NSDictionary *dict)
+-{
+-#if INCLUDE_BACKTRACE_IN_ERRORS
+-    {
+-        const int maxFrames = 200;
+-        void *frames[maxFrames];
+-        int frameCount = backtrace(frames, maxFrames);
+-        if (frameCount > 0) {
+-            NSData *frameData = [[NSData alloc] initWithBytes:frames length:sizeof(frames[0]) * frameCount];
+-            if (dict) {
+-                NSMutableDictionary *updatedInfo = [[NSMutableDictionary alloc] initWithDictionary:dict];
+-                updatedInfo[OBBacktraceAddressesErrorKey] = frameData;
+-                dict = updatedInfo;
+-            } else {
+-                dict = @{OBBacktraceAddressesErrorKey:frameData};
+-            }
+-        }
+-    }
+-#endif
+-    if (!(self = original_initWithDomainCodeUserInfo(self, _cmd, domain, code, dict)))
+-        return nil;
+-    
+-    OBRecordBacktraceWithContext("Error created", OBBacktraceBuffer_Generic, (const void *)((uintptr_t)code));
+-
+-    if (OBLogErrorCreations)
+-        NSLog(@"Error created: %@", [self toPropertyList]);
+-    
+-    return self;
+-}
+-
+-OBPerformPosing(^{
+-    OBLogErrorCreations = [[NSUserDefaults standardUserDefaults] boolForKey:@"OBLogErrorCreations"];
+-    
+-    Class self = objc_getClass("NSError");
+-    original_initWithDomainCodeUserInfo = (typeof(original_initWithDomainCodeUserInfo))OBReplaceMethodImplementation(self, @selector(initWithDomain:code:userInfo:), (IMP)_replacement_initWithDomain_code_userInfo);
+-});
+-
+ - (NSError *)underlyingErrorWithDomain:(NSString *)domain;
+ {
+     NSError *error = self;
+@@ -250,27 +196,6 @@ static id _mapUserInfoValueToPlistValue(id valueObject)
+                 return;
+             }
+             
+-#if INCLUDE_BACKTRACE_IN_ERRORS
+-            if ([key isEqualToString:OBBacktraceAddressesErrorKey]) {
+-                // Transform this to symbol names when actually interested in it.
+-                NSData *frameData = unmappedValue;
+-                const void* const* frames = [frameData bytes];
+-                NSUInteger frameCount = [frameData length] / sizeof(frames[0]);
+-
+-                OBASSERT(frameCount < INT_MAX); // since backtrace_symbols only takes int.
+-                char **names = backtrace_symbols((void* const* )frames, (int)frameCount);
+-                if (names) {
+-                    NSMutableArray *namesArray = [NSMutableArray array];
+-                    for (NSUInteger nameIndex = 0; nameIndex < frameCount; nameIndex++)
+-                        [namesArray addObject:[NSString stringWithCString:names[nameIndex] encoding:NSUTF8StringEncoding]];
+-                    free(names);
+-                    
+-                    [mapped setObject:namesArray forKey:OBBacktraceNamesErrorKey];
+-                    return;
+-                }
+-            }
+-#endif
+-            
+             id mappedValue = _mapUserInfoValueToPlistValue(unmappedValue);
+             [mapped setObject:mappedValue forKey:key];
+         }];
+diff --git a/Frameworks/OmniBase/OBUtilities.h b/Frameworks/OmniBase/OBUtilities.h
+index 28ce7e7d..24690e91 100644
+--- a/Frameworks/OmniBase/OBUtilities.h
++++ b/Frameworks/OmniBase/OBUtilities.h
+@@ -190,6 +190,23 @@ extern IMP _Nullable OBReplaceClassMethodImplementationFromMethod(Class aClass,
+ Calls OBReplaceMethodImplementationFromMethod with aClass's metaclass as the class argument. aClass must not itself be a metaclass.
+ */
+ 
++static inline IMP _Nullable OBOriginalImplementation(Class _Nullable aClass, SEL oldSelector)
++{
++    Method method = aClass ? class_getInstanceMethod(aClass, oldSelector) : NULL;
++    return method ? method_getImplementation(method) : NULL;
++}
++/*.doc.
++Returns the implementation that the OBReplace...Implementation functions above return for aClass and oldSelector (pass the metaclass for a class method), without changing anything.
++*/
++
++#define OBSetOriginalImplementation(original, aClass, oldSelector) do { \
++    (original) = (typeof(original))OBOriginalImplementation((aClass), (oldSelector)); \
++    __atomic_thread_fence(__ATOMIC_RELEASE); \
++} while (0)
++/*.doc.
++Stores the original implementation in a replacement's function pointer before the replacement is installed. Use it for methods any thread can call: the moment OBReplace...Implementation installs the replacement, another thread can call it, and a pointer assigned from their return value is still NULL until they return. The fence orders the store before the new implementation is published.
++*/
++
+ extern Class _Nullable OBClassImplementingMethod(Class cls, SEL sel);
+ 
+ // This returns YES if the given object is a class object
+diff --git a/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSBundle-OFFixes.m b/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSBundle-OFFixes.m
+index 221bf5b9..4c5e839f 100644
+--- a/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSBundle-OFFixes.m
++++ b/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSBundle-OFFixes.m
+@@ -104,11 +104,18 @@ + (NSBundle *)replacement_bundleWithIdentifier:(NSString *)identifier;
+     
+     cachedBundlesForClasses = [[NSMutableDictionary alloc] init];
+     cachedBundlesForClassesLock = [[NSLock alloc] init];
+-    oldBundleForClass = (typeof(oldBundleForClass))OBReplaceMethodImplementationWithSelector(object_getClass(self)/* we're replacing a class method */, @selector(bundleForClass:), @selector(replacement_bundleForClass:));
++    // Any thread can call these, so store each original before its replacement is installed.
++    Class metaclass = object_getClass(self); // we're replacing class methods
++    OBSetOriginalImplementation(oldBundleForClass, metaclass, @selector(bundleForClass:));
+     OBPOSTCONDITION(oldBundleForClass != NULL);
++    IMP replaced = OBReplaceMethodImplementationWithSelector(metaclass, @selector(bundleForClass:), @selector(replacement_bundleForClass:));
++    OBPOSTCONDITION(replaced == (IMP)oldBundleForClass);
+     
+-    original_bundleWithIdentifier = (typeof(original_bundleWithIdentifier))OBReplaceMethodImplementationWithSelector(object_getClass(self) /* we're replacing a class method */, @selector(bundleWithIdentifier:), @selector(replacement_bundleWithIdentifier:));
++    OBSetOriginalImplementation(original_bundleWithIdentifier, metaclass, @selector(bundleWithIdentifier:));
+     OBPOSTCONDITION(original_bundleWithIdentifier != NULL);
++    replaced = OBReplaceMethodImplementationWithSelector(metaclass, @selector(bundleWithIdentifier:), @selector(replacement_bundleWithIdentifier:));
++    OBPOSTCONDITION(replaced == (IMP)original_bundleWithIdentifier);
++    (void)replaced;
+ });
+ 
+ @end
+diff --git a/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSConditionLock-OFFixes.m b/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSConditionLock-OFFixes.m
+index 4e07ee89..f5bbdd43 100644
+--- a/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSConditionLock-OFFixes.m
++++ b/Frameworks/OmniFoundation/OpenStepExtensions.subproj/NSConditionLock-OFFixes.m
+@@ -53,7 +53,11 @@ - (BOOL)replacement_lockWhenCondition:(CONDITION_TYPE)condition beforeDate:(NSDa
+ 
+ OBPerformPosing(^{
+     Class self = objc_getClass("NSConditionLock");
+-    originalLockWhenConditionBeforeDate = (typeof(originalLockWhenConditionBeforeDate))OBReplaceMethodImplementationWithSelector(self, @selector(lockWhenCondition:beforeDate:), @selector(replacement_lockWhenCondition:beforeDate:));
++    // Any thread can call this, so store the original before the replacement is installed.
++    OBSetOriginalImplementation(originalLockWhenConditionBeforeDate, self, @selector(lockWhenCondition:beforeDate:));
++    IMP replaced = OBReplaceMethodImplementationWithSelector(self, @selector(lockWhenCondition:beforeDate:), @selector(replacement_lockWhenCondition:beforeDate:));
++    OBPOSTCONDITION(replaced == (IMP)originalLockWhenConditionBeforeDate);
++    (void)replaced;
+ });
+ 
+ @end
