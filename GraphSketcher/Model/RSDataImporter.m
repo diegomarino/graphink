@@ -893,8 +893,10 @@ static NSUInteger columnTypeForCell(NSString *cell) {
 - (void)_decideDecimalSeparatorsForTable:(NSArray *)table numberOfColumns:(NSUInteger)nmofCols types:(NSInteger *)types startRow:(NSUInteger)startRow;
 // Each number column gets one decimal separator for the numbers whose own form doesn't decide it
 // ("1.234"): the one its other numbers use, if they all use the same one that isn't the Mac's;
-// otherwise the Mac's, as before (#55). A column whose undecided numbers were read differently from
-// how the Mac would, or that mixes "12.5" and "12,5", is described in numberFormatNote.
+// otherwise the Mac's, as before (#55). A column with an undecided number is described in
+// numberFormatNote when that number was read differently from how the Mac would, or when the column
+// mixes "12.5" and "12,5". A mixed column without undecided numbers needs no note: each number's own
+// form decides it.
 {
     NSString *macDecimal = [RSDataImporter decimalSeparator];
     NSString *otherDecimal = [RSDataImporter thousandsSeparator];
