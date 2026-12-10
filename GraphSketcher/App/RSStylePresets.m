@@ -116,37 +116,43 @@ static NSColor *Legible(NSColor *original, NSColor *background, NSColor *ink, CG
 // Each preset's data palette, slot by slot: blue, teal, orange, purple, red, green. Paper's is the
 // palette of the bundled examples and of `graphink create`. A data color that is one of these slots
 // in any preset (within rounding: the examples store two decimals) takes the same slot of the preset
-// being applied, so presets can be applied in any order and back. Every slot keeps at least 3:1
-// against its own background. Other colors are the user's own and keep their hue.
+// being applied, so presets can be applied in any order and back. Every slot keeps at least 4.5:1
+// against its own background, enough for text, so a slot is used as it is, never adjusted for
+// contrast, and stays recognizable. Other colors are the user's own and keep their hue.
 enum { RSPaletteSlots = 6 };
 static const unsigned Palettes[][RSPaletteSlots] = {
     {0x1F61A8, 0x087863, 0xB84F14, 0x7D4A9E, 0xB3261E, 0x2E7D32},  // Paper: the example palette
     {0x2D5A8A, 0x2F6E5F, 0xA9542B, 0x6B4A86, 0xA23A2E, 0x4F7334},  // Sketch: muted pen inks
     {0xB9D7F2, 0x9FDCC8, 0xF5CF8A, 0xD6C1EC, 0xF4A9A0, 0xC6E3A0},  // Chalkboard: pale chalks
-    {0x2160D9, 0x00857F, 0xD9530B, 0x7442CC, 0xD11F3A, 0x1F8A4C},  // Studio: bright, saturated
-    {0x1D5FA8, 0x1E7F86, 0xD9480F, 0x6A4C9C, 0xC8102E, 0x3C8541},  // Editorial: news-chart colors
+    {0x2160D9, 0x007A75, 0xC4480A, 0x7442CC, 0xD11F3A, 0x1A7D45},  // Studio: bright, saturated
+    {0x1D5FA8, 0x1E7A80, 0xC2410C, 0x6A4C9C, 0xC8102E, 0x377A3C},  // Editorial: news-chart colors
 };
-static NSColor *PaletteColor(NSColor *rgb, NSUInteger index)
+static const unsigned PresetBackgrounds[] = {0xFFFFFF, 0xFBF5E9, 0x263330, 0xF8FAFD, 0xFAFAF8};
+static const unsigned PresetInks[] = {0x30343B, 0x443D35, 0xF3EEDC, 0x24374D, 0x1A1D21};
+// The palette slot of a data color (an sRGB color), or NSNotFound.
+static NSUInteger PaletteSlot(NSColor *rgb)
 {
     for (NSUInteger preset = 0; preset < sizeof(Palettes)/sizeof(Palettes[0]); preset++)
         for (NSUInteger slot = 0; slot < RSPaletteSlots; slot++) {
             unsigned hex = Palettes[preset][slot];
             if (fabs(rgb.redComponent - ((hex >> 16) & 255)/255.0) < 0.025 && fabs(rgb.greenComponent - ((hex >> 8) & 255)/255.0) < 0.025
-                && fabs(rgb.blueComponent - (hex & 255)/255.0) < 0.025)
-                return [Ink(Palettes[index][slot]) colorWithAlphaComponent:rgb.alphaComponent];
+                && fabs(rgb.blueComponent - (hex & 255)/255.0) < 0.025) return slot;
         }
-    return nil;
+    return NSNotFound;
 }
-// The color a preset gives a line, point, fill or colored text: its palette's slot for a palette
-// color, the preset ink for a grey that would be lost on the new background, otherwise the color
-// itself made legible.
-static NSColor *PresetDataColor(NSColor *color, NSUInteger index, NSColor *background, NSColor *ink, CGFloat target)
+// The color a preset gives a line, point, fill or colored text, at the given opacity: its palette's
+// slot for a palette color, the preset ink for a grey that would be lost on the new background,
+// otherwise the color itself made legible.
+static NSColor *PresetDataColor(NSColor *color, CGFloat alpha, NSUInteger index, NSColor *background, NSColor *ink, CGFloat target)
 {
     NSColor *rgb = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
     if (!rgb || rgb.alphaComponent == 0) return color;
+    NSUInteger slot = PaletteSlot(rgb);
+    if (slot != NSNotFound) return [Ink(Palettes[index][slot]) colorWithAlphaComponent:alpha];
+    rgb = [rgb colorWithAlphaComponent:alpha];
     if (Neutral(rgb))
-        return Contrast(Composite(rgb, background), background) >= target - 0.001 ? color : [ink colorWithAlphaComponent:rgb.alphaComponent];
-    return Legible(PaletteColor(rgb, index) ?: color, background, ink, target);
+        return Contrast(Composite(rgb, background), background) >= target - 0.001 ? rgb : [ink colorWithAlphaComponent:alpha];
+    return Legible(rgb, background, ink, target);
 }
 NSColor *RSStyleCreationColor(NSColor *color, RSGraph *graph, BOOL fill)
 {
@@ -243,17 +249,17 @@ NSFont *RSStyleFont(NSUInteger index, RSGraph *graph, RSTextLabel *label, NSFont
 - (BOOL)applyStylePreset:(NSUInteger)index
 {
     if (index >= RSStylePresetNames().count) return NO;
-    const unsigned backgrounds[] = {0xFFFFFF, 0xFBF5E9, 0x263330, 0xF8FAFD, 0xFAFAF8};
-    const unsigned inks[] = {0x30343B, 0x443D35, 0xF3EEDC, 0x24374D, 0x1A1D21};
+    const unsigned *backgrounds = PresetBackgrounds, *inks = PresetInks;
     const unsigned grids[] = {0xD8DCE2, 0xDDD2BE, 0x56665F, 0xD8E1ED, 0xC9CED4};
     // Editorial draws new lines and fills in its accent blue and tick numbers in a softer grey.
     const unsigned accents[] = {0x30343B, 0x443D35, 0xF3EEDC, 0x24374D, 0x1D5FA8};
     const unsigned ticks[] = {0x30343B, 0x443D35, 0xF3EEDC, 0x24374D, 0x4B5159};
     // Line weight and fill strength, relative to Paper: Studio bold with strong washes, Editorial fine
     // rules (lighter washes would fall under the fills' contrast target and be darkened toward the ink),
-    // Chalkboard and Sketch a little heavier, like chalk and pen. The preset a
-    // graph has now is the one whose background it has (any other background counts as Paper), so
-    // presets apply in any order and back.
+    // Chalkboard and Sketch a little heavier, like chalk and pen. A wash k turns opacity a into
+    // 1 - (1 - a)^k: about k times a for light fills, never past opaque, and exactly invertible. The
+    // preset a graph has now is the one whose background it has (any other background counts as
+    // Paper), so presets apply in any order and back.
     const CGFloat strokes[] = {1, 1.15, 1.3, 1.45, 0.75};
     const CGFloat washes[] = {1, 1, 1.25, 1.6, 1};
     const BOOL editorial = index == 4;
@@ -288,7 +294,7 @@ NSFont *RSStyleFont(NSUInteger index, RSGraph *graph, RSTextLabel *label, NSFont
         }];
         [label.attributedString enumerateAttribute:NSForegroundColorAttributeName inRange:NSMakeRange(0, text.length) options:0 usingBlock:^(NSColor *color, NSRange range, BOOL *stop) {
             BOOL neutral=Neutral(color);
-            NSColor *replacement=[graph isAxisLabel:label] || neutral || !color ? [(label.isAxisTickLabel?tickInk:ink) colorWithAlphaComponent:color?color.alphaComponent:1] : PresetDataColor(color,index,background,ink,4.5);
+            NSColor *replacement=[graph isAxisLabel:label] || neutral || !color ? [(label.isAxisTickLabel?tickInk:ink) colorWithAlphaComponent:color?color.alphaComponent:1] : PresetDataColor(color,color.alphaComponent,index,background,ink,4.5);
             // Finish neutral classification now so the mapped color is a fixed point.
             if (Neutral(replacement)) replacement=[(label.isAxisTickLabel?tickInk:ink) colorWithAlphaComponent:replacement.alphaComponent];
             if (!SameColor(color,replacement)) [text addAttribute:NSForegroundColorAttributeName value:replacement range:range];
@@ -300,9 +306,9 @@ NSFont *RSStyleFont(NSUInteger index, RSGraph *graph, RSTextLabel *label, NSFont
     for (NSArray *elements in @[graph.Lines, graph.Vertices, graph.Fills])
         for (RSGraphElement *element in elements) {
             NSColor *color = element.color;
-            if (elements == graph.Fills && color)
-                color = [color colorWithAlphaComponent:round(MIN(1, color.alphaComponent / washes[current] * washes[index]) * 10000) / 10000];
-            Edit(edits, element, @"color", PresetDataColor(color, index, background, ink, elements==graph.Fills?1.5:3));
+            CGFloat alpha = color.alphaComponent;
+            if (elements == graph.Fills) alpha = round((1 - pow(1 - alpha, washes[index] / washes[current])) * 10000) / 10000;
+            Edit(edits, element, @"color", PresetDataColor(color, alpha, index, background, ink, elements==graph.Fills?1.5:3));
         }
     if (!edits.count) return NO;
     [self.undoer endRepetitiveUndo];

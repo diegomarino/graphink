@@ -215,9 +215,14 @@ static void PaletteChecks(void) {
     for (RSLine *line in g.Lines) { if ([line.color colorUsingColorSpace:NSColorSpace.sRGBColorSpace].redComponent>0.5) orange=line; else custom=line; }
     Check(orange && custom,@"Palette and custom lines");
     RSGraphElement *fill=g.Fills.firstObject;
+    // Orange text takes each preset's orange, readable as text, and keeps it in any order.
+    [owner.undoManager disableUndoRegistration];
+    RSTextLabel *note=Label(g,@"Tax",2,8); note.color=[NSColor colorWithSRGBRed:0.72 green:0.31 blue:0.08 alpha:1];
+    [owner.undoManager enableUndoRegistration];
+
     NSArray *customBefore=Color(custom.color), *fillBefore=[Color(fill.color) subarrayWithRange:NSMakeRange(0,3)];
     CGFloat widthBefore=orange.width, alphaBefore=fill.color.alphaComponent;
-    const unsigned oranges[]={0xB84F14,0xA9542B,0xF5CF8A,0xD9530B,0xD9480F};
+    const unsigned oranges[]={0xB84F14,0xA9542B,0xF5CF8A,0xC4480A,0xC2410C};
     const CGFloat strokes[]={1,1.15,1.3,1.45,0.75}, washes[]={1,1,1.25,1.6,1};
     BOOL lifted=NO;  // Chalkboard lightens other colors for contrast, and a light preset does not darken them back
     for (NSNumber *preset in @[@1,@4,@3,@0,@2,@1,@0,@4,@2,@3,@0]) {
@@ -230,9 +235,18 @@ static void PaletteChecks(void) {
         Check(i!=2 || VisibleContrast(custom.color,g.backgroundColor)>=2.999,@"Chalkboard makes other colors legible");
         Check(fabs(orange.width-widthBefore*strokes[i])<0.005,[NSString stringWithFormat:@"%@ line weight %.2f, expected %.2f",name,orange.width,widthBefore*strokes[i]]);
         Check(fabs(custom.width-orange.width)<1e-9,@"Every line gets the same weight");
-        Check(fabs(fill.color.alphaComponent-MIN(1,alphaBefore*washes[i]))<0.002,[NSString stringWithFormat:@"%@ fill strength %.3f",name,fill.color.alphaComponent]);
+        Check(fabs(fill.color.alphaComponent-(1-pow(1-alphaBefore,washes[i])))<0.002,[NSString stringWithFormat:@"%@ fill strength %.3f",name,fill.color.alphaComponent]);
+        NSColor *drawn=[note.attributedString attribute:NSForegroundColorAttributeName atIndex:0 effectiveRange:NULL];  // what is drawn; label.color is the style's, which presets don't touch
+        Check([Color(drawn) isEqual:Color(Hex(oranges[i]))] && VisibleContrast(drawn,g.backgroundColor)>=4.499,[NSString stringWithFormat:@"%@ gives orange text its own, readable orange: %@",name,Color(drawn)]);
     }
     Check(fabs(orange.width-widthBefore)<0.011 && fabs(fill.color.alphaComponent-alphaBefore)<0.002,@"Back to Paper restores weight and fill strength");
+    // Strong fills: Studio must not saturate them (the CLI's bars are 0.8; an opaque fill stays opaque).
+    for (NSNumber *strong in @[@0.8,@1]) {
+        [owner.undoManager disableUndoRegistration]; fill.color=[fill.color colorWithAlphaComponent:strong.doubleValue]; [owner.undoManager enableUndoRegistration];
+        [editor applyStylePreset:3]; Check(fill.color.alphaComponent<=1 && fill.color.alphaComponent>=strong.doubleValue-1e-9,@"Studio strengthens a strong fill without passing opaque");
+        [editor applyStylePreset:2]; [editor applyStylePreset:0];
+        Check(fabs(fill.color.alphaComponent-strong.doubleValue)<0.002,[NSString stringWithFormat:@"A %.1f fill comes back from Studio and Chalkboard: %.4f",strong.doubleValue,fill.color.alphaComponent]);
+    }
     NSLog(@"PASS palettes: every preset maps the example palette, line weight and fill strength to its own and back");
     [editor invalidate];
 }

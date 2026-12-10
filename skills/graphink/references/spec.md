@@ -42,9 +42,9 @@ run off the page.
 **Style presets** change colors and fonts the way the app does. The named colors below (`blue`, `teal`,
 `orange`, `purple`, `red`, `green`) become the preset's own version of each (pale chalks on Chalkboard,
 muted inks on Sketch, brighter ones on Studio and Editorial); other colors keep their hue and are only
-lifted toward the preset ink when they lack contrast on the new background. Line widths and fill
-opacities are scaled (Studio ×1.45 lines and ×1.6 fills, Chalkboard ×1.3 and ×1.25, Sketch ×1.15
-lines, Editorial ×0.75 lines). All text gets the preset's
+lifted toward the preset ink when they lack contrast on the new background. Line widths are scaled
+(Studio ×1.45, Chalkboard ×1.3, Sketch ×1.15, Editorial ×0.75) and fills made stronger (most on
+Studio, a little on Chalkboard), and applying Paper again restores both. All text gets the preset's
 face: Kalam for Sketch and Chalkboard, Helvetica Neue for the others. Editorial also sets the axes for a
 news-chart look (horizontal grid lines only, a baseline under the data, no y axis line or tick marks),
 whatever the spec's `placement`, `grid` and `ticks` say. Check the rendered PNG after choosing one.
