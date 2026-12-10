@@ -207,12 +207,42 @@ static BOOL ReviewRegressions(NSString *directory) {
     }
     return passed;
 }
+// Palette colors take each preset's own slot, in any order and back; the user's own colors keep their hue.
+static NSColor *Hex(unsigned rgb) { return [NSColor colorWithSRGBRed:((rgb>>16)&255)/255.0 green:((rgb>>8)&255)/255.0 blue:(rgb&255)/255.0 alpha:1]; }
+static void PaletteChecks(void) {
+    Owner *owner=[[[Owner alloc] init] autorelease]; RSGraphEditor *editor=Chart(owner); RSGraph *g=editor.graph;
+    RSLine *orange=nil, *custom=nil;  // the chart's supply line is the example orange as two decimals; its demand line is no palette color
+    for (RSLine *line in g.Lines) { if ([line.color colorUsingColorSpace:NSColorSpace.sRGBColorSpace].redComponent>0.5) orange=line; else custom=line; }
+    Check(orange && custom,@"Palette and custom lines");
+    RSGraphElement *fill=g.Fills.firstObject;
+    NSArray *customBefore=Color(custom.color), *fillBefore=[Color(fill.color) subarrayWithRange:NSMakeRange(0,3)];
+    CGFloat widthBefore=orange.width, alphaBefore=fill.color.alphaComponent;
+    const unsigned oranges[]={0xB84F14,0xA9542B,0xF5CF8A,0xD9530B,0xD9480F};
+    const CGFloat strokes[]={1,1.15,1.3,1.45,0.75}, washes[]={1,1,1.25,1.6,1};
+    BOOL lifted=NO;  // Chalkboard lightens other colors for contrast, and a light preset does not darken them back
+    for (NSNumber *preset in @[@1,@4,@3,@0,@2,@1,@0,@4,@2,@3,@0]) {
+        NSUInteger i=preset.unsignedIntegerValue;
+        [editor applyStylePreset:i];
+        lifted=lifted || i==2;
+        NSString *name=RSStylePresetNames()[i];
+        Check([Color(orange.color) isEqual:Color(Hex(oranges[i]))],[NSString stringWithFormat:@"%@ gives the palette line its orange: %@",name,Color(orange.color)]);
+        Check(lifted || ([Color(custom.color) isEqual:customBefore] && [[Color(fill.color) subarrayWithRange:NSMakeRange(0,3)] isEqual:fillBefore]),@"A light preset keeps colors outside the palettes");
+        Check(i!=2 || VisibleContrast(custom.color,g.backgroundColor)>=2.999,@"Chalkboard makes other colors legible");
+        Check(fabs(orange.width-widthBefore*strokes[i])<0.005,[NSString stringWithFormat:@"%@ line weight %.2f, expected %.2f",name,orange.width,widthBefore*strokes[i]]);
+        Check(fabs(custom.width-orange.width)<1e-9,@"Every line gets the same weight");
+        Check(fabs(fill.color.alphaComponent-MIN(1,alphaBefore*washes[i]))<0.002,[NSString stringWithFormat:@"%@ fill strength %.3f",name,fill.color.alphaComponent]);
+    }
+    Check(fabs(orange.width-widthBefore)<0.011 && fabs(fill.color.alphaComponent-alphaBefore)<0.002,@"Back to Paper restores weight and fill strength");
+    NSLog(@"PASS palettes: every preset maps the example palette, line weight and fill strength to its own and back");
+    [editor invalidate];
+}
 int main(int argc,const char **argv) { @autoreleasepool { @try {
     Check(argc==2,@"Supply output directory");
     OFController *controller=[OFController sharedController]; [controller didInitialize]; [controller startedRunning];
     NSError *error=nil; Check(RSRegisterStyleFonts(NSBundle.mainBundle,&error),error.description);
     Check([[NSFont fontWithName:@"Kalam-Regular" size:15].fontName isEqual:@"Kalam-Regular"] && [[NSFont fontWithName:@"Kalam-Bold" size:15].fontName isEqual:@"Kalam-Bold"],@"Exact Kalam faces");
     Check(ReviewRegressions(@(argv[1])),@"Independent review adverse inputs");
+    PaletteChecks();
     NSDictionary *preferences=[[NSUserDefaults.standardUserDefaults dictionaryRepresentation] copy];
     Owner *otherOwner=[[[Owner alloc] init] autorelease]; RSGraphEditor *other=Chart(otherOwner); NSData *otherXML=XML(other.graph);
     [otherOwner.undoManager disableUndoRegistration];

@@ -113,6 +113,41 @@ static NSColor *Legible(NSColor *original, NSColor *background, NSColor *ink, CG
     }
     return [[rgb blendedColorWithFraction:high ofColor:ink] colorWithAlphaComponent:rgb.alphaComponent];
 }
+// Each preset's data palette, slot by slot: blue, teal, orange, purple, red, green. Paper's is the
+// palette of the bundled examples and of `graphink create`. A data color that is one of these slots
+// in any preset (within rounding: the examples store two decimals) takes the same slot of the preset
+// being applied, so presets can be applied in any order and back. Every slot keeps at least 3:1
+// against its own background. Other colors are the user's own and keep their hue.
+enum { RSPaletteSlots = 6 };
+static const unsigned Palettes[][RSPaletteSlots] = {
+    {0x1F61A8, 0x087863, 0xB84F14, 0x7D4A9E, 0xB3261E, 0x2E7D32},  // Paper: the example palette
+    {0x2D5A8A, 0x2F6E5F, 0xA9542B, 0x6B4A86, 0xA23A2E, 0x4F7334},  // Sketch: muted pen inks
+    {0xB9D7F2, 0x9FDCC8, 0xF5CF8A, 0xD6C1EC, 0xF4A9A0, 0xC6E3A0},  // Chalkboard: pale chalks
+    {0x2160D9, 0x00857F, 0xD9530B, 0x7442CC, 0xD11F3A, 0x1F8A4C},  // Studio: bright, saturated
+    {0x1D5FA8, 0x1E7F86, 0xD9480F, 0x6A4C9C, 0xC8102E, 0x3C8541},  // Editorial: news-chart colors
+};
+static NSColor *PaletteColor(NSColor *rgb, NSUInteger index)
+{
+    for (NSUInteger preset = 0; preset < sizeof(Palettes)/sizeof(Palettes[0]); preset++)
+        for (NSUInteger slot = 0; slot < RSPaletteSlots; slot++) {
+            unsigned hex = Palettes[preset][slot];
+            if (fabs(rgb.redComponent - ((hex >> 16) & 255)/255.0) < 0.025 && fabs(rgb.greenComponent - ((hex >> 8) & 255)/255.0) < 0.025
+                && fabs(rgb.blueComponent - (hex & 255)/255.0) < 0.025)
+                return [Ink(Palettes[index][slot]) colorWithAlphaComponent:rgb.alphaComponent];
+        }
+    return nil;
+}
+// The color a preset gives a line, point, fill or colored text: its palette's slot for a palette
+// color, the preset ink for a grey that would be lost on the new background, otherwise the color
+// itself made legible.
+static NSColor *PresetDataColor(NSColor *color, NSUInteger index, NSColor *background, NSColor *ink, CGFloat target)
+{
+    NSColor *rgb = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    if (!rgb || rgb.alphaComponent == 0) return color;
+    if (Neutral(rgb))
+        return Contrast(Composite(rgb, background), background) >= target - 0.001 ? color : [ink colorWithAlphaComponent:rgb.alphaComponent];
+    return Legible(PaletteColor(rgb, index) ?: color, background, ink, target);
+}
 NSColor *RSStyleCreationColor(NSColor *color, RSGraph *graph, BOOL fill)
 {
     NSColor *background=[graph.backgroundColor colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
@@ -169,6 +204,8 @@ static void Edit(NSMutableArray *edits, id object, NSString *key, id value)
     id current=[object valueForKey:key];
     if ([key isEqual:@"creationDefaults"] && RSCreationDefaultsEqual(current,value)) return;
     if ([current isKindOfClass:NSColor.class] && [value isKindOfClass:NSColor.class] && SameColor(current,value)) return;
+    // A width read back from a document can differ from the computed one in its last bits.
+    if ([current isKindOfClass:NSNumber.class] && [value isKindOfClass:NSNumber.class] && fabs([current doubleValue]-[value doubleValue])<0.0005) return;
     if (![current isEqual:value]) [edits addObject:@[object, key, value?:NSNull.null]];
 }
 
@@ -212,9 +249,19 @@ NSFont *RSStyleFont(NSUInteger index, RSGraph *graph, RSTextLabel *label, NSFont
     // Editorial draws new lines and fills in its accent blue and tick numbers in a softer grey.
     const unsigned accents[] = {0x30343B, 0x443D35, 0xF3EEDC, 0x24374D, 0x1D5FA8};
     const unsigned ticks[] = {0x30343B, 0x443D35, 0xF3EEDC, 0x24374D, 0x4B5159};
+    // Line weight and fill strength, relative to Paper: Studio bold with strong washes, Editorial fine
+    // rules (lighter washes would fall under the fills' contrast target and be darkened toward the ink),
+    // Chalkboard and Sketch a little heavier, like chalk and pen. The preset a
+    // graph has now is the one whose background it has (any other background counts as Paper), so
+    // presets apply in any order and back.
+    const CGFloat strokes[] = {1, 1.15, 1.3, 1.45, 0.75};
+    const CGFloat washes[] = {1, 1, 1.25, 1.6, 1};
     const BOOL editorial = index == 4;
     NSColor *background = Ink(backgrounds[index]), *ink = Ink(inks[index]), *accent = Ink(accents[index]), *tickInk = Ink(ticks[index]);
     RSGraph *graph = self.graph;
+    NSUInteger current = 0;
+    for (NSUInteger preset = 0; preset < RSStylePresetNames().count; preset++)
+        if (SameColor(graph.backgroundColor, Ink(backgrounds[preset]))) current = preset;
     NSMutableArray *edits = [NSMutableArray array];
     Edit(edits, graph, @"creationDefaults", @{@"font-name":(index==1 || index==2)?@"Kalam-Regular":@"HelveticaNeue",@"line-color":accent,@"fill-color":[accent colorWithAlphaComponent:editorial?0.3:0.25],@"text-color":ink});
     Edit(edits, graph, @"backgroundColor", background);
@@ -241,16 +288,22 @@ NSFont *RSStyleFont(NSUInteger index, RSGraph *graph, RSTextLabel *label, NSFont
         }];
         [label.attributedString enumerateAttribute:NSForegroundColorAttributeName inRange:NSMakeRange(0, text.length) options:0 usingBlock:^(NSColor *color, NSRange range, BOOL *stop) {
             BOOL neutral=Neutral(color);
-            NSColor *replacement=[graph isAxisLabel:label] || neutral || !color ? [(label.isAxisTickLabel?tickInk:ink) colorWithAlphaComponent:color?color.alphaComponent:1] : Legible(color,background,ink,4.5);
+            NSColor *replacement=[graph isAxisLabel:label] || neutral || !color ? [(label.isAxisTickLabel?tickInk:ink) colorWithAlphaComponent:color?color.alphaComponent:1] : PresetDataColor(color,index,background,ink,4.5);
             // Finish neutral classification now so the mapped color is a fixed point.
             if (Neutral(replacement)) replacement=[(label.isAxisTickLabel?tickInk:ink) colorWithAlphaComponent:replacement.alphaComponent];
             if (!SameColor(color,replacement)) [text addAttribute:NSForegroundColorAttributeName value:replacement range:range];
         }];
         Edit(edits, label, @"attributedString", text);
     }
+    for (RSGraphElement *line in graph.Lines)
+        Edit(edits, line, @"width", @(round(line.width / strokes[current] * strokes[index] * 1000) / 1000));
     for (NSArray *elements in @[graph.Lines, graph.Vertices, graph.Fills])
-        for (RSGraphElement *element in elements)
-            Edit(edits, element, @"color", Legible(element.color, background, ink, elements==graph.Fills?1.5:3));
+        for (RSGraphElement *element in elements) {
+            NSColor *color = element.color;
+            if (elements == graph.Fills && color)
+                color = [color colorWithAlphaComponent:round(MIN(1, color.alphaComponent / washes[current] * washes[index]) * 10000) / 10000];
+            Edit(edits, element, @"color", PresetDataColor(color, index, background, ink, elements==graph.Fills?1.5:3));
+        }
     if (!edits.count) return NO;
     [self.undoer endRepetitiveUndo];
     NSUndoManager *undo = graph.undoManager;
