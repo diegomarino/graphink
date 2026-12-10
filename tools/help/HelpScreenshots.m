@@ -295,10 +295,66 @@ static void CaptureAll(void) {
     for (NSWindow *each in [NSApplication sharedApplication].windows) Check(!each.visible, [@"No window was shown: " stringByAppendingString:each.title]);
 }
 
+// Whole windows, title bar and sidebar included, for the directory screenshots that
+// tools/site/press composes (capture-screenshots.py --press).
+static const NSSize PressContent = {1280, 780};
+static void WriteWindow(GraphWindowController *owner, NSString *name) {
+    NSView *frame = owner.window.contentView.superview;
+    Write(frame, frame.bounds, name);
+}
+static void CapturePress(void) {
+    // The hero: the tax incidence lesson with its demand line selected and the Style section open.
+    GraphDocument *tax = OpenCopy(@"Examples/Microeconomics/03-tax-incidence-and-welfare.graphink", @"Tax Incidence and Welfare");
+    GraphWindowController *owner = Window(tax, PressContent);
+    Zoom(owner, @"Fit");
+    Section(owner, 0);
+    RSLine *demand = nil;  // the downward-sloping line
+    for (RSLine *line in tax.editor.graph.userLineElements)
+        if ((line.endPoint.y - line.startPoint.y) * (line.endPoint.x - line.startPoint.x) < 0) demand = line;
+    Check(demand != nil, @"The demand line");
+    Select(owner, demand);
+    WriteWindow(owner, @"press-window-lesson");
+    [tax close];
+
+    // A lesson to start from: income and substitution effects, nothing selected.
+    GraphDocument *effects = OpenCopy(@"Examples/Microeconomics/10-income-and-substitution-effects.graphink", @"Income and Substitution Effects");
+    owner = Window(effects, PressContent);
+    Zoom(owner, @"Fit");
+    Section(owner, 2);
+    WriteWindow(owner, @"press-window-example");
+    [effects close];
+
+    // A pasted table with its best-fit line, the points selected in the Data Points section.
+    GraphDocument *scores = NewDocument(@"Test Scores");
+    [scores.editor setCanvasSize:CGSizeMake(1080, 800)];  // the examples' page, so text keeps its usual size
+    owner = Window(scores, PressContent);
+    Paste(owner, Scores);
+    Zoom(owner, @"Fit");
+    RSGraph *graph = scores.editor.graph;
+    Check(graph.userVertexElements.count == 11, @"Pasted 11 points");
+    RSGroup *points = graph.userVertexElements;
+    [graph changeLineTypeOf:points toConnectMethod:RSConnectLinearRegression];
+    Clean(scores);  // no "Edited" under the title
+    Section(owner, 3);
+    Select(owner, points);
+    WriteWindow(owner, @"press-window-paste");
+    [scores close];
+
+    // A chart built from official data.
+    GraphDocument *data = OpenCopy(@"Examples/Data/house-prices-and-wages.graphink", @"House Prices and Wages in Real Terms, Spain");
+    owner = Window(data, PressContent);
+    Zoom(owner, @"Fit");
+    Section(owner, 1);
+    WriteWindow(owner, @"press-window-data");
+    [data close];
+
+    for (NSWindow *each in [NSApplication sharedApplication].windows) Check(!each.visible, [@"No window was shown: " stringByAppendingString:each.title]);
+}
+
 int main(int argc, const char *argv[]) {
     int status = 0;
     @autoreleasepool { @try {
-        Check(argc >= 3, @"Usage: screenshots OUTPUT_DIR REPOSITORY_ROOT");
+        Check(argc >= 3, @"Usage: screenshots OUTPUT_DIR REPOSITORY_ROOT [--press]");
         Directory = @(argv[1]); Root = @(argv[2]);
         Written = [NSMutableArray array];
         [(Class)NSBundle.mainBundle.principalClass sharedApplication];
@@ -314,7 +370,7 @@ int main(int argc, const char *argv[]) {
         Check([lifecycle isKindOfClass:NSClassFromString(@"AppController")], @"OFControllerClass is the production AppController");
         [lifecycle didInitialize]; [lifecycle startedRunning];
         [NSApplication sharedApplication].delegate = (id <NSApplicationDelegate>)lifecycle;
-        CaptureAll();
+        if (argc >= 4 && strcmp(argv[3], "--press") == 0) CapturePress(); else CaptureAll();
         Check([lifecycle requestTermination] == OFControllerTerminateNow, @"Fixture lifecycle refused termination");
         [lifecycle willTerminate];
         [PrivatePasteboard releaseGlobally];

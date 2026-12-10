@@ -27,7 +27,10 @@ parser.add_argument("--products", required=True, type=Path, help="Exact current-
 parser.add_argument("--objects", required=True, type=Path, help="Matching Graphink.LinkFileList from that build")
 parser.add_argument("--output", required=True, type=Path, help="Fresh directory for the fixture and the images; existing paths refused")
 parser.add_argument("--install", action="store_true", help="Copy the images into the help book")
+parser.add_argument("--press", action="store_true", help="Draw the whole windows for tools/site/press instead of the help images")
 args = parser.parse_args()
+if args.press and args.install:
+    parser.error("--press images are not help images; --install does not apply")
 root = Path(__file__).resolve().parents[2]
 book_images = root / "GraphSketcher/App/English.lproj/Graphink Help/images"
 products, output = args.products.resolve(), args.output.resolve()
@@ -79,7 +82,7 @@ if compiled.returncode:
     raise SystemExit("Compilation failed; inspect " + str(output / "compile.log"))
 images = output / "images"
 images.mkdir()
-run = subprocess.run([str(contents / "MacOS/screenshots"), str(images), str(root), "-ApplePersistenceIgnoreState", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"], capture_output=True)
+run = subprocess.run([str(contents / "MacOS/screenshots"), str(images), str(root), *(["--press"] if args.press else []), "-ApplePersistenceIgnoreState", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"], capture_output=True)
 log = run.stdout + run.stderr
 (output / "screenshots.log").write_bytes(log)
 print(log.decode(errors="replace"))
@@ -88,7 +91,8 @@ if before != after:
     raise SystemExit("FAIL the real application preference domains changed; inspect " + str(output))
 if run.returncode or b"PASS help screenshots" not in log or any(m in log for m in (b"ASSERT failed", b"Assertion Failed:", b"Exception raised:", b"FAIL ")):
     raise SystemExit("FAIL help screenshots; inspect " + str(output / "screenshots.log"))
-shutil.copy2(root / "site/assets/brand/app-icon-256.png", images / "icon.png")
+if not args.press:
+    shutil.copy2(root / "site/assets/brand/app-icon-256.png", images / "icon.png")
 total = sum(path.stat().st_size for path in images.glob("*.png"))
 print(f"{len(list(images.glob('*.png')))} images, {total / 1024:.0f} KiB, in {images}")
 if args.install:
