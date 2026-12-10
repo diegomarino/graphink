@@ -21,7 +21,7 @@ by [`tools/site/press/`](../tools/site/press/README.md). Keep this file in step 
 | Languages | English |
 | Categories | Education · Graphics & Design · Productivity |
 | Tags | graphs, charts, plotting, diagrams, economics, microeconomics, education, teaching, data visualization, PDF export, open source, GraphSketcher |
-| Alternatives to | GraphSketcher, Grapher, Desmos, GeoGebra, Numbers and Excel charts |
+| Alternatives to | Grapher, Desmos, GeoGebra, Numbers and Excel charts |
 
 ## Links
 
