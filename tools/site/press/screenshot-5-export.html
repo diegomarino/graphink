@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="press.css">
+<style>
+.stage { top: 500px; left: 140px; transform: none; width: 2100px; }
+.term { position: absolute; z-index: 2; right: 150px; top: 960px; width: 1260px; border-radius: 20px; overflow: hidden;
+  background: #1d2530; color: #d8e0e8; font: 500 30px/1.6 var(--mono);
+  box-shadow: 0 4px 6px rgb(0 0 0 / 0.2), 0 60px 100px rgb(26 36 45 / 0.35); }
+.term .bar { height: 56px; background: #2a333f; display: flex; align-items: center; gap: 14px; padding: 0 22px; }
+.term .bar i { width: 22px; height: 22px; border-radius: 50%; background: #ff5f57; }
+.term .bar i:nth-child(2) { background: #febc2e; } .term .bar i:nth-child(3) { background: #28c840; }
+.term pre { margin: 0; padding: 30px 38px 36px; font: inherit; white-space: pre-wrap; }
+.term b { color: #7fc8e8; font-weight: 500; } .term em { color: #8b97a4; font-style: normal; }
+</style></head><body>
+<div class="top">
+  <h1>Export anywhere, <span class="ink">or script it.</span></h1>
+  <p class="sub">PDF, SVG, EPS, PNG, JPEG and TIFF at up to 300 DPI, from the app or the <code>graphink</code> command.</p>
+</div>
+<div class="stage"><img class="win" src="sources/press-window-data.png" alt=""></div>
+<div class="term"><div class="bar"><i></i><i></i><i></i></div><pre><b>$</b> graphink render tax.graphink -o tax.pdf
+<em>wrote tax.pdf (PDF, 1080 × 800 pt)</em>
+<b>$</b> graphink render tax.graphink -o tax.png --dpi 300
+<em>wrote tax.png (4500 × 3333 px at 300 DPI)</em>
+<b>$</b> graphink create market.json -o market.graphink
+<em>wrote market.graphink (900 × 700 pt; 7 vertices,
+4 lines, 2 fills, 6 labels)</em></pre></div>
+</body></html>

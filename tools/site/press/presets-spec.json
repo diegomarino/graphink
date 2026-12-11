@@ -1,0 +1,17 @@
+{
+  "graphink": 1,
+  "$comment": "The graph shown in every style preset on screenshot-4-styles (press.js README).",
+  "title": "Market Equilibrium",
+  "page": {"width": 900, "height": 700},
+  "x": {"title": "Quantity", "min": 0, "max": 12, "step": 2},
+  "y": {"title": "Price", "min": 0, "max": 12, "step": 2},
+  "objects": [
+    {"type": "fill", "points": [[0, 11], [0, 6], [5, 6]], "color": "blue", "label": "CS"},
+    {"type": "fill", "points": [[0, 6], [0, 1.5], [5, 6]], "color": "orange", "label": "PS"},
+    {"type": "line", "points": [[0, 11], [5, 6], [10, 1]], "color": "blue", "label": {"text": "Demand", "position": 0.85}},
+    {"type": "line", "points": [[0, 1.5], [5, 6], [10.5, 10.95]], "color": "orange", "label": {"text": "Supply", "position": 0.85}},
+    {"type": "line", "points": [[0, 6], [5, 6]], "color": "guide", "width": 1, "dash": "dashed"},
+    {"type": "line", "points": [[5, 0], [5, 6]], "color": "guide", "width": 1, "dash": "dashed"},
+    {"type": "point", "at": [5, 6], "label": "E"}
+  ]
+}
