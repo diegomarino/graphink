@@ -12,6 +12,7 @@
 #import "RSInspectorSidebar.h"
 #import "RSMissingFonts.h"
 #import "RSMode.h"
+#import "RSModernImages.h"
 #import "RSNewFromCatalog.h"
 #import "RSPageGeometry.h"
 #import "RSStylePresets.h"
@@ -365,6 +366,8 @@ int main(int argc, const char *argv[]) {
         Check([NSPasteboard generalPasteboard] == PrivatePasteboard, @"Paste reads the private pasteboard");
         NSError *error = nil;
         Check(RSRegisterStyleFonts(NSBundle.mainBundle, &error), [NSString stringWithFormat:@"The bundled fonts register as main.m does: %@", error]);
+        Check(RSRegisterModernImages(NSBundle.mainBundle, &error), [NSString stringWithFormat:@"The toolbar and inspector artwork registers as main.m does: %@", error]);
+        Check(RSRegisterModernCursors(NSBundle.mainBundle, &error), [NSString stringWithFormat:@"The tool cursors register as main.m does: %@", error]);
         [NSApplication sharedApplication].appearance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
         OFController *lifecycle = OFController.sharedController;
         Check([lifecycle isKindOfClass:NSClassFromString(@"AppController")], @"OFControllerClass is the production AppController");
