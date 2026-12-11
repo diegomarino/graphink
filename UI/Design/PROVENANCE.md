@@ -37,8 +37,9 @@ no original visual geometry was imported. Small numeric/title cues are drawn
 paths; no SF Symbols or font glyphs are embedded in production PDFs.
 
 Production/meanings.json maps each legacy name to its master, point dimensions,
-template policy and control meaning. The exact loader contract is separately
-stored at GraphSketcher/App/Images/Modern/manifest.json. Exported PDFs use the
+template policy and control meaning. The PDFs were first shipped in
+GraphSketcher/App/Images/Modern with a loader manifest; they now ship in
+GraphSketcher/App/Images/Icons.xcassets (see below). Exported PDFs use the
 existing librsvg/Cairo pipeline; the committed light/dark proof is rasterized
 from those PDFs with Poppler and recolored using their alpha. Pillow's bundled
 font labels the proof only. No new dependencies were installed.
@@ -63,3 +64,14 @@ directly for this project on the same 24-unit grid with the family's 1.5-unit
 round stroke; no external icon geometry was imported. Only its PDF was
 re-exported through the existing librsvg command, and the vector/integrity and
 rendering checks passed.
+
+## Legacy images removed (2026-12-11)
+
+The 54 PDFs moved, byte for byte, from Images/Modern/gs-<name>.pdf to
+Images/Icons.xcassets/<name>.imageset/<name>.pdf, so nibs and code load them
+by name with no launch-time registration. The original toolbar, inspector and
+error-bar images they replaced (75 files with their @2x variants), the seven
+unused cursors under Images/Cursors and the two unused fancy-checkbox images
+were deleted. asset-inventory.json is kept as the hash baseline of those
+originals; check-production-icons.py now asserts they are absent, and that
+experimental.png, the only original still shipped, is unchanged.

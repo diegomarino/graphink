@@ -7,8 +7,9 @@ import tempfile
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
-MODERN = HERE.parent.parent / 'GraphSketcher/App/Images/Modern'
-images = json.loads((MODERN / 'manifest.json').read_text())['images']
+CATALOG = HERE.parent.parent / 'GraphSketcher/App/Images/Icons.xcassets'
+meanings = json.loads((HERE / 'Production/meanings.json').read_text())
+images = [dict(item, name=name) for name, item in meanings.items()]
 proof = Image.new('RGB', (2424, 1508), '#e9edf1')
 draw = ImageDraw.Draw(proof)
 # Pillow's bundled font only labels the proof; production PDFs contain no fonts.
@@ -20,7 +21,7 @@ with tempfile.TemporaryDirectory(prefix='gs-icon-render-') as temporary:
         name = item['name']
         prefix = temporary / name
         subprocess.run(['pdftocairo', '-r', '144', '-singlefile', '-png', '-transp',
-                        str(MODERN / item['file']), str(prefix)], check=True,
+                        str(CATALOG / f'{name}.imageset' / f'{name}.pdf'), str(prefix)], check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         # Poppler's PNG alpha retains the template's semitransparent context.
         with Image.open(prefix.with_suffix('.png')) as rendered:

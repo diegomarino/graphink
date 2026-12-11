@@ -7,9 +7,10 @@ excluded. Sole implementation worktree: `.worktrees/graphink-branding`.
 
 The only active custom-pointer constructors were RSGraphView initWithFrame:
 DrawCursor.tiff (16×16, one bitmap, hotspot 0,15) and FillCursor.tiff (16×16,
-one bitmap, hotspot 0,2). All seven historical files under Images/Cursors remain
-byte-exact, including uncalled MarkerCursor/MarkerCursor_old/PenCursor and
-arrow16/ibeam16. No existing notices or source-header licenses were changed.
+one bitmap, hotspot 0,2). The seven historical files under Images/Cursors, including
+the uncalled MarkerCursor/MarkerCursor_old/PenCursor and arrow16/ibeam16, were deleted
+on 2026-12-11 once nothing referenced them. No existing notices or source-header
+licenses were changed.
 
 RSGraphView owns/releases both cursors; chooseCursor selects them only in
 RS_draw/RS_fill. Modify returns NSCursor.arrowCursor; Text returns IBeamCursor.
@@ -29,10 +30,10 @@ legacy cursors, stock symbols, external art or generated raster inputs.
 Both images are **20 logical points** with native PDF representations. Editable
 SVGs, transparent 20/40px PNG proofs and the illustrative surface proof are retained
 here. The two PDFs alone are bundled in the small ModernCursors resource folder.
-The existing 54-icon manifest and original-85 checks remain unchanged. Separate
-GraphinkDrawCursor/GraphinkFillCursor aliases avoid reassigning legacy filenames.
-RSModernImages registers and validates both pointers at startup, independently
-from its existing 54-image function. Missing/invalid pointer resources fail startup.
+Separate GraphinkDrawCursor/GraphinkFillCursor aliases avoid reassigning any other
+image name. RSModernImages registers and validates both pointers at startup; the
+54 toolbar and inspector icons need no registration (they ship in
+Images/Icons.xcassets). Missing/invalid pointer resources fail startup.
 
 ## Hotspot calibration and evidence
 

@@ -1,22 +1,26 @@
 # Graphink control glyphs (original vector family)
 
 The toolbar and inspector images of the Mac app: 54 original SVG masters and the PDFs the app
-loads. `GraphSketcher/App/RSModernImages.m` registers them before `NSApplicationMain` under
-their original names, so nibs and code keep requesting the legacy names.
+loads. The PDFs ship in the asset catalog `GraphSketcher/App/Images/Icons.xcassets` under the
+names nibs, `Graph.toolbar` and code request (`lockIcon`, `axisTitleX`...). The original
+images of those names are deleted, so nothing (the app, a check, the help screenshot tool)
+can load them, and no registration step runs at launch.
 
 ## Production deliverables
 
 - [54 original editable SVG masters](Production) and
   [machine-readable meanings/provenance index](Production/meanings.json).
-- [Loader manifest](../../GraphSketcher/App/Images/Modern/manifest.json) and
-  all 54 referenced `gs-<legacyName>.pdf` files in that same Modern directory.
-- [Per-file original hashes and dimensions](asset-inventory.json) and
+- [The asset catalog](../../GraphSketcher/App/Images/Icons.xcassets): one
+  `<name>.imageset` per icon, holding `<name>.pdf` and its `Contents.json`.
+- [Per-file hashes and dimensions of the 85 original images](asset-inventory.json), a
+  baseline from 2026-11-12 (all but `experimental.png` are now deleted), and
   [provenance](PROVENANCE.md).
 
 Coverage: all 18 toolbar names; all 35 used inspector images/sections; the used
 12×51pt error-bar sheet diagram. No fancy-checkbox files, cursors, experimental
-badge, branding, app/document icons or dependency assets. All originals and
-licenses remain in place. Generated shape/dash menu artwork is Objective-C,
+badge, branding, app/document icons or dependency assets. The originals these
+replace, the cursors and the fancy checkboxes were deleted on 2026-12-11; licenses
+are unchanged. Generated shape/dash menu artwork is Objective-C,
 outside these exported resource names.
 
 Toolbar masters use the authorized 24pt grid, 1.5pt rounded strokes and graph
@@ -26,33 +30,29 @@ samples, 14×18pt canvas indicators and 84×12pt arrow illustrations. Tiny
 illustrations use a calibrated 1.25pt stroke. All masters contain geometry,
 not fonts, embedded legacy art or raster images.
 
-## Loader contract
+## Catalog contract
 
-`Modern/manifest.json` has exactly one `images` array. Every entry contains
-exactly `name`, `file`, `width`, `height`, `template`. Names are legacy basenames;
-files are unique `gs-<legacyName>.pdf` leaves in Modern; sizes are positive
-point dimensions. All 54 entries currently use `template: true`. Reduced alpha
-is intentional for contextual axes, transparent-window and disabled previews.
+`Icons.xcassets` holds exactly 54 imagesets, one per name in Production/meanings.json.
+Each holds one single-scale PDF named after the imageset and a `Contents.json` with
+`preserves-vector-representation` and `template-rendering-intent` (`template` for all 54
+today; reduced alpha is intentional for contextual axes, transparent-window and disabled
+previews). actool compiles it into `Assets.car`; AppKit takes each image's point size from
+its PDF page box, which matches the original image's size and the master's viewBox.
 
-Control meanings and source names live separately in Production/meanings.json,
-so the loader schema stays exact. Modern contains only the 54 PDFs and its
-manifest: no same-basename PNG/TIFF alternatives. PDFs have their own correct
-point-sized page boxes as well as manifest sizing.
+Control meanings, sizes and source names live in Production/meanings.json. No PNG, TIFF or
+PDF of these names exists outside the catalog: a loose file of the same name would compete
+with it.
 
-The app side (the folder reference, loading before `NSApplicationMain`, the
-setSize/setTemplate/setName aliases, visible failures for missing or invalid
-resources) is `RSModernImages.m`. Native section labels, tooltips, localization and
-accessibility come from the app, not the artwork: the sidebar's sections are labelled
-Style, Axes, Canvas and Data. Keep the early registration: existing nib, configuration
-and dynamic callers request the original names.
+Native section labels, tooltips, localization and accessibility come from the app, not
+the artwork: the sidebar's sections are labelled Style, Axes, Canvas and Data.
 
 ## Reproduce and verify
 
 Use existing Python 3/Pillow, librsvg and Poppler; no new packages were added.
 Export reads SVG masters; it does not recreate their geometry from legacy art.
-Default export regenerates only the named Modern PDFs and manifest, writing
-the manifest after every conversion succeeds. Export failure is nonzero and
-partial outputs are retained; do not hand off a failed regeneration.
+Default export regenerates the 54 imagesets in Icons.xcassets (PDF and
+Contents.json). Export failure is nonzero and partial outputs are retained;
+do not hand off a failed regeneration.
 
 ```sh
 python3 UI/Design/export-production-icons.py --help
@@ -62,9 +62,10 @@ python3 UI/Design/check-production-rendering.py
 ```
 
 Use `--output` with a new directory to export a review copy instead. Checks
-pin all 54 names and original inspector sizes, the exact loader schema,
-source geometry-only elements, one-page PDF boxes, zero raster PDF images,
-original hashes, unclipped/nonempty rendered alpha and SVG/PDF alpha agreement.
+pin all 54 names and original inspector sizes, the exact catalog layout and
+template intent, source geometry-only elements, one-page PDF boxes, zero raster
+PDF images, the removal of the originals, unclipped/nonempty rendered alpha and
+SVG/PDF alpha agreement.
 The rendering check renders every exported PDF in light and dark, using
 transient raster intermediates. PDF creation timestamps may vary; the SVG
 masters are the reproducible geometric authority. Product builds need none
@@ -79,5 +80,6 @@ of these export tools because the PDFs are pre-generated and committed.
   the four-section icon and label selector, as later implemented. Its menu presentation and
   sample values were design proposals; the native controls are the app's.
 
-File and render checks establish resource completeness and geometry, not AppKit alias lookup,
-custom-cell tinting, Retina optical quality or VoiceOver behavior, which are native checks.
+File and render checks establish resource completeness and geometry. `Checks/ModernImagesChecks.m`
+loads the 54 images from a built app (see docs/CONTRIBUTING-CI.md); custom-cell tinting, Retina
+optical quality and VoiceOver behavior remain native checks.
