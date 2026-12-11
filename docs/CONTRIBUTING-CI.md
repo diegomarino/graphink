@@ -16,6 +16,7 @@ and path, OmniGroup pin) live in one file: [`.github/ci.env`](../.github/ci.env)
 | [`pr-title.yml`](../.github/workflows/pr-title.yml) | PR opened, edited, updated | Ubuntu | commitlint on the PR title (Conventional Commits) |
 | [`release-tag.yml`](../.github/workflows/release-tag.yml) "Release" | manual on `main`, no inputs | Ubuntu | computes the next version, checks there is something to release, tags `main` and starts the tag pipeline |
 | [`release.yml`](../.github/workflows/release.yml) "Release build" | tag `vYYYY.M.n`, or manual on a tag ref | hosted macOS + Ubuntu | builds and checks the tag, packages `Graphink.dmg`, then publishes the GitHub Release after approval |
+| [`pages.yml`](../.github/workflows/pages.yml) "Pages" | push to `main` that changes `site/`, manual on `main` | Ubuntu | uploads `site/` as it is and deploys it to GitHub Pages (`github-pages` environment) |
 
 All actions are pinned by commit SHA, with the version in a comment.
 Dependabot ([`dependabot.yml`](../.github/dependabot.yml)) proposes weekly
@@ -465,10 +466,12 @@ Repository settings:
 
 ## Pages
 
-The project site is not in this repository yet: it is added, with its Pages
-workflow, after review. `PAGES_URL` in `.github/ci.env` and the About box's
-"Graphink documentation" link already name its address,
-`https://diegomarino.github.io/graphink/`.
+[`pages.yml`](../.github/workflows/pages.yml) publishes `site/` to
+`https://diegomarino.github.io/graphink/` (`PAGES_URL` in `.github/ci.env`, and the About box's
+"Graphink documentation" link) whenever a push to `main` changes it, or from the Actions tab.
+There is no build step: what is committed is what is served, so `site/manual/` must be rebuilt and
+committed with the help book (the fast checks enforce it). Repository settings: Settings › Pages ›
+Source "GitHub Actions"; the `github-pages` environment it creates deploys from `main` only.
 
 ## Running the checks locally
 
