@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the owned SVG masters to the coordinator's Modern resource folder."""
+"""Export the owned SVG masters into the app's icon asset catalog."""
 import argparse
 import json
 from pathlib import Path
@@ -7,35 +7,44 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
-DEFAULT = HERE.parent.parent / 'GraphSketcher/App/Images/Modern'
+DEFAULT = HERE.parent.parent / 'GraphSketcher/App/Images/Icons.xcassets'
+
+
+def image_set(name, template):
+    """Contents.json of one imageset: a single vector PDF, sized by its own page box."""
+    return {
+        'images': [{'filename': f'{name}.pdf', 'idiom': 'universal'}],
+        'info': {'author': 'xcode', 'version': 1},
+        'properties': {'preserves-vector-representation': True,
+                       'template-rendering-intent': 'template' if template else 'original'},
+    }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
-        epilog='Example: python3 UI/Design/export-production-icons.py --output /private/tmp/gs-modern-review')
+        epilog='Example: python3 UI/Design/export-production-icons.py --output /private/tmp/gs-icons-review.xcassets')
     parser.add_argument('--output', type=Path, default=DEFAULT,
-                        help='Destination; regenerates only the named PDFs and manifest.json (default: app Images/Modern).')
+                        help='Asset catalog to write; regenerates only the named imagesets (default: app Images/Icons.xcassets).')
     args = parser.parse_args()
     meanings = json.loads((HERE / 'Production/meanings.json').read_text())
-    images = []
     for name, item in meanings.items():
         assert name and '/' not in name and '\\' not in name
         assert item['source'] == f'gs-{name}.svg'
         assert item['width'] > 0 and item['height'] > 0 and type(item['template']) is bool
-        source = HERE / 'Production' / item['source']
-        root = ET.parse(source).getroot()
+        root = ET.parse(HERE / 'Production' / item['source']).getroot()
         assert root.get('viewBox') == f'0 0 {item["width"]:g} {item["height"]:g}'
-        images.append(dict(name=name, file=f'gs-{name}.pdf', width=item['width'],
-                           height=item['height'], template=item['template']))
-    assert len(images) == 54 and len({i['file'] for i in images}) == 54
+    assert len(meanings) == 54
     args.output.mkdir(parents=True, exist_ok=True)
-    for image in images:
+    (args.output / 'Contents.json').write_text(json.dumps({'info': {'author': 'xcode', 'version': 1}}, indent=2) + '\n')
+    for name, item in meanings.items():
+        folder = args.output / f'{name}.imageset'
+        folder.mkdir(exist_ok=True)
+        # The PDF page box (width x height points at 72 dpi) is the size AppKit gives the image.
         subprocess.run(['rsvg-convert', '--format', 'pdf', '--dpi-x', '72', '--dpi-y', '72',
-                        '--output', str(args.output / image['file']),
-                        str(HERE / 'Production' / (image['file'][:-4]+'.svg'))], check=True)
-    # Publish the index last, after every converter completed successfully.
-    (args.output / 'manifest.json').write_text(json.dumps({'images': images}, indent=2)+'\n')
-    print(f'Exported {len(images)} PDFs and manifest.json to {args.output}')
+                        '--output', str(folder / f'{name}.pdf'),
+                        str(HERE / 'Production' / item['source'])], check=True)
+        (folder / 'Contents.json').write_text(json.dumps(image_set(name, item['template']), indent=2) + '\n')
+    print(f'Exported {len(meanings)} imagesets to {args.output}')
 
 
 if __name__ == '__main__':

@@ -1,5 +1,8 @@
 #import <AppKit/AppKit.h>
-#import "RSModernImages.h"
+
+// The toolbar and inspector icons of a built Graphink.app: Images/Icons.xcassets is the only
+// source of these names, with no registration step. Usage: modern-images APP MEANINGS_JSON
+// (UI/Design/Production/meanings.json gives each name's point size and template flag).
 
 static void check(BOOL condition, NSString *message)
 {
@@ -9,105 +12,70 @@ static void check(BOOL condition, NSString *message)
     }
 }
 
+static NSData *render(NSImage *image, CGFloat scale)
+{
+    NSSize size = image.size;
+    NSBitmapImageRep *rep = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:(NSInteger)(size.width * scale) pixelsHigh:(NSInteger)(size.height * scale) bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0] autorelease];
+    rep.size = size;
+    [NSGraphicsContext saveGraphicsState];
+    [NSGraphicsContext setCurrentContext:[NSGraphicsContext graphicsContextWithBitmapImageRep:rep]];
+    [image drawInRect:NSMakeRect(0, 0, size.width, size.height) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1];
+    [NSGraphicsContext restoreGraphicsState];
+    return [NSData dataWithBytes:rep.bitmapData length:(NSUInteger)(rep.bytesPerRow * rep.pixelsHigh)];
+}
+
+static NSUInteger coveredPixels(NSData *rgba)
+{
+    const unsigned char *bytes = rgba.bytes;
+    NSUInteger count = 0;
+    for (NSUInteger i = 3; i < rgba.length; i += 4)
+        count += bytes[i] != 0;
+    return count;
+}
+
 int main(int argc, const char *argv[])
 {
     @autoreleasepool {
-        check(argc == 2, @"Pass an app bundle path");
+        check(argc == 3, @"Pass an app bundle path and UI/Design/Production/meanings.json");
         NSBundle *bundle = [NSBundle bundleWithPath:[NSString stringWithUTF8String:argv[1]]];
-        NSError *error = nil;
-        check(RSRegisterModernImages(bundle, &error), [error description]);
-        NSArray *entries = [NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfURL:[bundle URLForResource:@"manifest" withExtension:@"json" subdirectory:@"Modern"]] options:0 error:NULL][@"images"];
-        NSSet *requiredNames = [NSSet setWithArray:@[
-            @"arrowEndsDisabled",
-            @"arrowEndsEnabled",
-            @"axisPlacementBothEdgesX",
-            @"axisPlacementBothEdgesY",
-            @"axisPlacementEdgeX",
-            @"axisPlacementEdgeY",
-            @"axisPlacementNoneX",
-            @"axisPlacementNoneY",
-            @"axisPlacementOriginX",
-            @"axisPlacementOriginY",
-            @"axisTickLabelsX",
-            @"axisTickLabelsY",
-            @"axisTickMarksX",
-            @"axisTickMarksY",
-            @"axisTitleX",
-            @"axisTitleY",
-            @"canvasHeight",
-            @"canvasWidth",
-            @"copyAsImageIcon",
-            @"detachIcon",
-            @"drawTool",
-            @"errorBarsIcon",
-            @"errorbar-for-sheet",
-            @"fillTool",
-            @"gridDisplayHorizontal",
-            @"gridDisplayVertical",
-            @"groupIcon",
-            @"hideGridIcon",
-            @"inspectorAxes",
-            @"inspectorCanvas",
-            @"inspectorData",
-            @"inspectorIcon",
-            @"inspectorStyle",
-            @"interpolateIcon",
-            @"lineTypeBestFit",
-            @"lineTypeCurved",
-            @"lineTypeNone",
-            @"lineTypeStraight",
-            @"lockIcon",
-            @"modifyTool",
-            @"opaqueWindowIcon",
-            @"pointTypeHorizontalBar",
-            @"pointTypeNone",
-            @"pointTypePoint",
-            @"pointTypeTick",
-            @"pointTypeVerticalBar",
-            @"scaleDownIcon",
-            @"shadowNone",
-            @"shadowStrong",
-            @"showGridIcon",
-            @"textTool",
-            @"transparentWindowIcon",
-            @"ungroupIcon",
-            @"unlockIcon"
-        ]];
-        check([[NSSet setWithArray:[entries valueForKey:@"name"]] isEqualToSet:requiredNames] && entries.count == requiredNames.count, @"Complete inventoried toolbar/inspector alias set");
-        for (NSDictionary *entry in entries) {
-            NSImage *image = [NSImage imageNamed:entry[@"name"]];
-            check(image && image.isValid, entry[@"name"]);
-            check([entry[@"file"] isEqualToString:[NSString stringWithFormat:@"gs-%@.pdf", entry[@"name"]]], @"Expected original resource mapping");
-            check(image.isTemplate == [entry[@"template"] boolValue], @"Template state");
-            check(NSEqualSizes(image.size, NSMakeSize([entry[@"width"] doubleValue], [entry[@"height"] doubleValue])), @"Logical size");
-            NSPDFImageRep *rep = (NSPDFImageRep *)image.representations.firstObject;
-            check([rep isKindOfClass:[NSPDFImageRep class]], @"Resolution-independent PDF representation");
-            NSData *source = [NSData dataWithContentsOfURL:[bundle URLForResource:entry[@"file"] withExtension:nil subdirectory:@"Modern"]];
-            check([rep.PDFRepresentation isEqualToData:source], @"Alias resolves to its original vector bytes");
-        }
-        check([NSImage imageNamed:@"lockIcon"] && [NSImage imageNamed:@"unlockIcon"] && ![[NSImage imageNamed:@"lockIcon"] isEqual:[NSImage imageNamed:@"unlockIcon"]], @"Lock and unlock remain distinct");
-        check([NSImage imageNamed:@"groupIcon"] && [NSImage imageNamed:@"ungroupIcon"] && ![[NSImage imageNamed:@"groupIcon"] isEqual:[NSImage imageNamed:@"ungroupIcon"]], @"Group and ungroup remain distinct");
+        check(bundle != nil, @"App bundle");
+        NSDictionary *meanings = [NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfFile:[NSString stringWithUTF8String:argv[2]]] options:0 error:NULL];
+        check([meanings isKindOfClass:[NSDictionary class]] && meanings.count == 54, @"54 named icons in meanings.json");
 
-        NSString *root = [NSTemporaryDirectory() stringByAppendingPathComponent:[[NSUUID UUID] UUIDString]];
-        NSString *resources = [root stringByAppendingPathComponent:@"Invalid.bundle/Contents/Resources/Modern"];
-        check([[NSFileManager defaultManager] createDirectoryAtPath:resources withIntermediateDirectories:YES attributes:nil error:&error], @"Create disposable fixture");
-        NSBundle *invalidBundle = [NSBundle bundleWithPath:[root stringByAppendingPathComponent:@"Invalid.bundle"]];
-        error = nil;
-        check(!RSRegisterModernImages(invalidBundle, &error) && error, @"Missing manifest is rejected");
-        NSArray *badManifests = @[
-            @[],
-            @{@"images": @[]},
-            @{@"images": @[@{@"name": @"bad", @"file": @"../outside.pdf", @"width": @24, @"height": @24, @"template": @YES}]},
-            @{@"images": @[@{@"name": @"bad", @"file": @"missing.pdf", @"width": @24, @"height": @24, @"template": @YES}]},
-            @{@"images": @[@{@"name": @"bad", @"file": @"missing.pdf", @"width": @0, @"height": @24, @"template": @YES}]}
-        ];
-        for (id manifest in badManifests) {
-            NSData *data = [NSJSONSerialization dataWithJSONObject:manifest options:0 error:NULL];
-            check([data writeToFile:[resources stringByAppendingPathComponent:@"manifest.json"] atomically:YES], @"Write malformed fixture");
-            error = nil;
-            check(!RSRegisterModernImages(invalidBundle, &error) && error, @"Invalid manifest/resource is rejected");
+        NSString *resources = bundle.resourcePath;
+        check([[NSFileManager defaultManager] fileExistsAtPath:[resources stringByAppendingPathComponent:@"Assets.car"]], @"Compiled asset catalog in Resources");
+
+        for (NSString *name in meanings) {
+            NSDictionary *entry = meanings[name];
+            // A loose file of the same name would shadow or duplicate the catalog image.
+            check([bundle pathForImageResource:name] == nil, [NSString stringWithFormat:@"No loose image file named %@", name]);
+            NSImage *image = [bundle imageForResource:name];
+            check(image && image.isValid, [NSString stringWithFormat:@"%@ loads from the asset catalog", name]);
+            check(image.isTemplate == [entry[@"template"] boolValue], [NSString stringWithFormat:@"%@ template state", name]);
+            NSSize expected = NSMakeSize([entry[@"width"] doubleValue], [entry[@"height"] doubleValue]);
+            check(NSEqualSizes(image.size, expected), [NSString stringWithFormat:@"%@ is %@, expected %@", name, NSStringFromSize(image.size), NSStringFromSize(expected)]);
+            check(coveredPixels(render(image, 1)) > 0, [NSString stringWithFormat:@"%@ draws something", name]);
+            // The catalog keeps the PDF as a resolution-independent representation (no fixed pixel size).
+            BOOL vector = NO;
+            for (NSImageRep *rep in image.representations)
+                vector |= rep.pixelsWide == NSImageRepMatchesDevice && rep.pixelsHigh == NSImageRepMatchesDevice;
+            check(vector, [NSString stringWithFormat:@"%@ keeps its vector representation", name]);
         }
-        NSLog(@"PASS: %lu original vector aliases, template states/sizes, semantic pairs and missing/invalid resource rejection", (unsigned long)entries.count);
+        check(![render([bundle imageForResource:@"lockIcon"], 2) isEqualToData:render([bundle imageForResource:@"unlockIcon"], 2)], @"Lock and unlock remain distinct");
+        check(![render([bundle imageForResource:@"groupIcon"], 2) isEqualToData:render([bundle imageForResource:@"ungroupIcon"], 2)], @"Group and ungroup remain distinct");
+
+        // No legacy artwork of these names, nor the removed cursors and checkboxes, anywhere in Resources.
+        NSMutableSet *removed = [NSMutableSet setWithArray:meanings.allKeys];
+        [removed addObjectsFromArray:@[@"DrawCursor", @"FillCursor", @"MarkerCursor", @"MarkerCursor_old", @"PenCursor", @"arrow16", @"ibeam16", @"checkboxFancyDeselected", @"checkboxFancySelected"]];
+        NSUInteger files = 0;
+        for (NSString *path in [[NSFileManager defaultManager] enumeratorAtPath:resources]) {
+            NSString *stem = path.lastPathComponent.stringByDeletingPathExtension;
+            if ([stem hasSuffix:@"@2x"])
+                stem = [stem substringToIndex:stem.length - 3];
+            check(![removed containsObject:stem], [NSString stringWithFormat:@"Legacy resource still ships: %@", path]);
+            files++;
+        }
+        NSLog(@"PASS: %lu catalog icons with template states, point sizes and vector representations; distinct semantic pairs; none of %lu removed names among %lu resource files", (unsigned long)meanings.count, (unsigned long)removed.count, (unsigned long)files);
     }
     return 0;
 }

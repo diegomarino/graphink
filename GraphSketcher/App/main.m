@@ -20,8 +20,8 @@ int main(int argc, const char *argv[])
         // The first document controller becomes AppKit's shared controller.
         [[[RSDocumentController alloc] init] autorelease];
         NSError *error = nil;
-        if (!RSRegisterStyleFonts([NSBundle mainBundle], &error) || !RSRegisterModernImages([NSBundle mainBundle], &error) || !RSRegisterModernCursors([NSBundle mainBundle], &error)) {
-            NSLog(@"Unable to load application images: %@", error);
+        if (!RSRegisterStyleFonts([NSBundle mainBundle], &error) || !RSRegisterModernCursors([NSBundle mainBundle], &error)) {
+            NSLog(@"Unable to load application resources: %@", error);
             return EXIT_FAILURE;
         }
         return NSApplicationMain(argc, argv);

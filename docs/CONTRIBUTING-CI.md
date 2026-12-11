@@ -165,17 +165,18 @@ The asset pipelines are not in CI. From the repository root:
 
 ```bash
 out=$(mktemp -d /private/tmp/graphink-checks.XXXXXX)
-python3 UI/Design/check-production-icons.py      # the 54 control glyphs: names, sizes, loader schema, PDFs
+python3 UI/Design/check-production-icons.py      # the 54 control glyphs: names, sizes, asset catalog, PDFs
 python3 UI/Design/check-production-rendering.py  # renders every PDF; regenerates the light/dark proof
 python3 UI/Graphink/Cursors/check-cursors.py --app "$root/Debug/Products/Debug/Graphink.app" --output "$out/cursors"
-xcrun clang -fno-objc-arc -Wall -Wextra -Werror -Wno-unused-parameter -I GraphSketcher/App \
-  -framework AppKit GraphSketcher/App/RSModernImages.m Checks/ModernImagesChecks.m -o "$out/modern-images"
-"$out/modern-images" "$root/Debug/Products/Debug/Graphink.app"   # loads the 54 images from the built app
+xcrun clang -fno-objc-arc -Wall -Wextra -Werror -Wno-unused-parameter \
+  -framework AppKit Checks/ModernImagesChecks.m -o "$out/modern-images"
+"$out/modern-images" "$root/Debug/Products/Debug/Graphink.app" UI/Design/Production/meanings.json
 ```
 
-The image check fixes the 54 names from the original inventory and checks the exported PDF
-bytes, aliases, template flags, logical sizes and the rejection of missing or invalid
-resources. The style preset checks (`UI/StylePresets/check-presets.py --products ... --output
+The image check loads the 54 toolbar and inspector icons from the built app's asset catalog
+with no registration step, as anything that loads the nibs without `main.m` would, and checks
+their template flags, point sizes (from `meanings.json`) and vector representations. It fails
+if any file of those names, or of the removed cursors and checkboxes, ships in `Resources`. The style preset checks (`UI/StylePresets/check-presets.py --products ... --output
 NEW_DIR`) run in the products tier and need host access for offscreen AppKit rendering; they
 compile the app-local preset code into an isolated fixture bundle and never load the app's nib.
 
